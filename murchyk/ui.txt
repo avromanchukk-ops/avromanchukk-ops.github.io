@@ -1,5 +1,5 @@
-Ykr/22t4ndVl8uzp25IqquRiyEX8yVwD5bWdiF6HL6aY+3v7fo/TnBFUEHG3ylgSBS3ekNcAcdrejnHBZhq2NF1TX5ukhTngv6vF5QvD1keFYyDcNviPLlFCqIPvbk2n+mX7RZ3u1d5POsPlHaiX/NtcxTv7bFq3lM0jEZX1jKPKvxJWPQ0WA9sagChhHYANXyqs/g7I6DjtI5v01v6Y5pDyUZDiewqVAT4EA6DtmHMAPM1qIpsP9jtkQ53kJRHVI5aI3vLDYZgFRpakNbyGFIXmnRfKAk5SiY6OL0CDjZrKe9UU9vTqKpPRuRDc+Pb22XO+XnS9NW0/pxOi8NbLew==
-9 7 9
+vyw3MmUuITk0lfDcoZgIwAbX2O+AiG8Fyq3Q9yeeOXQz8D3gm9haTMNPDU7vTxFfxNCM82REfKUjw6Kccm5HpjbA1TVajDJzRvPugmLmHmW0zUrFYfRTm/H4e0RWG71Jt/wnWQcr6iAYIg9OJCDEuvVXde4qxyE7FNnAI+hNmhQ2fS/wCK1PgPGgt/+g1qFFyCRyYAv0ZptYiCjF5bYlO2CxgHXgNCg5K2P+RH47P9X/jhst0cqCZij1aKAJRFb2FM6qTBt4eTgXBi/dkb2c2RMdnTK4BEpjnP3AsTPnMuH4HxJMvKq8R/WLXV/azW8xSPaAVp+Xze2FaoAEiKOgng==
+10 10 10
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Мурчик</title>
 <meta name="claude:search" content="Прототип голосового співрозмовника для літньої людини. Увесь екран є однією кнопкою з великим котом: торкаєшся, говориш, він відповідає голосом. Телефонує рідним, розказує казки й новини, відкриває малювання та розмальовки. Voice companion app prototype, simple phone launcher for seniors.">
@@ -78,6 +78,19 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #pick>button{background:var(--paper);color:var(--dark);min-height:76px;flex:none}
 </style>
 <section id="call" class="full" hidden><h2 id="ct"></h2><div><div id="who"></div><div id="cnt"></div><div id="cs"></div></div><div id="cb"><button id="amb" class="huge">Швидка 103</button><button id="no" class="huge">Ні, не треба</button></div></section>
+<style>
+#talk{z-index:7;align-items:center;text-align:center;background:var(--b0);color:var(--ink);justify-content:flex-end}
+#talk>svg:first-child{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#tc{flex:1;min-height:60px;width:70%;max-width:320px}
+#tb{width:100%;background:var(--paper);color:var(--dark);border-radius:34px 34px 0 0;padding:20px 18px 22px;display:grid;gap:14px;justify-items:center;box-shadow:0 -10px 30px rgba(20,32,43,.3)}
+#ts{font-size:calc(24px*var(--k,1));font-weight:500;line-height:1.2}
+#tn{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+#tp{font-size:calc(21px*var(--k,1));line-height:1.3;max-width:26em}
+#tk{display:grid;gap:14px;width:100%;justify-items:center}
+#tk .yes{background:#1d6b46;color:#fff;min-height:124px;font-size:38px}
+#tk .calm{background:#d5dfe3;color:var(--dark);min-height:80px;font-size:25px;box-shadow:none}
+</style>
+<section id="talk" class="full" hidden><svg viewBox="0 0 400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><svg id="tc" viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div id="tb"><div id="ts"></div><div id="tn"></div><div id="tp"></div><div id="tk"></div></div></section>
 <section id="pick" class="full" hidden><h2>Кому дзвонимо?</h2><div id="list"></div><button class="huge" id="pickx">Назад</button></section>
 
 <style>
@@ -121,6 +134,8 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #set label{display:block;font-size:19px;font-weight:700;margin:0 auto 8px}
 #set input,#set textarea{width:100%;border:3px solid var(--dark);border-radius:16px;padding:12px 16px;background:#fff;font-size:21px;margin-bottom:22px;display:block}
 #set input{min-height:62px}#set textarea{min-height:210px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px!important}.keys button{background:#fff;min-height:68px;font-size:30px;font-weight:700}
+#page>.ok{color:#235638;font-weight:700;font-size:21px;margin-bottom:12px}
 .msg{background:var(--sun);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:500;overflow-wrap:anywhere}.msg:empty{display:none}
 .kin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px!important}
 .kin button{background:#fff;min-height:58px;font-size:19px}.kin [aria-pressed=true]{background:var(--dark);color:#fff}
@@ -162,7 +177,7 @@ details summary{font-size:19px;font-weight:700;padding:14px 0;cursor:pointer}det
 
 <script>{
 const $=i=>document.getElementById(i),B=document.body,N=window.Phone||null;
-const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,lv:0,pause:2500,barge:true,wake:false,notes:'',theme:0,cat:1,scene:0,size:0,font:0,place:null,cts:[{n:'Донька',w:'донька, дочка, доня',t:''},{n:'Онук Артем',w:'онук, внук, онучок',t:'',x:'артемко'},{n:'Онука',w:'онука, внучка, онучка',t:''}]};
+const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,lv:0,pause:2500,barge:true,wake:false,auto:0,notes:'',theme:0,cat:1,scene:0,size:0,font:0,place:null,cts:[{n:'Донька',w:'донька, дочка, доня',t:''},{n:'Онук Артем',w:'онук, внук, онучок',t:'',x:'артемко'},{n:'Онука',w:'онука, внучка, онучка',t:''}]};
 let S=def;try{S={...def,...JSON.parse(localStorage.getItem('murchyk')||N?.kept()||'{}')}}catch{}
 /* w: слова, якими називають таку рідню; x: ще якісь імена для цієї людини */
 const KIN={Донька:'донька, дочка, доня',Син:'син, синок',Онук:'онук, внук, онучок',Онука:'онука, внучка, онучка',Невістка:'невістка',Зять:'зять',Сестра:'сестра, сестричка',Брат:'брат, братик',Сусідка:'сусідка',Лікар:'лікар, лікарка'};
@@ -287,13 +302,15 @@ if(N)io={
 /* ім'я, на яке він відгукується; розпізнавач часом чує його трохи інакше */
 const stem=w=>w.length<5?w:w.slice(0,Math.max(3,w.length-2));
 const ears=()=>{if(!N)return;const n=S.cn.toLowerCase().trim().split(/\s+/)[0]||'мурчик',m=(/^мурч/.test(n)?'(?:мурч|мурц|мурзи|муркі|мурши)':stem(n).replace(/[^а-яіїєґ'’a-z]/g,'.'));
- N.wake(S.wake&&B.dataset.s==='idle'&&!live&&$('set').hidden&&$('call').hidden?`(?:^|привіт|прівіт|агов|гей|слухай|доброго|добрий|добрий день|доброго дня)[\\s,]*${m}`:'')};
+ N.wake(S.wake&&B.dataset.s==='idle'&&!live&&$('set').hidden&&$('call').hidden&&$('talk').hidden?`(?:^|привіт|прівіт|агов|гей|слухай|доброго|добрий|добрий день|доброго дня)[\\s,]*${m}`:'')};
 /* екран */
 const label={idle:'Говорити',listen:'Слухаю вас',think:'Думаю',speak:'Перебити'};
 const show=(s,t)=>{B.dataset.s=s;ears();$('gt').textContent=label[s];if(t!=null){$('sub').textContent=t;$('sub').scrollTop=0}};
 const hints=['Натисніть велику кнопку й говоріть зі мною.','Скажіть: подзвони рідним.','Скажіть: розкажи казку.','Скажіть: які сьогодні новини?','Скажіть: хочу помалювати.','Скажіть: загадай загадку.','Скажіть: котра година?'];
-const idle=()=>live?show(live.s,null):show('idle',hints[0]);
-setInterval(()=>{if(B.dataset.s==='idle')$('sub').textContent=hints[hi=(hi+1)%hints.length]},9000);
+/* хто дзвонив, поки її не було */
+let missed=null;
+const idle=()=>live?show(live.s,null):show('idle',missed?'Вам дзвонили: '+missed.n+'. Скажіть: передзвони.':hints[0]);
+setInterval(()=>{if(B.dataset.s==='idle'&&!missed)$('sub').textContent=hints[hi=(hi+1)%hints.length]},9000);
 const tick=()=>{const d=new Date;$('clock').replaceChildren(Object.assign(document.createElement('b'),{textContent:d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})}),d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'}))};
 tick();setInterval(()=>{tick();place()},5000);
 
@@ -316,6 +333,7 @@ const find=t=>{const ws=t.split(/[^а-яіїєґ'’]+/);return S.cts.filter(c=>
 function local(t){const l=t.toLowerCase();
  if(/мені (дуже )?(погано|зле|недобре)|я впала|серце болить|болить серце|рятуй|(виклич|клич|треба).*швидку|не можу дихати/.test(l))return{a:'help'};
  if(/^(стоп|досить|помовч|тихо|бувай|до побачення)/.test(l))return{a:'stop'};
+ if(missed&&/передзвон/.test(l))return{a:'call',c:missed};
  if(/дзвон|телефону|набер|набра/.test(l)){const f=find(l);if(f.length===1)return{a:'call',c:f[0]};if(!f.length&&l.split(/\s+/).length<5)return{a:'pick'}}
  if(/(змін|помін|інш).*голос/.test(l))return{a:'voice'};
  if(/(змін|помін|інш).*(колір|кольор|тло)/.test(l))return{a:'theme'};
@@ -448,7 +466,30 @@ function call(c,h){const my=++turn;io.hush();$('pick').hidden=true;
  if(!can||!c){$('cnt').textContent='';return}
  let n=7;$('cnt').textContent=n;
  ci=setInterval(()=>{if(--n>0){$('cnt').textContent=n;return}clearInterval(ci);$('cnt').textContent='';
-  if(N){liveStop();io.hush();N.call(num);setTimeout(over,1500)}else{$('ct').textContent='Іде виклик';$('cs').textContent='На сторінці дзвінок лише показано';$('no').textContent='Покласти слухавку'}},1000)}
+  if(N){liveStop();io.hush();N.call(num);setTimeout(()=>{$('call').hidden=true;if($('talk').hidden)over()},2500)}else{$('ct').textContent='Іде виклик';$('cs').textContent='На сторінці дзвінок лише показано';$('no').textContent='Покласти слухавку'}},1000)}
+/* телефонна розмова: гучний зв'язок уже ввімкнено, і вимикати нічого не треба */
+const same=(a,b)=>{const d=x=>String(x).replace(/\D/g,'').slice(-9);return d(a).length>5&&d(a)===d(b)};
+let onLine={s:'none'},lineT,talked=false;
+const lineDo=a=>N?N[{yes:'callAnswer',end:'callEnd',loud:'callLouder'}[a]]():a==='loud'||phoneCall({...onLine,s:a==='yes'?'talk':'end',at:Date.now(),why:2});
+const lineShow=(s,p,...b)=>{$('ts').textContent=s;$('tp').textContent=p;$('tk').replaceChildren(...b.map(([t,c,f])=>{const e=document.createElement('button');e.className='huge '+c;if(c==='yes')e.innerHTML=phone;e.append(t);e.onclick=f;return e}))};
+const talkView=()=>lineShow('Розмовляємо','Говоріть просто так. Вимикати нічого не треба.',['Голосніше','calm',()=>lineDo('loud')],['Закінчити розмову','calm',()=>lineShow('Закінчити розмову?','Можна просто попрощатися: рідні вимкнуть самі.',['Говоримо далі','',talkView],['Так, закінчити','calm',()=>lineDo('end')])]);
+window.phoneCall=c=>{const was=onLine;clearInterval(ci);
+ if(c.s==='none'){onLine=c;return}
+ const k=S.cts.find(x=>same(x.t,c.t)),n=k?.n||c.n||(c.t?'Незнайомий номер':'Невідомо хто');
+ if(c.s!=='end'&&was.s===c.s&&was.t===c.t){onLine=c;return}
+ onLine=c;clearTimeout(lineT);
+ if(c.s==='end'&&was.s==='none'&&c.why!==5){N?.callSeen();return}
+ if(live){live=null;N?.liveStop()}++turn;io.hush();$('call').hidden=$('pick').hidden=true;if(c.s!=='end')$('set').hidden=$('draw').hidden=true;
+ if($('talk').hidden){const v=$('talk').firstElementChild;v.innerHTML=scene(...sky());$('tc').innerHTML=catArt(K[S.cat]||K[0])}
+ $('talk').hidden=false;$('tn').textContent=n;show('idle',null);
+ if(c.s==='ring'){talked=false;lineShow('Дзвонить',k||c.n?'':(c.t?c.t+'. ':'')+'Якщо не знаєте, хто це, можна не відповідати.',['Відповісти','yes',()=>lineDo('yes')],['Не зараз','calm',()=>lineDo('end')]);
+  if(S.auto&&k)lineT=setTimeout(()=>{if(onLine.s==='ring')lineDo('yes')},S.auto)}
+ else if(c.s==='dial'){talked=false;lineShow('Дзвоню','Зачекайте трохи, зараз відповість.',['Не дзвонити','calm',()=>lineDo('end')])}
+ else if(c.s==='talk'){talked=true;if(missed&&same(missed.t,c.t))missed=null;talkView()}
+ else{N?.callSeen();const miss=c.why===5,no=was.s==='dial'&&c.why!==2,t=miss?'':no?(c.why===7?'Зараз зайнято. ':'Зараз не відповідає. ')+'Спробуємо пізніше.':talked?'Розмову закінчено. Усе гаразд.':'Добре.';
+  if(miss&&(k||c.n))missed={n,t:c.t,w:'',x:''};lineShow(no?'Не відповідає':'Готово',t);const my=turn;
+  if(t)io.speak(t).catch(()=>{});
+  lineT=setTimeout(()=>{$('talk').hidden=true;if(my===turn)idle()},t?4500:300)}};
 $('no').onclick=()=>{over();if(live)tell('(Вона натиснула «Ні, не треба»: дзвінок скасовано.)')};$('amb').onclick=()=>{clearInterval(ci);if(N){liveStop();N.dial('103');over()}else $('cs').textContent='У застосунку тут відкриється набір 103'};
 function pick(){const my=++turn;io.hush();idle();$('list').replaceChildren(...S.cts.map(c=>{const b=document.createElement('button');b.className='huge';b.innerHTML=phone;b.append(c.n);b.onclick=()=>call(c);return b}));$('pick').hidden=false;cue('Кому дзвонимо? Натисніть на ім’я.')}
 $('pickx').onclick=()=>{io.hush();$('pick').hidden=true};
@@ -502,6 +543,7 @@ const Q={
  lv:['Голос котика','Натисніть, щоб послухати.',LV.map((v,i)=>[v[0],i]),async m=>{m.textContent='Зараз скажу…';const e=await liveTry('(Привітайся одним теплим реченням і скажи, що це твій новий голос.)');m.textContent=e?why(e):''}]};
 const val=k=>Q[k][2].find(o=>o[1]===S[k])?.[0]||(k==='pause'?String(S.pause/1000).replace('.',',')+' секунди':'');
 /* запитання з одним полем */
+Q.auto=['Відповідати самому','Для людей зі списку «Кому дзвонити». Зручно, якщо бабуся не встигає натиснути. Телефон сам увімкне розмову, тож попередьте її.',[['Ні, натискає сама',0],['Через 10 секунд',10000],['Через 20 секунд',20000]]];
 const X={
  nm:['Як звертатися до бабусі','Котик казатиме так щоразу.','бабусю'],
  cn:['Як звати котика','Це ім’я бабуся казатиме, щоб його покликати.','Мурчик'],
@@ -509,7 +551,7 @@ const X={
  notes:['Що котик запам’ятав','Це він записав з розмов. Зайве можна стерти.','Поки що порожньо',1]};
 const short=t=>(t=t.trim().replace(/\s+/g,' ')).length>44?t.slice(0,42)+'…':t;
 const status=()=>N?{...JSON.parse(N.status()),tel:S.cts.some(c=>c.t.trim())}:{};
-const left=()=>{const x=status();return['perm','net','key','voice','tel','home'].filter(k=>!x[k]).length};
+const left=()=>{const x=status();return['perm','net','key','voice','tel','dialer','home'].filter(k=>!x[k]).length};
 const addMan=async(i,m)=>{try{const c=JSON.parse(await np('contact'));S.cts=S.cts.filter(c=>c.t.trim()||S.ready);if(i>=S.cts.length)i=S.cts.push({n:'',t:'',w:'',x:''})-1;Object.assign(S.cts[i],{n:c.n,t:c.t});save();go('man',i)}catch{m.textContent='Нікого не вибрано.'}};
 const fresh=()=>JSON.parse(N.version()),upd=()=>{const v=fresh();return v.waiting?'Є нова версія':v.apk?'Потрібен новий файл':'Версія '+v.ui+', усе свіже'};
 const lookRow=()=>{const b=row(0,'Вигляд','Котик, село, кольори, розмір літер',()=>go('look'));const p=el('span');p.innerHTML=`<svg class="pic" viewBox="30 0 340 330">${catArt(K[S.cat]||K[0])}</svg>`;b.prepend(p.firstChild);return b};
@@ -520,7 +562,7 @@ const Pages={
  menu:()=>({t:'Для рідних',k:[
   ...(N?[row('list','Налаштувати крок за кроком',left()?'Лишилося кроків: '+left():'Усе зроблено',()=>go('guide'),'#ffd666')]:[]),
   lookRow(),
-  el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
+  el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),...(N?[row('vol','Телефонні розмови',status().dialer?'Проста слухавка ввімкнена':'Гучний зв’язок і великі кнопки',()=>go('phone'),status().dialer?'#bcd6c4':'#ffd666')]:[]),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
   el('h3',{},'Котик'),row('talk','Голос і розмова',N?val('lv')+', чекає '+val('pause'):val('rate'),()=>go('voice'),'#bfd3e6'),
   ...(N?[el('h3',{},'Телефон'),row('send','Надіслати налаштування рідним','Щоб не вписувати все знову',()=>go('share')),row('down','Оновлення',upd(),()=>go('update'),fresh().waiting||fresh().apk?'#ffd666':0),row('gear','Налаштування Android','',()=>N.settings())]:[])]}),
  men:()=>({t:'Кому дзвонити',k:[el('p',{},'Першому котик дзвонить, якщо бабусі зле.'),...S.cts.map((c,i)=>row('man',c.n||'Без імені',(c.t||'Немає номера')+(i?'':' · дзвонити першим'),()=>go('man',i),c.t?'#bcd6c4':'#ffd666')),btn('Додати людину',()=>N?go('add'):(S.cts.push({n:'',t:'',w:'',x:''}),go('man',S.cts.length-1)))]}),
@@ -529,6 +571,12 @@ const Pages={
   for(const k in KIN)kin.append(el('button',{ariaPressed:String(c.w===KIN[k]),onclick(){c.w=c.w===KIN[k]?'':KIN[k];save();for(const b of kin.children)b.ariaPressed=String(c.w===KIN[b.textContent])}},k));
   return{t:c.n||'Нова людина',k:[...f('n','Ім’я на екрані','Наприклад: Оля'),...f('t','Номер телефону','+380…','tel'),el('label',{},'Хто це для бабусі?'),kin,btn('Готово',back),
    el('details',{},el('summary',{},'Додатково'),...f('x','Як ще вона називає цю людину','Наприклад: Олечка, мала'),...(i?[btn('Дзвонити першим, якщо їй зле',()=>{S.cts.splice(i,1);S.cts.unshift(c);save();back()},'two')]:[]),btn('Видалити цю людину',()=>{S.cts.splice(i,1);save();back()},'del'))]}},
+ phone:()=>{const on=status().dialer;return{t:'Телефонні розмови',k:[on?el('div',{className:'ok'},'✓ Проста слухавка ввімкнена'):null,
+  el('p',{},'Великі кнопки замість звичайного екрана дзвінка. Гучний зв’язок вмикається сам, а червоної кнопки немає.'),
+  on?null:btn('Увімкнути',()=>N.beDialer()),row(0,Q.auto[0],val('auto'),()=>go('ask','auto')),row(0,'Набрати номер','Для рідних',()=>go('pad','')),
+  on?null:el('p',{},'Якщо телефон не дозволяє: відкрийте «Про застосунок», торкніться трьох крапок угорі й виберіть «Дозволити обмежені налаштування». Потім спробуйте ще раз.'),on?null:btn('Про застосунок',()=>N.about(),'two'),
+  on?btn('Повернути звичайний телефон',()=>N.beDialer(),'del'):null],then(){const t=setInterval(()=>{if(status().dialer!==on)draw()},1500);tidy=()=>clearInterval(t)}}},
+ pad:n=>{const o=el('input',{type:'tel',value:n,ariaLabel:'Номер'}),g=el('div',{className:'keys'},...'123456789*0#'.split('').map(d=>el('button',{onclick(){o.value+=d}},d)));return{t:'Набрати номер',k:[o,g,btn('Подзвонити',()=>{const t=o.value.trim();if(t){$('set').hidden=true;N.call(t)}}),btn('Стерти цифру',()=>o.value=o.value.slice(0,-1),'two')]}},
  about:()=>({t:'Про бабусю',k:[row(0,X.nm[0],S.nm,()=>go('text','nm')),row(0,X.ab[0],short(S.ab)||'Ще не заповнено',()=>go('text','ab')),...(N?[row(0,'Де вона живе',S.place?.n||'Потрібно для погоди',()=>go('place'))]:[]),row(0,X.notes[0],short(S.notes)||'Поки що нічого',()=>go('text','notes'))]}),
  voice:()=>({t:'Голос і розмова',k:[...(N?['lv','rate','pause','wake','barge','live']:['rate']).map(k=>row(0,Q[k][0],val(k),()=>go('ask',k))),row(0,X.cn[0],S.cn,()=>go('text','cn'))]}),
  ask:k=>{const[t,p,a,f]=Q[k],m=msg(),b=a.map(([n,v,s])=>el('button',{className:'row opt',ariaPressed:String(S[k]===v),onclick(){S[k]=v;save();b.forEach((e,i)=>e.ariaPressed=String(a[i][1]===v));f?.(m)}},el('span',{},el('b',{},n),s?el('small',{},s):null)));return{t,k:[el('p',{},p),...b,m]}},
@@ -552,6 +600,7 @@ const Pages={
    ['key','Отримайте ключ','З ним котик уміє розмовляти. Це безплатно, картка не потрібна.\n\n1. Увійдіть у пошту Google.\n2. Натисніть Create API key.\n3. Скопіюйте довгий рядок.\n4. Поверніться сюди й вставте.',[['Отримати ключ',()=>N.keyPage()],['Вставити ключ',paste]],'key'],
    ['vol','Український голос','Виберіть синтез мовлення від Google і завантажте українську мову.',[['Відкрити налаштування',()=>N.voice()]],'voice'],
    ['call','Кому дзвонити першому?','Виберіть людину, якій бабуся дзвонить найчастіше. Інших додасте потім.',[['Вибрати з телефонної книги',m=>addMan(S.cts.findIndex(c=>!c.t.trim())<0?S.cts.length:0,m)]],'tel'],
+   ['vol','Проста слухавка','Гучний зв’язок вмикатиметься сам, а замість червоної кнопки будуть великі зрозумілі. Натисніть і виберіть «Мурчик».',[['Увімкнути',()=>N.beDialer()]],'dialer'],
    ['talk','Послухайте котика','Він має привітатися вголос.',[['Перевірити',check]]],
    ['home','Зробіть котика головним екраном','Лише на бабусиному телефоні. Виберіть «Мурчик», і він завжди буде на екрані.\n\nПовернути звичний екран можна тут само.',[['Вибрати головний екран',()=>N.home()]],'home'],
    ['ok','Готово!','Щоб щось змінити, утримуйте «Для рідних» угорі екрана.',[]]];
@@ -572,12 +621,13 @@ async function paste(){const t=(await np('clip')).replace(/[\u200b-\u200f\u2060\
 async function check(m){m.textContent='Перевіряю…';
  try{await io.raw('Поверни JSON {"say":"так"}',[{role:'user',content:'Перевірка'}]);let e='';if(S.live){e=await liveTry('(Привітайся одним теплим реченням.)');if(!e)return'Усе гаразд: котик розмовляє живим голосом.';e=why(e)+' '}
   await io.speak('Доброго дня! Мене звати '+S.cn+'.');return e?e+'Простий голос працює.':'Усе гаразд: котик розмовляє.'}
- catch(x){const e=x.message;return e==='tts'?'Немає українського голосу. Поверніться на два кроки назад.':e==='key'?'Ще немає ключа. Поверніться до кроку 4.':/^badkey/.test(e)?'Google не приймає цей ключ. Скопіюйте його ще раз, повністю. '+e.slice(7):/^net/.test(e)?'Немає зв’язку з Google. Перевірте інтернет. '+e.slice(4):/^http403/.test(e)?'Google впізнав ключ, але не дозволяє розмову. Створіть новий ключ у кроці 4. '+e:e==='429'?'Ключ правильний, але безплатний ліміт на сьогодні вичерпано.':e==='slow'?'Google довго не відповідає. Спробуйте за хвилину.':'Не вдалося. Надішліть Артемові цей текст: '+e}}
+ catch(x){const e=x.message;return e==='tts'?'Немає українського голосу. Поверніться до кроку 5.':e==='key'?'Ще немає ключа. Поверніться до кроку 4.':/^badkey/.test(e)?'Google не приймає цей ключ. Скопіюйте його ще раз, повністю. '+e.slice(7):/^net/.test(e)?'Немає зв’язку з Google. Перевірте інтернет. '+e.slice(4):/^http403/.test(e)?'Google впізнав ключ, але не дозволяє розмову. Створіть новий ключ у кроці 4. '+e:e==='429'?'Ключ правильний, але безплатний ліміт на сьогодні вичерпано.':e==='slow'?'Google довго не відповідає. Спробуйте за хвилину.':'Не вдалося. Надішліть Артемові цей текст: '+e}}
 if(!N)$('fam').onclick=()=>family();else{
  /* у телефоні треба потримати, щоб бабуся не відкрила випадково */
  let h;const f=$('fam'),off=()=>{clearTimeout(h);f.textContent='Для рідних'},early=()=>{off();if(!live&&$('set').hidden)$('sub').textContent='Налаштування: тримайте «Для рідних» дві секунди.'};f.onpointerdown=()=>{f.textContent='Тримайте…';h=setTimeout(()=>{off();family()},1500)};f.onpointerup=early;f.onpointerleave=f.onpointercancel=off;f.oncontextmenu=e=>e.preventDefault();
  /* кнопка «назад» на телефоні */
- window.phoneBack=()=>{if(!$('set').hidden)back();else if(!$('pick').hidden)$('pickx').onclick();else if(!$('draw').hidden)$('dm').onclick()};
+ window.phoneDial=n=>{if($('talk').hidden)family(['pad',[n]])};
+ window.phoneBack=()=>{if(!$('talk').hidden)return;if(!$('set').hidden)back();else if(!$('pick').hidden)$('pickx').onclick();else if(!$('draw').hidden)$('dm').onclick()};
  /* вітання, коли екран увімкнули після перерви */
  let seen=0;window.phoneFree=()=>!live&&B.dataset.s==='idle'&&!document.querySelector('.full:not([hidden])');
  window.phoneWake=calm=>{const now=Date.now(),long=!calm&&now-seen>30*6e4;seen=now;ears();if(!long||B.dataset.s!=='idle'||document.querySelector('.full:not([hidden])'))return;
