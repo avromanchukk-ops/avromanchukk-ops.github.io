@@ -1,5 +1,5 @@
-vyw3MmUuITk0lfDcoZgIwAbX2O+AiG8Fyq3Q9yeeOXQz8D3gm9haTMNPDU7vTxFfxNCM82REfKUjw6Kccm5HpjbA1TVajDJzRvPugmLmHmW0zUrFYfRTm/H4e0RWG71Jt/wnWQcr6iAYIg9OJCDEuvVXde4qxyE7FNnAI+hNmhQ2fS/wCK1PgPGgt/+g1qFFyCRyYAv0ZptYiCjF5bYlO2CxgHXgNCg5K2P+RH47P9X/jhst0cqCZij1aKAJRFb2FM6qTBt4eTgXBi/dkb2c2RMdnTK4BEpjnP3AsTPnMuH4HxJMvKq8R/WLXV/azW8xSPaAVp+Xze2FaoAEiKOgng==
-10 10 10
+PXjteuvBhk5Smpi0Bg88rME+PL6q7C2Te6NEi1qeO8Se8nPSW/b5VcVVOWvFBVNmtmllMpWwmTfVZaVvJb8yOVCngEkOb4/cm4XXynjkXuH0O2RyBwaVjz6DCCHy8UFxO3io6D6bTpksMwESY3I2SwAXZx5bTssX1YV6luADU9WDRDyQ/avelJce3dHK2Z3kRqofSM/zZa4mCnx2rT5G2YKGc6XXc3tqYWcLHz4HPOM7BVbH9CeS1XZFPQ/oKct2CpBRnVaJLkWFEPYhhVPIeHBBnF/aR8NUJAsby7y6Ex5KnVd91HH/j91+2O3K1usUzI5NQnzLXH3JkfxboJwxsQ==
+11 11 11
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Мурчик</title>
 <meta name="claude:search" content="Прототип голосового співрозмовника для літньої людини. Увесь екран є однією кнопкою з великим котом: торкаєшся, говориш, він відповідає голосом. Телефонує рідним, розказує казки й новини, відкриває малювання та розмальовки. Voice companion app prototype, simple phone launcher for seniors.">
@@ -27,14 +27,26 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 #top{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 14px 0;gap:10px}
 #clock,#fam{background:rgba(248,242,228,.93);color:var(--dark);border-radius:18px;padding:8px 14px;line-height:1.2}
-#clock{font-size:calc(18px*var(--k,1));font-weight:500}#clock b{display:block;font-size:1.75em;line-height:1.05}
-#fam{font-size:16px;flex:none;font-weight:500}
+#clock{font-size:calc(18px*min(var(--k,1),1.14));font-weight:500;white-space:nowrap}#clock b{display:block;font-size:1.75em;line-height:1.05}
+#fam{font-size:15px;flex:none;font-weight:500;min-height:44px;padding:4px 12px}
 #big{flex:1;min-height:0;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 #sub{position:relative;background:var(--paper);color:var(--dark);border-radius:28px;padding:14px 20px;font-size:calc(clamp(24px,6.6vw,32px)*var(--k,1));line-height:1.25;font-weight:500;width:calc(100% - 28px);max-width:560px;max-height:46%;overflow:auto;flex:none;text-align:center;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(20,32,43,.22)}
 #tip{width:0;height:0;border:16px solid transparent;border-top-color:var(--paper);border-bottom:0;flex:none}
 #cat{flex:1;min-height:0;width:100%;max-width:min(400px,80vw);display:block;overflow:visible}
-#pan{flex:none;width:100%;display:flex;justify-content:center;padding:14px 18px 18px;background:var(--bg);transition:background .5s;position:relative;box-shadow:0 -9px 0 #a06b3a,0 -12px 0 #c89058}
+#pan{flex:none;width:100%;display:flex;justify-content:center;gap:12px;padding:14px 18px 18px;background:var(--bg);transition:background .5s;position:relative;box-shadow:0 -9px 0 #a06b3a,0 -12px 0 #c89058}
 #go{position:relative;min-height:calc(92px*var(--k,1));font-size:calc(32px*var(--k,1))}
+#go{flex:1}#gi{display:flex}#gi svg{width:46px;height:46px}
+[data-s=idle] #go{flex-direction:column;gap:2px;padding:8px;min-height:112px;font-size:calc(31px*min(var(--k,1),1.2))}
+#ring{flex:none;width:calc(112px*min(var(--k,1),1.12));min-height:0;padding:0;background:#1d6b46;color:#fff;flex-direction:column;gap:2px;font-size:calc(19px*min(var(--k,1),1.12));font-weight:500}
+#ring svg{width:46px;height:46px}
+body:not([data-s=idle]) #ring{display:none}
+/* думає: це не кнопка, натискати нічого не треба */
+[data-s=think] #go{background:none;color:var(--ink);box-shadow:none}
+[data-s=think] #gi circle{animation:dot 1.1s infinite alternate}[data-s=think] #gi circle:nth-child(2){animation-delay:.25s}[data-s=think] #gi circle:nth-child(3){animation-delay:.5s}
+@keyframes dot{from{opacity:.25}to{opacity:1}}
+#sub::before{content:attr(data-w);display:block;font-size:.62em;font-weight:700;opacity:.72;margin-bottom:2px}#sub:not([data-w])::before{display:none}
+/* її слова: хмаринка синювата й без хвостика до котика */
+#sub.me{background:#dfeaf6;border:3px solid #7fa3c4}#sub.me+#tip{visibility:hidden}
 [data-s=listen] #go{background:var(--paper);color:var(--dark);animation:ring 1.3s infinite}
 @keyframes ring{from{box-shadow:0 0 0 0 rgba(248,242,228,.95)}to{box-shadow:0 0 0 18px rgba(248,242,228,0)}}
 /* котик живий: дихає, кліпає, махає хвостом, прислухається */
@@ -60,7 +72,7 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 <div id="top"><div id="clock"></div><button id="fam">Для рідних</button></div>
 <main id="big"><div id="sub" aria-live="polite"></div><div id="tip"></div>
 <svg id="cat" viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
-<div id="pan"><button id="go" class="huge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--mic)" stroke="var(--mic)"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="gt">Говорити</span></button></div></main>
+<div id="pan"><button id="go" class="huge"><span id="gi"></span><span id="gt">Говорити</span></button><button id="ring" class="huge" aria-label="Подзвонити рідним"></button></div></main>
 
 </div>
 
@@ -72,8 +84,11 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #cnt{font-size:110px;font-weight:700;line-height:1.1}
 #cs{font-size:20px}
 #cb{display:grid;gap:18px;width:100%;justify-items:center}
-#no{background:#6e2323;color:#fff}
+
 #pick{gap:16px;overflow:auto}
+#list .who{justify-content:flex-start;padding:12px 18px;text-align:left}.ph{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff}
+.big-ph{width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--paper);box-shadow:0 5px 16px rgba(20,32,43,.35);margin:0 auto 12px;display:block}
+#tf{margin-top:-104px}#tf:empty{display:none}#tf .big-ph{margin:0 auto}
 #list{display:grid;gap:18px;width:100%;max-width:560px}
 #pick>button{background:var(--paper);color:var(--dark);min-height:76px;flex:none}
 </style>
@@ -90,7 +105,7 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #tk .yes{background:#1d6b46;color:#fff;min-height:124px;font-size:38px}
 #tk .calm{background:#d5dfe3;color:var(--dark);min-height:80px;font-size:25px;box-shadow:none}
 </style>
-<section id="talk" class="full" hidden><svg viewBox="0 0 400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><svg id="tc" viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div id="tb"><div id="ts"></div><div id="tn"></div><div id="tp"></div><div id="tk"></div></div></section>
+<section id="talk" class="full" hidden><svg viewBox="0 0 400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><svg id="tc" viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><div id="tb"><div id="tf"></div><div id="ts"></div><div id="tn"></div><div id="tp"></div><div id="tk"></div></div></section>
 <section id="pick" class="full" hidden><h2>Кому дзвонимо?</h2><div id="list"></div><button class="huge" id="pickx">Назад</button></section>
 
 <style>
@@ -125,6 +140,7 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 .row>span{flex:1}
 .row>svg{width:52px;height:52px;padding:12px;border-radius:16px;background:var(--c,#d5dfe3);flex:none}
 .row::after{content:'';box-sizing:border-box;width:12px;height:12px;border:solid var(--dark);border-width:3px 3px 0 0;transform:rotate(45deg);flex:none;margin-right:6px}
+.av{width:60px;height:60px;border-radius:50%;object-fit:cover;flex:none}
 .opt::after{width:32px;height:32px;border-width:3px;border-radius:50%;transform:none;margin:0}
 .opt[aria-pressed=true]{background:var(--dark);color:#fff}
 .opt[aria-pressed=true]::after{border:11px solid var(--sun);background:var(--dark)}
@@ -137,6 +153,7 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px!important}.keys button{background:#fff;min-height:68px;font-size:30px;font-weight:700}
 #page>.ok{color:#235638;font-weight:700;font-size:21px;margin-bottom:12px}
 .msg{background:var(--sun);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:500;overflow-wrap:anywhere}.msg:empty{display:none}
+.photo{display:flex!important;flex-direction:column;align-items:center;gap:8px;background:none;width:100%;margin-bottom:18px!important;font-weight:500;text-decoration:underline}.photo svg{width:110px;height:110px;padding:22px;border-radius:50%;background:#fff}.photo .big-ph{margin:0}
 .kin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px!important}
 .kin button{background:#fff;min-height:58px;font-size:19px}.kin [aria-pressed=true]{background:var(--dark);color:#fff}
 #page.look{display:flex;flex-direction:column;overflow:hidden;padding:0}#page.look>*{max-width:none;width:100%}
@@ -169,8 +186,8 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 /* зроблений крок лишає тільки головне: можна йти далі */
 .wiz .done p{display:none}.wiz .done .act{background:none;color:var(--dark);box-shadow:inset 0 0 0 3px #b9b19b;font-weight:500}
 details summary{font-size:19px;font-weight:700;padding:14px 0;cursor:pointer}details{margin-bottom:12px!important}
-#nav{flex:none;display:flex;gap:12px;align-items:center;padding:12px 16px 14px;background:#fff}
-#nav button{flex:1;min-height:66px;font-size:21px;font-weight:700;background:var(--dark);color:#fff}#nav .two{background:#d5dfe3;color:var(--dark)}
+#nav{flex:none;display:flex;gap:12px;align-items:center;padding:12px 16px 14px;background:#dcd5c2}
+#nav button{flex:1;min-height:66px;font-size:21px;font-weight:700;background:var(--dark);color:#fff}#nav .two{background:#fff;color:var(--dark)}
 #bar{height:10px;background:#c9c2ae;flex:none}#bar i{display:block;height:100%;background:var(--sun);transition:width .25s}
 </style>
 <section id="set" class="full" hidden><header><button id="bk">Назад</button><h2 id="st"></h2></header><div id="bar" hidden><i></i></div><div id="page"></div><div id="nav"></div></section>
@@ -181,7 +198,7 @@ const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,
 let S=def;try{S={...def,...JSON.parse(localStorage.getItem('murchyk')||N?.kept()||'{}')}}catch{}
 /* w: слова, якими називають таку рідню; x: ще якісь імена для цієї людини */
 const KIN={Донька:'донька, дочка, доня',Син:'син, синок',Онук:'онук, внук, онучок',Онука:'онука, внучка, онучка',Невістка:'невістка',Зять:'зять',Сестра:'сестра, сестричка',Брат:'брат, братик',Сусідка:'сусідка',Лікар:'лікар, лікарка'};
-const people=a=>a.map(c=>{const o={n:String(c.n||''),t:String(c.t||''),w:String(c.w||''),x:String(c.x||'')};if(o.w&&!Object.values(KIN).includes(o.w)){o.x=[o.w,o.x].filter(Boolean).join(', ');o.w=''}return o});
+const people=a=>a.map(c=>{const o={n:String(c.n||''),t:String(c.t||''),w:String(c.w||''),x:String(c.x||''),p:/^data:image\/jpeg;base64,[\w+/=]+$/.test(c.p||'')?c.p:''};if(o.w&&!Object.values(KIN).includes(o.w)){o.x=[o.w,o.x].filter(Boolean).join(', ');o.w=''}return o});
 S.cts=people(S.cts);
 const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('murchyk',j)}catch{}N?.keep(j)};
 let turn=0,quiet=0,hi=0,live=null,liveOff=0;
@@ -304,8 +321,14 @@ const stem=w=>w.length<5?w:w.slice(0,Math.max(3,w.length-2));
 const ears=()=>{if(!N)return;const n=S.cn.toLowerCase().trim().split(/\s+/)[0]||'мурчик',m=(/^мурч/.test(n)?'(?:мурч|мурц|мурзи|муркі|мурши)':stem(n).replace(/[^а-яіїєґ'’a-z]/g,'.'));
  N.wake(S.wake&&B.dataset.s==='idle'&&!live&&$('set').hidden&&$('call').hidden&&$('talk').hidden?`(?:^|привіт|прівіт|агов|гей|слухай|доброго|добрий|добрий день|доброго дня)[\\s,]*${m}`:'')};
 /* екран */
-const label={idle:'Говорити',listen:'Слухаю вас',think:'Думаю',speak:'Перебити'};
-const show=(s,t)=>{B.dataset.s=s;ears();$('gt').textContent=label[s];if(t!=null){$('sub').textContent=t;$('sub').scrollTop=0}};
+const label={idle:'Говорити',listen:'Слухаю вас',think:'Думаю…',speak:'Зупинити'};
+const G=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+const micIcon=G('<rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--mic)" stroke="var(--mic)"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/>');
+const glyph={idle:micIcon,listen:G('<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>'),think:G('<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/></g>'),speak:G('<rect x="6" y="6" width="12" height="12" rx="2.5" fill="var(--mic)" stroke="var(--mic)"/>')};
+/* хто говорить: щоб її слова не плуталися з котиковими */
+const who$=(s,t)=>{const b=$('sub'),me=s==='listen'?!!t&&!/^Я слухаю/.test(t)||t==null&&b.classList.contains('me'):s==='think'&&(t==null?b.classList.contains('me'):!/^(Зараз дізнаюся|Малюю|…)/.test(t));
+ b.classList.toggle('me',me);if(me)b.dataset.w='Ви кажете:';else if(s==='speak')b.dataset.w=S.cn+':';else delete b.dataset.w};
+const show=(s,t)=>{B.dataset.s=s;ears();if($('gt').textContent!==label[s]||!$('gi').firstChild){$('gt').textContent=label[s];$('gi').innerHTML=glyph[s]}who$(s,t);if(t!=null){$('sub').textContent=t;$('sub').scrollTop=0}};
 const hints=['Натисніть велику кнопку й говоріть зі мною.','Скажіть: подзвони рідним.','Скажіть: розкажи казку.','Скажіть: які сьогодні новини?','Скажіть: хочу помалювати.','Скажіть: загадай загадку.','Скажіть: котра година?'];
 /* хто дзвонив, поки її не було */
 let missed=null;
@@ -320,12 +343,13 @@ async function speak(t,my,then=true){if(my!==turn)return;show('speak',t);try{awa
  if(my!==turn)return;then&&mic?listen():idle()}
 const unfinished=t=>/(?:[,…-]|(?:^|\s)(?:і|й|а|але|та|бо|що|щоб|як|якщо|коли|де|або|чи|ну|от|той|це|у|в|на|з|до|для|про|від|за|потім|тобто|ще|мій|моя))\s*$/i.test(t);
 async function listen(had=''){const my=++turn;io.hush();show('listen',had||'Я слухаю…');let t='';
- try{t=await io.hear(x=>{if(my===turn&&x)$('sub').textContent=(had+' '+x).trim()})}catch(e){if(my!==turn)return;
+ try{t=await io.hear(x=>{if(my===turn&&x)show('listen',(had+' '+x).trim())})}catch(e){if(my!==turn)return;
   if(e.message==='mic'){mic=!!N;show('idle',N?'Попросіть рідних дозволити мікрофон у розділі «Для рідних».':'Мікрофон тут недоступний. Відкрийте сторінку в Chrome або натисніть фразу внизу.');return}}
  if(my!==turn)return;t=(had+' '+t).trim();if(t){quiet=0;return t!==had&&unfinished(t)?listen(t):hear(t)}
  if(++quiet===1)return speak('Я вас не почув. Можете сказати: подзвони рідним. Або: розкажи казку.',my);
  quiet=0;speak('Я тут, поруч. Захочете поговорити, натисніть велику кнопку.',my,false)}
 const talk=()=>{quiet=0;N&&S.live&&N.hasKey()&&N.online()&&Date.now()>liveOff?liveOn():listen()};
+$('ring').onclick=e=>{e.stopPropagation();pick()};
 $('big').onclick=()=>{const s=B.dataset.s;if(live){if(live.s==='speak')N.liveHush();return}if(s==='listen')return io.stop();if(s==='think')return;talk()};
 
 /* команди, які працюють без ШІ */
@@ -455,13 +479,15 @@ async function act(a,x,say,my){
  speak(say||'Я вас слухаю.',my)}
 
 /* дзвінки */
+const face=(c,k)=>{if(!c?.p)return null;const i=document.createElement('img');i.src=c.p;i.alt='';i.className=k;return i};
 let ci;const phone='<svg viewBox="0 0 24 24" fill="#ffd666" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+$('ring').innerHTML=phone+'Дзвонити';
 const cue=t=>live||io.speak(t).catch(()=>{});
 const over=()=>{clearInterval(ci);io.hush();$('call').hidden=true;++turn;idle()};
 function call(c,h){const my=++turn;io.hush();$('pick').hidden=true;
  if(!h&&(!c||N&&!c.t.trim()))return speak(c?'Я не маю номера: '+c.n+'. Попросіть рідних його додати.':'У списку ще нікого немає. Попросіть рідних додати номер.',my,false);
  const num=c?.t.trim()||'',can=!N||num;
- $('call').hidden=false;$('ct').textContent=h?'Кличу на допомогу':'Дзвоню';$('who').textContent=can&&c?c.n:'103';$('cs').textContent='';$('amb').hidden=!h;$('no').textContent='Ні, не треба';clearInterval(ci);
+ $('call').hidden=false;$('ct').textContent=h?'Кличу на допомогу':'Дзвоню';$('who').textContent=can&&c?c.n:'103';{const f=can&&face(c,'big-ph');if(f)$('who').prepend(f)}$('cs').textContent='';$('amb').hidden=!h;$('no').textContent='Ні, не треба';clearInterval(ci);
  cue(!can||!c?'Натисніть кнопку: швидка, сто три.':(h?'Зараз покличу на допомогу. Дзвоню: ':'Дзвоню: ')+c.n+'. Якщо не треба, натисніть кнопку внизу.');
  if(!can||!c){$('cnt').textContent='';return}
  let n=7;$('cnt').textContent=n;
@@ -481,7 +507,7 @@ window.phoneCall=c=>{const was=onLine;clearInterval(ci);
  if(c.s==='end'&&was.s==='none'&&c.why!==5){N?.callSeen();return}
  if(live){live=null;N?.liveStop()}++turn;io.hush();$('call').hidden=$('pick').hidden=true;if(c.s!=='end')$('set').hidden=$('draw').hidden=true;
  if($('talk').hidden){const v=$('talk').firstElementChild;v.innerHTML=scene(...sky());$('tc').innerHTML=catArt(K[S.cat]||K[0])}
- $('talk').hidden=false;$('tn').textContent=n;show('idle',null);
+ $('talk').hidden=false;$('tn').textContent=n;$('tf').replaceChildren(...[face(k,'big-ph')].filter(Boolean));$('tc').style.visibility=k?.p?'hidden':'';show('idle',null);
  if(c.s==='ring'){talked=false;lineShow('Дзвонить',k||c.n?'':(c.t?c.t+'. ':'')+'Якщо не знаєте, хто це, можна не відповідати.',['Відповісти','yes',()=>lineDo('yes')],['Не зараз','calm',()=>lineDo('end')]);
   if(S.auto&&k)lineT=setTimeout(()=>{if(onLine.s==='ring')lineDo('yes')},S.auto)}
  else if(c.s==='dial'){talked=false;lineShow('Дзвоню','Зачекайте трохи, зараз відповість.',['Не дзвонити','calm',()=>lineDo('end')])}
@@ -491,7 +517,7 @@ window.phoneCall=c=>{const was=onLine;clearInterval(ci);
   if(t)io.speak(t).catch(()=>{});
   lineT=setTimeout(()=>{$('talk').hidden=true;if(my===turn)idle()},t?4500:300)}};
 $('no').onclick=()=>{over();if(live)tell('(Вона натиснула «Ні, не треба»: дзвінок скасовано.)')};$('amb').onclick=()=>{clearInterval(ci);if(N){liveStop();N.dial('103');over()}else $('cs').textContent='У застосунку тут відкриється набір 103'};
-function pick(){const my=++turn;io.hush();idle();$('list').replaceChildren(...S.cts.map(c=>{const b=document.createElement('button');b.className='huge';b.innerHTML=phone;b.append(c.n);b.onclick=()=>call(c);return b}));$('pick').hidden=false;cue('Кому дзвонимо? Натисніть на ім’я.')}
+function pick(){const my=++turn;io.hush();idle();$('list').replaceChildren(...S.cts.map(c=>{const b=document.createElement('button');b.className='huge who';const f=face(c,'ph');f?b.append(f):b.innerHTML=phone;const t=document.createElement('span');t.textContent=c.n;b.append(t);b.onclick=()=>call(c);return b}));$('pick').hidden=false;cue('Кому дзвонимо? Натисніть на ім’я.')}
 $('pickx').onclick=()=>{io.hush();$('pick').hidden=true};
 
 /* малювання */
@@ -522,7 +548,7 @@ async function coloring(x,my){show('think','Малюю для вас: '+x);const
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k.filter(Boolean));return e};
 const I={list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',call:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',heart:'M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20 9.5C20 15 12 20 12 20z',talk:'M4 5h16v11H10l-4 4v-4H4z',cat:'M5 20V5l4 3h6l4-3v15zM9.5 13h.01M14.5 13h.01M11 16.5h2',sun:'M12 8a4 4 0 1 0 .01 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',down:'M12 4v11M7 11l5 5 5-5M5 20h14',send:'M4 12l16-8-6 16-3-6z',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',net:'M3 9a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0M12 20h.01',key:'M8 11a4 4 0 1 0 .01 0zM11 13l9-9M16 8l3 3',vol:'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',ok:'M4 12.5l5 5L20 6.5',box:'M4 8h16v12H4zM8 8V5h8v3M12 11v6M9.5 14.5L12 17l2.5-2.5',man:'M12 4a4 4 0 1 0 .01 0zM4 21a8 8 0 0 1 16 0'};
 const icon=n=>{const e=el('span');e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;return e.firstChild};
-const row=(ic,t,v,go,c)=>{const b=el('button',{className:'row',onclick:go},ic&&icon(ic),el('span',{},el('b',{},t),v?el('small',{},v):null));if(c)b.firstChild.style.setProperty('--c',c);return b};
+const row=(ic,t,v,go,c)=>{const b=el('button',{className:'row',onclick:go},ic&&(ic.src?ic:icon(ic)),el('span',{},el('b',{},t),v?el('small',{},v):null));if(c&&!ic.src)b.firstChild.style.setProperty('--c',c);return b};
 const btn=(t,f,c='')=>el('button',{className:'act '+c,onclick:f},t);
 const msg=()=>el('div',{className:'msg',role:'status'});
 let path=[],tidy=null;
@@ -560,18 +586,20 @@ const Pages={
   v.waiting?btn('Оновити зараз',()=>N.showUpdate()):btn('Перевірити',async()=>{m.textContent='Перевіряю…';try{await np('checkUpdate')}catch(e){m.textContent=e.message==='net'?'Немає інтернету.':'Не вдалося перевірити. Спробуйте згодом.';return}const w=fresh();if(w.waiting)draw();else m.textContent=w.apk?'':'Новішого немає.'}),m,
   v.apk?el('div',{className:'msg'},'Вийшла велика нова версія. Її треба встановити з файлу: попросіть Артема його надіслати.'):null]}},
  menu:()=>({t:'Для рідних',k:[
-  ...(N?[row('list','Налаштувати крок за кроком',left()?'Лишилося кроків: '+left():'Усе зроблено',()=>go('guide'),'#ffd666')]:[]),
+  ...(N?[row('list','Крок за кроком',left()?'Лишилося: '+left():'Усе зроблено',()=>go('guide'),'#ffd666')]:[]),
   lookRow(),
-  el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),...(N?[row('vol','Телефонні розмови',status().dialer?'Проста слухавка ввімкнена':'Гучний зв’язок і великі кнопки',()=>go('phone'),status().dialer?'#bcd6c4':'#ffd666')]:[]),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
+  el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),...(N?[row('vol','Слухавка',status().dialer?'Проста, з гучним зв’язком':'Увімкніть гучний зв’язок',()=>go('phone'),status().dialer?'#bcd6c4':'#ffd666')]:[]),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
   el('h3',{},'Котик'),row('talk','Голос і розмова',N?val('lv')+', чекає '+val('pause'):val('rate'),()=>go('voice'),'#bfd3e6'),
   ...(N?[el('h3',{},'Телефон'),row('send','Надіслати налаштування рідним','Щоб не вписувати все знову',()=>go('share')),row('down','Оновлення',upd(),()=>go('update'),fresh().waiting||fresh().apk?'#ffd666':0),row('gear','Налаштування Android','',()=>N.settings())]:[])]}),
- men:()=>({t:'Кому дзвонити',k:[el('p',{},'Першому котик дзвонить, якщо бабусі зле.'),...S.cts.map((c,i)=>row('man',c.n||'Без імені',(c.t||'Немає номера')+(i?'':' · дзвонити першим'),()=>go('man',i),c.t?'#bcd6c4':'#ffd666')),btn('Додати людину',()=>N?go('add'):(S.cts.push({n:'',t:'',w:'',x:''}),go('man',S.cts.length-1)))]}),
+ men:()=>({t:'Кому дзвонити',k:[el('p',{},'Першому котик дзвонить, якщо бабусі зле.'),...S.cts.map((c,i)=>row(face(c,'av')||'man',c.n||'Без імені',(c.t||'Немає номера')+(i?'':' · дзвонити першим'),()=>go('man',i),c.t?'#bcd6c4':'#ffd666')),btn('Додати людину',()=>N?go('add'):(S.cts.push({n:'',t:'',w:'',x:''}),go('man',S.cts.length-1)))]}),
  add:()=>{const m=msg();return{t:'Додати людину',k:[btn('Вибрати з телефонної книги',()=>addMan(S.cts.length,m)),btn('Вписати вручну',()=>{S.cts.push({n:'',t:'',w:'',x:''});path.pop();go('man',S.cts.length-1)},'two'),m]}},
  man:i=>{const c=S.cts[i]||(S.cts[i]={n:'',t:'',w:'',x:''}),f=(k,t,p,y)=>[el('label',{htmlFor:'f'+k},t),el('input',{id:'f'+k,type:y||'text',value:c[k],placeholder:p,oninput(){c[k]=this.value;save()}})],kin=el('div',{className:'kin'});
   for(const k in KIN)kin.append(el('button',{ariaPressed:String(c.w===KIN[k]),onclick(){c.w=c.w===KIN[k]?'':KIN[k];save();for(const b of kin.children)b.ariaPressed=String(c.w===KIN[b.textContent])}},k));
-  return{t:c.n||'Нова людина',k:[...f('n','Ім’я на екрані','Наприклад: Оля'),...f('t','Номер телефону','+380…','tel'),el('label',{},'Хто це для бабусі?'),kin,btn('Готово',back),
+  const shot=el('input',{type:'file',accept:'image/*',ariaLabel:'Фото'}),pic=el('button',{className:'photo',onclick:()=>shot.click()}),draw$=()=>pic.replaceChildren(face(c,'big-ph')||icon('man'),c.p?'Змінити фото':'Додати фото');shot.style.display='none';draw$();
+  shot.onchange=async()=>{const f=shot.files[0];if(!f)return;try{const b=await createImageBitmap(f),z=Math.min(b.width,b.height),v=document.createElement('canvas');v.width=v.height=240;v.getContext('2d').drawImage(b,(b.width-z)/2,(b.height-z)/3,z,z,0,0,240,240);c.p=v.toDataURL('image/jpeg',.8);save();draw$()}catch{pic.lastChild.textContent='Не вдалося відкрити фото'}};
+  return{t:c.n||'Нова людина',nav:[el('button',{onclick:back},'Готово')],k:[pic,shot,...f('n','Ім’я на екрані','Наприклад: Оля'),...f('t','Номер телефону','+380…','tel'),el('label',{},'Хто це для бабусі?'),kin,
    el('details',{},el('summary',{},'Додатково'),...f('x','Як ще вона називає цю людину','Наприклад: Олечка, мала'),...(i?[btn('Дзвонити першим, якщо їй зле',()=>{S.cts.splice(i,1);S.cts.unshift(c);save();back()},'two')]:[]),btn('Видалити цю людину',()=>{S.cts.splice(i,1);save();back()},'del'))]}},
- phone:()=>{const on=status().dialer;return{t:'Телефонні розмови',k:[on?el('div',{className:'ok'},'✓ Проста слухавка ввімкнена'):null,
+ phone:()=>{const on=status().dialer;return{t:'Слухавка',k:[on?el('div',{className:'ok'},'✓ Проста слухавка ввімкнена'):null,
   el('p',{},'Великі кнопки замість звичайного екрана дзвінка. Гучний зв’язок вмикається сам, а червоної кнопки немає.'),
   on?null:btn('Увімкнути',()=>N.beDialer()),row(0,Q.auto[0],val('auto'),()=>go('ask','auto')),row(0,'Набрати номер','Для рідних',()=>go('pad','')),
   on?null:el('p',{},'Якщо телефон не дозволяє: відкрийте «Про застосунок», торкніться трьох крапок угорі й виберіть «Дозволити обмежені налаштування». Потім спробуйте ще раз.'),on?null:btn('Про застосунок',()=>N.about(),'two'),
@@ -580,7 +608,7 @@ const Pages={
  about:()=>({t:'Про бабусю',k:[row(0,X.nm[0],S.nm,()=>go('text','nm')),row(0,X.ab[0],short(S.ab)||'Ще не заповнено',()=>go('text','ab')),...(N?[row(0,'Де вона живе',S.place?.n||'Потрібно для погоди',()=>go('place'))]:[]),row(0,X.notes[0],short(S.notes)||'Поки що нічого',()=>go('text','notes'))]}),
  voice:()=>({t:'Голос і розмова',k:[...(N?['lv','rate','pause','wake','barge','live']:['rate']).map(k=>row(0,Q[k][0],val(k),()=>go('ask',k))),row(0,X.cn[0],S.cn,()=>go('text','cn'))]}),
  ask:k=>{const[t,p,a,f]=Q[k],m=msg(),b=a.map(([n,v,s])=>el('button',{className:'row opt',ariaPressed:String(S[k]===v),onclick(){S[k]=v;save();b.forEach((e,i)=>e.ariaPressed=String(a[i][1]===v));f?.(m)}},el('span',{},el('b',{},n),s?el('small',{},s):null)));return{t,k:[el('p',{},p),...b,m]}},
- text:k=>{const[t,p,h,big]=X[k];return{t,k:[el('p',{},p),el(big?'textarea':'input',{id:'fv',value:S[k],placeholder:h,ariaLabel:t,oninput(){S[k]=this.value;save()}}),btn('Готово',back)]}},
+ text:k=>{const[t,p,h,big]=X[k];return{t,nav:[el('button',{onclick:back},'Готово')],k:[el('p',{},p),el(big?'textarea':'input',{id:'fv',value:S[k],placeholder:h,ariaLabel:t,oninput(){S[k]=this.value;save()}})]}},
  place:()=>{const m=msg(),out=el('div'),q=el('input',{id:'pl',value:'',placeholder:'Село або місто',ariaLabel:'Село або місто'}),find=async()=>{m.textContent='Шукаю…';out.replaceChildren();try{const r=JSON.parse(await np('get','https://geocoding-api.open-meteo.com/v1/search?count=8&language=uk&countryCode=UA&name='+encodeURIComponent(q.value.trim())));if(!r.results)throw 0;m.textContent='Виберіть своє:';
    out.replaceChildren(...r.results.map(p=>row(0,p.name,[p.admin2,p.admin1].filter(Boolean).join(', '),()=>{S.place={n:[p.name,p.admin1].filter(Boolean).join(', '),la:p.latitude,lo:p.longitude};save();back()})))}catch{m.textContent='Не знайдено. Перевірте назву та інтернет.'}};
   return{t:'Де живе бабуся',k:[el('p',{},S.place?'Зараз: '+S.place.n:'Потрібно, щоб котик розповідав про погоду.'),q,btn('Знайти',find),m,out]}},
@@ -592,7 +620,7 @@ const Pages={
   const box=el('div',{className:'panes'},...tabs.map(([,k])=>el('div',{},...k))),bar=el('div',{className:'tabs',role:'tablist'},...tabs.map(([n],i)=>el('button',{role:'tab',onclick:()=>box.scrollTo({left:i*box.clientWidth,behavior:'smooth'})},n)));
   const at=()=>{const n=Math.round(box.scrollLeft/(box.clientWidth||1));[...bar.children].forEach((b,i)=>b.setAttribute('aria-selected',i===n))};box.onscroll=at;
   return{t:'Вигляд',cls:'look',k:[pv,bar,box],then:at}},
- share:()=>({t:'Надіслати рідним',k:[el('p',{},'Налаштуйте все на своєму телефоні. Рідні отримають повідомлення, скопіюють його й вставлять у першому кроці.'),el('p',{},'У ньому є ключ і номери телефонів. Надсилайте лише своїм.'),btn('Надіслати',()=>N.share(JSON.stringify(S)))]}),
+ share:()=>({t:'Надіслати рідним',k:[el('p',{},'Налаштуйте все на своєму телефоні. Рідні отримають повідомлення, скопіюють його й вставлять у першому кроці.'),el('p',{},'У ньому є ключ і номери телефонів. Надсилайте лише своїм.'),btn('Надіслати',()=>N.share(JSON.stringify({...S,cts:S.cts.map(({p,...c})=>c)})))]}),
  guide:()=>{let now=0;const G=[
    ['box','Вам надіслали налаштування?','Це довге повідомлення від «Мурчика». Скопіюйте його повністю й натисніть кнопку.\n\nЯкщо не надсилали, натисніть «Далі».',[['Вставити',paste]]],
    ['mic','Дозвольте слухати й дзвонити','З’являться два запитання. Обидва рази виберіть «Дозволити».',[['Дати дозволи',()=>N.perms()]],'perm'],
