@@ -1,15 +1,15 @@
-2OUVXihmJoDjLGxPemWH1trrUFKqwbqH1r3oyXkdRcHBBzeWi2xGzV66g9wniwxW9l/NaxVlvMzd93n6XIelpm8J0rAoNRww2xTZygWFaq6VIgvi3Zt+NP+BD+YNyY3VvR0bK0F7KoVUWG8pdFO+uYedtnRnMuYrmsn5D/qbjpSglzIQw8fvfzYBq3pEfVZPI0LHrQXIs1QuRXKDhj1H86wAbjRYsdLDgvq/b50STXG55FpiNFjX3n0muRoLZRQe0iFJsB9opWkfOejPq+FvftkfiIiK1ceZz+yctU4uhNAF94T9HFPHaPpoimuTrUmVpk/VpWnnVE3YozPLbxpcHg==
-8 7 7
+Ykr/22t4ndVl8uzp25IqquRiyEX8yVwD5bWdiF6HL6aY+3v7fo/TnBFUEHG3ylgSBS3ekNcAcdrejnHBZhq2NF1TX5ukhTngv6vF5QvD1keFYyDcNviPLlFCqIPvbk2n+mX7RZ3u1d5POsPlHaiX/NtcxTv7bFq3lM0jEZX1jKPKvxJWPQ0WA9sagChhHYANXyqs/g7I6DjtI5v01v6Y5pDyUZDiewqVAT4EA6DtmHMAPM1qIpsP9jtkQ53kJRHVI5aI3vLDYZgFRpakNbyGFIXmnRfKAk5SiY6OL0CDjZrKe9UU9vTqKpPRuRDc+Pb22XO+XnS9NW0/pxOi8NbLew==
+9 7 9
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><title>Мурчик</title>
 <meta name="claude:search" content="Прототип голосового співрозмовника для літньої людини. Увесь екран є однією кнопкою з великим котом: торкаєшся, говориш, він відповідає голосом. Телефонує рідним, розказує казки й новини, відкриває малювання та розмальовки. Voice companion app prototype, simple phone launcher for seniors.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>@font-face{font-family:Rubik;font-weight:400;src:url(fonts/cyrillic-400.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:400;src:url(fonts/latin-400.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/cyrillic-500.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/latin-500.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/cyrillic-700.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}</style>
+<style>@font-face{font-family:Rubik;font-weight:400;src:url(fonts/cyrillic-400.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:400;src:url(fonts/latin-400.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/cyrillic-500.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/latin-500.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/cyrillic-700.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Nunito;font-weight:500;src:url(fonts/nunito-cyrillic-500.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Nunito;font-weight:500;src:url(fonts/nunito-latin-500.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-cyrillic-700.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Nunito;font-weight:700;src:url(fonts/nunito-latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Literata;font-weight:500;src:url(fonts/literata-cyrillic-500.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Literata;font-weight:500;src:url(fonts/literata-latin-500.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Literata;font-weight:700;src:url(fonts/literata-cyrillic-700.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Literata;font-weight:700;src:url(fonts/literata-latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}</style>
 <style>
 :root{--b0:#a9bcc4;--b1:#98b4cf;--b2:#b7bab0;--b3:#cfb98f;--ink:#14202b;--btn:#14202b;--btx:#fff;--mic:#ffd666;--dark:#14202b;--paper:#f8f2e4;--sun:#ffd666;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{--bg:var(--b0);margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;transition:background .6s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{--bg:var(--b0);margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 var(--ff,Rubik),Rubik,system-ui,sans-serif;overflow:hidden;transition:background .6s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 body[data-s=listen]{--bg:var(--b1)}
 body[data-s=think]{--bg:var(--b2)}
 body[data-s=speak]{--bg:var(--b3)}
@@ -23,34 +23,44 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-s="idle">
 <style>
-#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-#top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 0;gap:12px}
-#clock{font-size:21px;font-weight:500;line-height:1.2}
-#fam{background:none;text-decoration:underline;font-size:16px;padding:0 4px;flex:none}
-#big{flex:1;min-height:0;padding:6px 18px 14px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-#sub{position:relative;background:var(--paper);color:var(--dark);border-radius:28px;padding:16px 20px;font-size:clamp(24px,6.6vw,32px);line-height:1.25;font-weight:500;width:100%;max-width:560px;max-height:46%;overflow:auto;flex:none;text-align:center;overflow-wrap:anywhere}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#top{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 14px 0;gap:10px}
+#clock,#fam{background:rgba(248,242,228,.93);color:var(--dark);border-radius:18px;padding:8px 14px;line-height:1.2}
+#clock{font-size:calc(18px*var(--k,1));font-weight:500}#clock b{display:block;font-size:1.75em;line-height:1.05}
+#fam{font-size:16px;flex:none;font-weight:500}
+#big{flex:1;min-height:0;padding:10px 0 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#sub{position:relative;background:var(--paper);color:var(--dark);border-radius:28px;padding:14px 20px;font-size:calc(clamp(24px,6.6vw,32px)*var(--k,1));line-height:1.25;font-weight:500;width:calc(100% - 28px);max-width:560px;max-height:46%;overflow:auto;flex:none;text-align:center;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(20,32,43,.22)}
 #tip{width:0;height:0;border:16px solid transparent;border-top-color:var(--paper);border-bottom:0;flex:none}
-#cat{flex:1;min-height:0;width:100%;max-width:460px;display:block;overflow:visible}
-#go{position:relative;flex:none;margin-top:0;z-index:1}
+#cat{flex:1;min-height:0;width:100%;max-width:min(400px,80vw);display:block;overflow:visible}
+#pan{flex:none;width:100%;display:flex;justify-content:center;padding:14px 18px 18px;background:var(--bg);transition:background .5s;position:relative;box-shadow:0 -9px 0 #a06b3a,0 -12px 0 #c89058}
+#go{position:relative;min-height:calc(92px*var(--k,1));font-size:calc(32px*var(--k,1))}
 [data-s=listen] #go{background:var(--paper);color:var(--dark);animation:ring 1.3s infinite}
-@keyframes ring{from{box-shadow:0 0 0 0 rgba(248,242,228,.85)}to{box-shadow:0 0 0 20px rgba(248,242,228,0)}}
-.ear{transition:transform .3s;transform-box:fill-box;transform-origin:50% 100%}
-[data-s=listen] .ear{transform:scaleY(1.22)}
-.lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:bl 5s infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(248,242,228,.95)}to{box-shadow:0 0 0 18px rgba(248,242,228,0)}}
+/* котик живий: дихає, кліпає, махає хвостом, прислухається */
+.ear,.hd{transition:transform .35s}
+.ear{transform-origin:130px 130px}
+.hd{transform-origin:200px 280px}
+.lid{transform-origin:0 -43px;transform:scaleY(0);animation:bl 5s infinite}
 @keyframes bl{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
 .pup{transition:transform .3s}
-[data-s=think] .pup{transform:translate(12px,-15px)}
-.mo{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.12)}
-[data-s=speak] .mo{animation:talk .34s infinite alternate}
-@keyframes talk{to{transform:scaleY(1)}}
-.tail{transform-origin:330px 390px;animation:tl 3s ease-in-out infinite alternate}
-@keyframes tl{to{transform:rotate(9deg)}}
+.bod{transform-origin:200px 430px;animation:br 3.6s ease-in-out infinite alternate}
+@keyframes br{to{transform:scale(1.012,1.022)}}
+.tail{transform-origin:310px 410px;animation:tl 2.8s ease-in-out infinite alternate}
+@keyframes tl{to{transform:rotate(8deg)}}
+[data-s=listen] #cat .hd{transform:rotate(-5deg)}[data-s=listen] #cat .ear{transform:scale(1.1) rotate(4deg)}
+[data-s=think] #cat .hd{transform:rotate(4deg)}[data-s=think] #cat .pup{transform:translate(9px,-9px)}
+[data-s=speak] #cat .hd{animation:nod 1.7s ease-in-out infinite alternate}
+@keyframes nod{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg) translateY(-3px)}}
+.cl{animation:cl 26s ease-in-out infinite alternate}@keyframes cl{from{transform:translateX(-22px)}to{transform:translateX(26px)}}
+.snow{animation:sn 34s linear infinite}@keyframes sn{to{transform:translateY(760px)}}
+.fire{animation:fi 2.4s ease-in-out infinite alternate}@keyframes fi{to{opacity:.25;transform:translateY(-7px)}}
 </style>
-<div id="app">
+<div id="app"><svg id="scene" viewBox="0 0 400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <div id="top"><div id="clock"></div><button id="fam">Для рідних</button></div>
 <main id="big"><div id="sub" aria-live="polite"></div><div id="tip"></div>
-<svg id="cat" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
-<button id="go" class="huge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--mic)" stroke="var(--mic)"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="gt">Говорити</span></button></main>
+<svg id="cat" viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+<div id="pan"><button id="go" class="huge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--mic)" stroke="var(--mic)"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="gt">Говорити</span></button></div></main>
 
 </div>
 
@@ -92,7 +102,7 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 #set header h2{font-size:25px;line-height:1.15;margin:0;font-weight:700}
 #set header button{background:#34495a;min-height:52px;padding:0 18px;font-weight:500;flex:none}
 #page{flex:1;min-height:0;overflow:auto;padding:18px 16px 28px;user-select:text;-webkit-user-select:text}
-#page>*{max-width:560px;margin-inline:auto}
+#page>*{max-width:560px;margin-inline:auto}#page:not(.wiz):not(.look)>*,.wiz section>*{zoom:var(--z,1)}
 #page h3{font-size:19px;font-weight:500;margin:26px auto 10px}
 #page h3:first-child{margin-top:4px}
 #page p{margin:0 auto 18px;font-size:19px}
@@ -114,11 +124,25 @@ button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
 .msg{background:var(--sun);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:500;overflow-wrap:anywhere}.msg:empty{display:none}
 .kin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px!important}
 .kin button{background:#fff;min-height:58px;font-size:19px}.kin [aria-pressed=true]{background:var(--dark);color:#fff}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pics button{padding:12px 8px;background:#fff;border:5px solid transparent;border-radius:22px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#page.look{display:flex;flex-direction:column;overflow:hidden;padding:0}#page.look>*{max-width:none;width:100%}
+.prev{flex:none;height:35vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;background:var(--b0)}
+.prev>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.prev p{position:relative;background:var(--paper);border-radius:18px;padding:6px 16px!important;margin:10px auto 0!important;font-weight:500;font-size:calc(19px*var(--k,1))!important}
+.prev>svg:nth-of-type(2){position:relative;flex:1;min-height:0;width:100%}
+.prev div{position:relative;width:100%;background:var(--b0);padding:8px 24px;box-shadow:0 -6px 0 #a06b3a}
+.prev b{display:block;background:var(--btn);color:var(--btx);border-radius:14px;text-align:center;padding:7px;font-size:calc(19px*var(--k,1))}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff}
+.tabs button{border-radius:0;min-height:58px;font-size:18px;padding:0 2px;border-bottom:6px solid transparent}
+.tabs [aria-selected=true]{font-weight:700;border-color:var(--sun);background:#fdf3cf}
+.panes{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}.panes::-webkit-scrollbar{display:none}
+.panes>div{flex:none;width:100%;height:100%;overflow:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:16px}
+.panes>div>*{max-width:560px;margin-inline:auto}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.pics button{padding:10px 8px;background:#fff;border:5px solid transparent;border-radius:22px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .pics [aria-pressed=true]{border-color:var(--dark);font-weight:700}
-.pics svg{width:110px;height:110px;pointer-events:none}.pics svg *{animation:none!important}
-.sw{width:100%;height:96px;border-radius:14px;display:grid;place-items:end center;padding-bottom:14px}.sw u{width:74%;height:28px;border-radius:12px}
+.pics svg{width:100%;height:112px;pointer-events:none;border-radius:12px}.pics svg *,.row svg *{animation:none!important}
+.sw{width:100%;height:80px;border-radius:12px;display:grid;place-items:center;border:2px solid rgba(20,32,43,.15)}.sw u{width:78%;height:40px;border-radius:12px;display:grid;place-items:center;text-decoration:none;font-size:18px;font-weight:700}
+.row>svg.pic{padding:0;background:#cfe6f2;width:64px;height:64px}
 #page.wiz{display:flex;overflow:auto hidden;padding:0;scroll-snap-type:x mandatory;scrollbar-width:none}#page.wiz::-webkit-scrollbar{display:none}
 .wiz>section{flex:none;width:100%;max-width:none!important;height:100%;overflow:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:20px 20px 24px}
 .wiz section>*{max-width:560px;margin-inline:auto}
@@ -138,7 +162,7 @@ details summary{font-size:19px;font-weight:700;padding:14px 0;cursor:pointer}det
 
 <script>{
 const $=i=>document.getElementById(i),B=document.body,N=window.Phone||null;
-const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,lv:0,pause:2500,barge:true,wake:false,notes:'',theme:0,cat:0,place:null,cts:[{n:'Донька',w:'донька, дочка, доня',t:''},{n:'Онук Артем',w:'онук, внук, онучок',t:'',x:'артемко'},{n:'Онука',w:'онука, внучка, онучка',t:''}]};
+const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,lv:0,pause:2500,barge:true,wake:false,notes:'',theme:0,cat:1,scene:0,size:0,font:0,place:null,cts:[{n:'Донька',w:'донька, дочка, доня',t:''},{n:'Онук Артем',w:'онук, внук, онучок',t:'',x:'артемко'},{n:'Онука',w:'онука, внучка, онучка',t:''}]};
 let S=def;try{S={...def,...JSON.parse(localStorage.getItem('murchyk')||N?.kept()||'{}')}}catch{}
 /* w: слова, якими називають таку рідню; x: ще якісь імена для цієї людини */
 const KIN={Донька:'донька, дочка, доня',Син:'син, синок',Онук:'онук, внук, онучок',Онука:'онука, внучка, онучка',Невістка:'невістка',Зять:'зять',Сестра:'сестра, сестричка',Брат:'брат, братик',Сусідка:'сусідка',Лікар:'лікар, лікарка'};
@@ -150,26 +174,93 @@ let turn=0,quiet=0,hi=0,live=null,liveOff=0;
 let hist=[];try{hist=JSON.parse(localStorage.getItem('murchyk-talk')||'[]')}catch{}
 const note=(u,t)=>{t=t.trim();if(!t)return;hist.push({u,t});hist=hist.slice(-24);try{localStorage.setItem('murchyk-talk',JSON.stringify(hist))}catch{}};
 
-/* вигляд */
-const T=[['Небо','#a9bcc4','#98b4cf','#b7bab0','#cfb98f'],['Сад','#a8bda3','#9cbccb','#bcbcaa','#d2bd8d'],['Пісок','#cbbb99','#a9bccb','#bdb8ac','#d8b08a'],['Лаванда','#b8b0ca','#9fb3d3','#bdb9bd','#d3b99a'],['Вечір','#3f4d5b','#35597d','#4d4f4c','#665641','#f8f2e4','#ffd666','#14202b','#14202b']];
-const paint=()=>{const t=T[S.theme]||T[0],v=[t[1],t[2],t[3],t[4],t[5]||'#14202b',t[6]||'#14202b',t[7]||'#fff',t[8]||'#ffd666'];['b0','b1','b2','b3','ink','btn','btx','mic'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,v[i]))};
-/* назва, хутро, вухо, очі, вуса, візерунок */
-const stripes=c=>`<g stroke="${c}" stroke-width="11" stroke-linecap="round" fill="none"><path d="M200 76V112M172 82L178 112M228 82L222 112M74 196L98 200M80 222L102 220M326 196L302 200M320 222L298 220"/></g>`,muzzle='<ellipse cx="200" cy="246" rx="52" ry="38" fill="#fbf3e4"/><path d="M160 400C156 356 176 342 200 342s44 14 40 58z" fill="#fbf3e4"/>';
-const K=[['Чорний','#211b18','#ff9d8a','#fbf3dc','#fbf3dc',''],['Рудий','#c9783f','#f6bfa2','#fbf3dc','#5b3219',stripes('#98501f')+muzzle],['Сірий','#73808c','#f0b3a6','#eef0b4','#2b333b',stripes('#525e69')+muzzle],['Триколірний','#f4ebda','#f3a894','#cfe0a0','#5b4a3c','<path d="M84 140L92 26Q94 16 103 23L178 84Q182 130 150 134Q104 144 72 158z" fill="#c9783f"/><path d="M316 140L308 26Q306 16 297 23L222 84Q226 128 262 130Q300 138 327 156z" fill="#352b26"/><path d="M104 100L108 52L146 84zM296 100L292 52L254 84z" fill="#f3a894"/><path d="M262 278C300 300 312 340 312 400H262z" fill="#c9783f"/>'],['Сіамський','#e2d1b2','#8d6a58','#a5d3ee','#5a4034','<path d="M84 140L92 26Q94 16 103 23L178 84zM316 140L308 26Q306 16 297 23L222 84z" fill="#5a4034"/><path d="M104 100L108 52L146 84zM296 100L292 52L254 84z" fill="#8d6a58"/><ellipse cx="200" cy="212" rx="92" ry="76" fill="#5a4034"/>']];
-const catArt=c=>{const[,f,e,y,w,p]=c;return`<path class="tail" d="M318 400C400 380 396 290 366 262" fill="none" stroke="${f}" stroke-width="30" stroke-linecap="round"/>
-<path d="M88 400C82 300 130 262 200 262s118 38 112 138z" fill="${f}"/>
-<path class="ear" d="M84 140L92 26Q94 16 103 23L178 84z" fill="${f}"/><path class="ear" d="M316 140L308 26Q306 16 297 23L222 84z" fill="${f}"/>
-<path class="ear" d="M104 100L108 52L146 84z" fill="${e}"/><path class="ear" d="M296 100L292 52L254 84z" fill="${e}"/>
-<ellipse cx="200" cy="180" rx="134" ry="112" fill="${f}"/>${p}
-<g fill="${y}" stroke="#211b18" stroke-width="4"><circle cx="143" cy="168" r="37"/><circle cx="257" cy="168" r="37"/></g>
-<g class="pup" fill="#1b1510"><ellipse cx="143" cy="170" rx="15" ry="23"/><ellipse cx="257" cy="170" rx="15" ry="23"/><g fill="#fff"><circle cx="149" cy="160" r="6"/><circle cx="263" cy="160" r="6"/></g></g>
-<g fill="${f}"><circle class="lid" cx="143" cy="168" r="40"/><circle class="lid" cx="257" cy="168" r="40"/></g>
-<path d="M186 208h28q5 0 2 5l-12 13q-4 4-8 0l-12-13q-3-5 2-5z" fill="#ff9d8a"/>
-<ellipse class="mo" cx="200" cy="248" rx="21" ry="17" fill="#d9534f"/>
-<g stroke="${w}" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M112 216L44 204M112 228L46 236M288 216L356 204M288 228L354 236"/></g>
-<path d="M122 292Q200 332 278 292" fill="none" stroke="${c===K[1]?'#2f5d7c':'#b8433a'}" stroke-width="19" stroke-linecap="round"/><circle cx="200" cy="326" r="17" fill="#ffd94d" stroke="#a87400" stroke-width="3"/>`};
-const dress=()=>{$('cat').innerHTML=catArt(K[S.cat]||K[0])};
+/* малюнки: котик і село за ним */
+let uid=0;
+/* назва, хутро, світле, темне, груди, вухо, очі (світле, темне), вуса, смужки, візерунок, нашийник */
+const K=[
+ ['Чорний','#3a3438','#6d6470','#161215','#51494f','#e79a94','#ffe58a','#d08a1c','#d8d0cc','','','#c23b34'],
+ ['Рудий','#df8a3f','#f9bd76','#a9531c','#fff3df','#f3a79a','#d6ec8c','#5f8f2d','#7a4418','#a9501a','tabby','#2f6f9c'],
+ ['Сірий','#8d99a6','#c5ced6','#55606c','#f7f6f2','#eda9a4','#f6ec8d','#a48a1f','#3e4751','#5b6672','tabby','#c23b34'],
+ ['Триколірний','#fbf1e0','#ffffff','#cdb898','#ffffff','#f2a49a','#c9ec9c','#4f8d46','#8a7460','','calico','#3d7a57'],
+ ['Сіамський','#ecdcc0','#fff8ea','#b99f7c','#fff6e6','#a3766a','#b7e6ff','#2f79b8','#5a4338','','siam','#7a4a9c']];
+const mouthD=m=>{const d=2+m*36;return`M172 238Q187 247 200 233Q213 247 228 238Q${229+m*3} ${240+d} 200 ${243+d}Q${171-m*3} ${240+d} 172 238Z`};
+const catArt=c=>{const[,f,l,d,b,e,y1,y2,w,s,p,cl]=c,u='c'+ ++uid,g=n=>`url(#${u}${n})`;
+const head='M200 60C252 58 302 82 323 128C335 153 337 178 331 200L347 213L327 220L337 239L314 241C290 274 246 287 200 287C154 287 110 274 86 241L63 239L73 220L53 213L69 200C63 178 65 153 77 128C98 82 148 58 200 60Z';
+const ear=(x)=>`<g ${x?'transform="translate(400 0) scale(-1 1)"':''}><g class="ear"><path d="M86 140C70 92 70 44 83 20C88 11 99 11 106 17C133 38 160 62 180 92Z" fill="${p==='siam'?'#5b443a':p==='calico'?(x?'#4a3d38':'#d98a48'):g('f')}"/><path d="M98 118C89 84 90 54 97 40C119 55 140 74 154 94Z" fill="${g('e')}"/><path d="M104 122Q104 92 112 74M116 116Q118 94 128 82M130 110Q134 96 143 90" stroke="${b}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".75"/></g></g>`;
+const eye=x=>`<g transform="translate(${x} 172)"><ellipse rx="42" ry="42" fill="#1a1211"/><ellipse rx="37" ry="37.5" fill="${g('y')}"/><g class="pup"><ellipse rx="18" ry="26" fill="#120d0d"/><ellipse cx="-11" cy="-14" rx="9.5" ry="11" fill="#fff"/><circle cx="11" cy="13" r="5" fill="#fff" opacity=".85"/></g><path d="M-37 -4A37 37.5 0 0 1 37 -4Q0 -27 -37 -4Z" fill="#000" opacity=".2"/><g clip-path="${g('q')}"><rect class="lid" x="-43" y="-43" width="86" height="87" fill="${g('l')}"/></g></g>`;
+const paw=x=>`<g transform="translate(${x} 412)"><ellipse rx="43" ry="30" fill="${p==='siam'?'#6a5044':g('p')}"/><path d="M-15 8V24M1 10V26M17 8V24" stroke="${d}" stroke-width="3.5" stroke-linecap="round" opacity=".55"/><ellipse cx="-6" cy="-14" rx="26" ry="9" fill="#fff" opacity=".18"/></g>`;
+return`<defs><radialGradient id="${u}f" cx=".36" cy=".2" r=".95"><stop offset="0" stop-color="${l}"/><stop offset=".45" stop-color="${f}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+<radialGradient id="${u}p" cx=".4" cy=".15" r="1"><stop offset="0" stop-color="${b}"/><stop offset=".55" stop-color="${s?b:f}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+<radialGradient id="${u}b" cx=".42" cy=".2" r=".9"><stop offset="0" stop-color="${b}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${f}"/></radialGradient>
+<linearGradient id="${u}e" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="${e}"/><stop offset="1" stop-color="${d}" stop-opacity=".9"/></linearGradient>
+<radialGradient id="${u}y" cx=".5" cy=".78" r=".85"><stop offset="0" stop-color="${y1}"/><stop offset="1" stop-color="${y2}"/></radialGradient>
+<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+<radialGradient id="${u}s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="${u}h" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="${u}m" cx=".5" cy=".56" r=".5"><stop offset="0" stop-color="#4a352d"/><stop offset=".6" stop-color="#5b443a" stop-opacity=".9"/><stop offset="1" stop-color="#5b443a" stop-opacity="0"/></radialGradient>
+<linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<radialGradient id="${u}z" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6bf"/><stop offset=".45" stop-color="#f0b92e"/><stop offset="1" stop-color="#9a6208"/></radialGradient>
+<clipPath id="${u}k"><path d="${head}"/></clipPath><clipPath id="${u}q"><ellipse rx="42.5" ry="42.5"/></clipPath><clipPath id="${u}t"><path class="mp" d="${mouthD(0)}"/></clipPath></defs>
+<g class="tail"><path d="M300 408C392 404 398 318 356 272C338 252 350 228 368 236" fill="none" stroke="${d}" stroke-width="42" stroke-linecap="round"/><path d="M300 405C386 398 392 318 351 272C334 251 347 229 366 235" fill="none" stroke="${p==='siam'?'#6a5044':p==='calico'?'#4a3d38':f}" stroke-width="35" stroke-linecap="round"/><path d="M372 372C388 340 376 302 352 276" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".18"/></g>
+<g class="bod"><path d="M200 244C120 244 78 322 74 430H326C322 322 280 244 200 244Z" fill="${g('f')}"/>
+${p==='tabby'?`<g stroke="${s}" stroke-width="13" stroke-linecap="round" fill="none" opacity=".7"><path d="M92 350Q112 346 122 354M84 384Q106 378 118 388M308 350Q288 346 278 354M316 384Q294 378 282 388"/></g>`:p==='calico'?'<path d="M262 262C312 296 324 360 326 430H262C246 380 232 312 262 262Z" fill="#d98a48"/><path d="M92 330C118 326 128 358 112 392C100 414 86 420 75 424Q76 372 92 330Z" fill="#4a3d38"/>':''}
+<path d="M200 286C160 286 146 316 150 344L160 340L160 366L172 358L178 388L190 376L200 402L210 376L222 388L228 358L240 366L240 340L250 344C254 316 240 286 200 286Z" fill="${g('b')}"/>
+<ellipse cx="200" cy="292" rx="112" ry="34" fill="${g('s')}"/></g>
+${paw(142)}${paw(258)}
+<g class="col"><path d="M112 272Q200 330 288 272L286 298Q200 354 114 298Z" fill="${cl}"/><path d="M112 272Q200 330 288 272L286 298Q200 354 114 298Z" fill="${g('c')}"/><path d="M118 288Q200 341 282 288" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="2 9"/><path d="M121 288Q200 341 282 288" fill="none" stroke="#1d1a1a" stroke-width="3" stroke-dasharray="3 8" stroke-dashoffset="5"/>
+<circle cx="200" cy="336" r="19" fill="${g('z')}"/><path d="M182 334Q200 344 218 334M200 340V350" stroke="#7a4b05" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="193" cy="326" rx="6" ry="4" fill="#fff" opacity=".8"/></g>
+<g class="hd">${ear(0)}${ear(1)}<path d="${head}" fill="${g('f')}" stroke="${g('f')}" stroke-width="5" stroke-linejoin="round"/>
+<g clip-path="${g('k')}">${p==='tabby'?`<g stroke="${s}" stroke-linecap="round" fill="none" opacity=".8"><path stroke-width="13" d="M200 52V104M171 58Q176 84 183 102M229 58Q224 84 217 102"/><path stroke-width="10" d="M58 178Q78 180 94 190M60 206Q80 204 94 210M342 178Q322 180 306 190M340 206Q320 204 306 210"/></g>`:p==='calico'?'<path d="M40 40H186C192 96 186 132 160 148C122 160 100 190 60 196Z" fill="#d98a48"/><path d="M360 40H232C226 92 240 126 262 138C300 146 316 172 352 182Z" fill="#4a3d38"/>':p==='siam'?`<ellipse cx="200" cy="206" rx="118" ry="96" fill="${g('m')}"/>`:''}
+<ellipse cx="160" cy="96" rx="104" ry="52" fill="${g('h')}"/><ellipse cx="200" cy="300" rx="150" ry="44" fill="${g('s')}" opacity=".7"/></g>
+<g class="chin"><ellipse cx="200" cy="258" rx="33" ry="19" fill="${p==='siam'?'#6a5044':g('b')}"/></g>
+<ellipse cx="170" cy="229" rx="42" ry="29" fill="${p==='siam'?'#7a5e50':g('b')}"/><ellipse cx="230" cy="229" rx="42" ry="29" fill="${p==='siam'?'#7a5e50':g('b')}"/><ellipse cx="162" cy="219" rx="24" ry="11" fill="#fff" opacity=".22"/><ellipse cx="222" cy="219" rx="22" ry="10" fill="#fff" opacity=".18"/>
+<path class="mp" d="${mouthD(0)}" fill="#5a1620"/><g clip-path="${g('t')}"><ellipse class="tg" cx="200" cy="276" rx="21" ry="17" fill="#f0828a"/><path d="M180 238l5 11l5-9zM210 240l5 9l5-11z" fill="#fff"/></g>
+<path d="M200 220V232M200 232Q187 249 167 238M200 232Q213 249 233 238" fill="none" stroke="#2a1a18" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M182 203Q200 196 218 203Q221 208 214 215Q200 228 186 215Q179 208 182 203Z" fill="#e8808a"/><ellipse cx="194" cy="205" rx="8" ry="3.5" fill="#fff" opacity=".7"/>
+${eye(143)}${eye(257)}
+<g stroke="${w}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"><path d="M134 226Q84 212 34 216M134 236Q86 236 40 250M266 226Q316 212 366 216M266 236Q314 236 360 250"/></g></g>`};
+const mouth=(m,r=document)=>{const d=mouthD(m);r.querySelectorAll('.mp').forEach(p=>p.setAttribute('d',d));r.querySelectorAll('.chin').forEach(c=>c.setAttribute('transform',`translate(0 ${(m*30).toFixed(1)})`));r.querySelectorAll('.tg').forEach(c=>c.setAttribute('transform',`translate(0 ${(m*4-2).toFixed(1)})`))};
+
+/* село: небо, пагорби, хата, тин, соняхи, лелека. Пори року міняють барви, вечір приглушує світло й запалює вікна */
+const W={
+ spring:['#8fc9ec','#e9f6e4','#a9cf9a','#86bb74','#6fae5c','#8fcb63','#5a9a45','#f7c7d6','#f3a9c2'],
+ summer:['#6fb9ea','#fdf0c8','#a5c98a','#dcc05c','#8fb64f','#7dbb4c','#4f8f3a','#5fa548','#3f8433'],
+ autumn:['#9fc0d6','#fbe3b8','#c9b36a','#c98f45','#b5a04c','#a9a24a','#7f7a34','#e29a3a','#bf5f28'],
+ winter:['#a9c8e2','#f4eef0','#dfe9f2','#eef4f9','#d6e3ee','#f7fbff','#cddbe8','#e9f2fa','#c9d9e8']};
+const sunflower=(x,y,k,r=0)=>`<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><path d="M0 0Q6 60 0 130" stroke="#4d7f2f" stroke-width="8" fill="none"/><path d="M2 66Q36 40 50 62Q30 84 2 72M1 92Q-34 68 -48 90Q-26 108 1 98" fill="#5f9a3a"/>${[...Array(14)].map((_,i)=>`<path d="M0 -14Q11 -34 0 -50Q-11 -34 0 -14" fill="${i%2?'#f6b81f':'#ffd23f'}" transform="rotate(${i*360/14})"/>`).join('')}<circle r="21" fill="#6b3f17"/><circle r="13" fill="#8a5522"/><circle cx="-5" cy="-6" r="6" fill="#b57a3a" opacity=".7"/></g>`;
+const scene=(k,night)=>{const c=W[k],u='s'+ ++uid,g=n=>`url(#${u}${n})`,wi=k==='winter',L=(n,a,b)=>`<linearGradient id="${u}${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0Q-3 -50 -12 -84M4 0Q2 -46 16 -88" stroke="#6d4a30" stroke-width="13" fill="none" stroke-linecap="round"/><g fill="${c[8]}"><circle cx="-32" cy="-92" r="36"/><circle cx="34" cy="-90" r="38"/><circle cx="2" cy="-74" r="34"/></g><g fill="${c[7]}"><circle cx="-24" cy="-108" r="34"/><circle cx="22" cy="-116" r="38"/><circle cx="0" cy="-94" r="30"/></g><g fill="#fff" opacity=".22"><circle cx="-30" cy="-120" r="17"/><circle cx="14" cy="-132" r="20"/></g>${k==='summer'||k==='autumn'?'<g fill="#d5382e"><circle cx="-38" cy="-88" r="6"/><circle cx="-8" cy="-100" r="6"/><circle cx="30" cy="-84" r="6"/><circle cx="40" cy="-114" r="6"/><circle cx="8" cy="-72" r="6"/></g>':''}</g>`;
+const win=(x)=>`<g transform="translate(${x} 0)"><rect x="-19" y="-22" width="38" height="42" rx="2" fill="#2f77b5"/><rect x="-14" y="-17" width="28" height="32" fill="${night?'#ffd97a':'#bfe0f2'}"/><path d="M0 -17V15M-14 -3H14" stroke="#fff" stroke-width="3.5"/><rect x="-30" y="-20" width="9" height="38" fill="#3b86c6"/><rect x="21" y="-20" width="9" height="38" fill="#3b86c6"/><path d="M-24 25H24" stroke="#d5382e" stroke-width="5" stroke-dasharray="5 4"/></g>`;
+return`<defs>${L('a',night?'#16264a':c[0],night?'#56608e':c[1])}${L('h',c[2],c[3])}${L('f',c[3],c[4])}${L('g',c[5],c[6])}${L('r',wi?'#fff':'#d9b062',wi?'#d3dfe9':'#9b7230')}${L('w','#ffffff','#dcd9d2')}<radialGradient id="${u}o"><stop offset="0" stop-color="${night?'#fdf6d8':'#fff6c9'}"/><stop offset=".3" stop-color="${night?'#fdf6d8':'#ffe48a'}" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient><radialGradient id="${u}n"><stop offset="0" stop-color="#ffce63" stop-opacity=".75"/><stop offset="1" stop-color="#ffce63" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="760" fill="${g('a')}"/>${night?`<g fill="#fff">${[...Array(26)].map((_,i)=>`<circle cx="${(i*97+31)%400}" cy="${(i*53+17)%330}" r="${1+i%3*.7}" opacity="${.5+i%4*.15}"/>`).join('')}</g>`:''}
+<circle cx="318" cy="120" r="${night?60:110}" fill="${g('o')}"/><circle cx="318" cy="120" r="${night?23:30}" fill="${night?'#fbf3d6':'#fff3b8'}"/>
+<g class="cl" fill="#fff" opacity="${night?.14:.85}"><path d="M30 176a20 20 0 0 1 26-22a28 28 0 0 1 52-4a21 21 0 0 1 30 26z"/><path d="M236 232a15 15 0 0 1 20-17a22 22 0 0 1 40-3a16 16 0 0 1 24 20z" opacity=".8"/></g>
+<g transform="translate(0 40)"><path d="M0 352Q70 296 150 330T300 312T400 330V760H0Z" fill="${g('h')}"/><path d="M0 392Q100 342 210 376T400 362V760H0Z" fill="${g('f')}"/>${k==='summer'?'<path d="M0 400Q100 352 210 384T400 372M0 414Q110 366 220 398T400 386" stroke="#fff3b0" stroke-width="3" fill="none" opacity=".5"/>':''}
+${tree(356,452,1.05)}
+<g transform="translate(262 418)"><path d="M0 60V-92" stroke="#7a5a3c" stroke-width="8"/><path d="M-32 -92Q0 -76 32 -92L26 -106H-26Z" fill="#7c5a34"/><path d="M-30 -100L-40 -106M30 -100L42 -108M-14 -98L30 -92M14 -100L-28 -92" stroke="#5a3f22" stroke-width="3"/>${wi?'<path d="M-28 -106Q0 -122 28 -106Z" fill="#fff"/>':'<g><path d="M-4 -106V-124M5 -106V-124" stroke="#d5442e" stroke-width="3"/><path d="M-22 -128Q-4 -154 16 -140L30 -124Q4 -116 -22 -128Z" fill="#fff"/><path d="M4 -124L34 -120L14 -134Z" fill="#26211f"/><path d="M-14 -136Q-22 -156 -10 -168" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="-8" cy="-170" r="7.5" fill="#fff"/><path d="M-13 -171L-38 -162L-12 -166Z" fill="#d5442e"/><circle cx="-10" cy="-172" r="1.7" fill="#222"/></g>'}</g>
+<g transform="translate(92 420)">${night?`<circle cy="8" r="105" fill="${g('n')}"/>`:''}<path d="M58 -96V-58H78V-96Z" fill="#c9694a"/>${wi?'<path d="M55 -100H81V-93H55Z" fill="#fff"/>':''}<path d="M-88 -30H92V56H-88Z" fill="${g('w')}"/><path d="M-88 44H92V58H-88Z" fill="#3b78ad"/><path d="M-116 -18Q-96 -48 -62 -88Q-54 -98 -40 -98H46Q60 -98 68 -88Q102 -48 120 -18Q100 -26 2 -26T-116 -18Z" fill="${g('r')}"/>${wi?'':'<path d="M-92 -34Q-66 -66 -46 -92M-60 -34Q-46 -64 -30 -94M-26 -32Q-20 -62 -12 -94M6 -32V-94M38 -32Q34 -62 26 -94M70 -34Q56 -64 44 -92M98 -34Q74 -66 58 -90" stroke="#7d5a22" stroke-width="2.5" fill="none" opacity=".45"/><path d="M-116 -18Q-96 -27 2 -27T120 -18" stroke="#6e4d1c" stroke-width="4" fill="none" opacity=".5"/>'}<g transform="translate(0 10)">${win(-48)}${win(54)}</g><path d="M-12 -8H20V56H-12Z" fill="#2f77b5"/><path d="M-6 -2H14V22H-6ZM-6 28H14V50H-6Z" fill="#4c95d3"/><circle cx="14" cy="26" r="3" fill="#ffd666"/></g>
+<path d="M0 470Q110 446 220 466T400 456V760H0Z" fill="${g('g')}"/>
+<g transform="translate(0 452)"><g stroke="#8a6238" stroke-width="7" stroke-linecap="round">${[...Array(14)].map((_,i)=>`<path d="M${i*31-4} ${8+i%2*3}V74"/>`).join('')}</g><g stroke="#a87a48" stroke-width="6" fill="none">${[22,34,46,58].map((y,j)=>`<path d="M-10 ${y}${[...Array(14)].map((_,i)=>`q15.5 ${(i+j)%2?7:-7} 31 0`).join('')}"/>`).join('')}</g>${wi?`<g fill="#fff">${[...Array(14)].map((_,i)=>`<ellipse cx="${i*31-4}" cy="${6+i%2*3}" rx="8" ry="5"/>`).join('')}</g>`:''}<g transform="translate(182 -8)"><path d="M-15 -10Q-26 10 -13 24H13Q26 10 15 -10Z" fill="#b5613a"/><path d="M-17 -14H17V-6H-17Z" fill="#8f4526"/><path d="M-20 8Q0 14 20 8" stroke="#f6dcb0" stroke-width="3" fill="none"/></g></g>
+${wi?'<g transform="translate(36 520)"><circle cy="8" r="32" fill="#fff"/><circle cy="-34" r="22" fill="#fff"/><circle cx="-7" cy="-38" r="3"/><circle cx="8" cy="-38" r="3"/><path d="M0 -33L18 -28L0 -27Z" fill="#ee7f2d"/><path d="M-18 -20Q0 -8 18 -20" stroke="#c23b34" stroke-width="8" fill="none"/><path d="M-16 -52H16L12 -70H-12Z" fill="#3b78ad"/></g>':k==='spring'?`<g>${[[24,540,'#e23d4d'],[52,556,'#ffd23f'],[372,548,'#e23d4d'],[344,560,'#ffd23f'],[392,566,'#d877b6'],[10,570,'#d877b6']].map(([x,y,q])=>`<g transform="translate(${x} ${y})"><path d="M0 0V52M0 34Q14 20 18 6M0 40Q-14 26 -18 12" stroke="#4d8f3a" stroke-width="5" fill="none"/><path d="M-13 -20Q-16 6 0 6Q16 6 13 -20L6 -10L0 -22L-6 -10Z" fill="${q}"/></g>`).join('')}</g>`:sunflower(30,500,.95,-6)+sunflower(372,506,1.05,7)+sunflower(338,548,.72,-4)+sunflower(70,556,.66,5)}</g>
+${night?`<rect width="400" height="760" fill="#101c44" opacity=".34"/><g fill="#ffd97a"><rect x="30" y="453" width="28" height="32"/><rect x="132" y="453" width="28" height="32"/></g><path d="M44 453V485M30 467H58M146 453V485M132 467H160" stroke="#2b4a6b" stroke-width="3"/><circle cx="92" cy="470" r="105" fill="${g('n')}" opacity=".55"/><g class="fire" fill="#fff2a0"><circle cx="150" cy="470" r="2.6"/><circle cx="250" cy="500" r="2.2"/><circle cx="318" cy="440" r="2.6"/><circle cx="40" cy="440" r="2"/></g>`:''}${wi?`<g class="snow" fill="#fff">${[...Array(56)].map((_,i)=>`<circle cx="${(i*83+20)%400}" cy="${(i%28*131)%760-(i>27?760:0)}" r="${2+i%3*1.2}" opacity=".9"/>`).join('')}</g>`:''}`};
+/* кольори: назва, нижня смуга (спокій, слухає, думає, говорить), текст на ній, кнопка, напис, мікрофон */
+const T=[['Небо','#a9bcc4','#98b4cf','#b7bab0','#cfb98f'],['Сад','#a8bda3','#9cbccb','#bcbcaa','#d2bd8d'],['Пісок','#cbbb99','#a9bccb','#bdb8ac','#d8b08a'],['Лаванда','#b8b0ca','#9fb3d3','#bdb9bd','#d3b99a','#14202b','#3b2a5c'],['Вечір','#3f4d5b','#35597d','#4d4f4c','#665641','#f8f2e4','#ffd666','#14202b','#14202b'],
+ ['Вишня','#dcb9b4','#b3bfd3','#c9bcb6','#e0bd93','#2b1216','#7a1f35','#fff','#ffd666'],['Соняшник','#e6cf86','#a9c0cc','#cfc6a4','#e2b276','#2b2108','#3a2a08','#ffd23f','#ffd23f'],['Ліс','#9fb8a4','#92b3c4','#b2b8a4','#cbb98a','#0e2417','#1c4a30','#fff','#ffd666'],['Море','#9cc3c9','#8fb0d6','#b3c0bd','#d5bd90','#08252c','#0d4a5a','#fff','#ffd666'],['Чітко','#ffffff','#cfe3ff','#ececec','#ffe9b0','#000','#000','#ffe600','#ffe600']];
+/* літери: назва, розмір */
+const Z=[['Звичайні',1],['Великі',1.16],['Дуже великі',1.34]],FF=[['Чіткий','Rubik'],['М’який','Nunito'],['Книжковий','Literata']];
+const paint=()=>{const t=T[S.theme]||T[0],v={b0:t[1],b1:t[2],b2:t[3],b3:t[4],ink:t[5]||'#14202b',btn:t[6]||'#14202b',btx:t[7]||'#fff',mic:t[8]||'#ffd666',k:(Z[S.size]||Z[0])[1],z:[1,1.08,1.18][S.size]||1,ff:(FF[S.font]||FF[0])[1]};for(const n in v)document.documentElement.style.setProperty('--'+n,v[n])};
+/* краєвид: сам за порою року, і вечоріє тоді ж, коли надворі */
+const SC=[['Як надворі'],['Весна','spring'],['Літо','summer'],['Осінь','autumn'],['Зима','winter']];
+const sky=(x=S.scene)=>{const d=new Date,m=d.getMonth(),h=d.getHours()+d.getMinutes()/60,rise=[7.9,7.2,6.1,6,5.2,4.8,5,5.8,6.6,7.3,7.1,7.8][m],set=[16.5,17.5,18.5,20,20.8,21.3,21.2,20.4,19.2,18,16.2,16][m];return[SC[x]?.[1]||['winter','spring','summer','autumn'][Math.floor((m+1)%12/3)],h<rise||h>set?1:0]};
+let view='';
+const place=()=>{const v=sky();if(view!==v+''){view=v+'';$('scene').innerHTML=scene(...v)}};
+const dress=()=>{$('cat').innerHTML=catArt(K[S.cat]||K[0]);place()};
 paint();dress();
+/* рот іде за голосом: застосунок надсилає гучність, а де її немає, рухається складами */
+let jaw=0,loud=0,loudAt=0;
+window.phoneMouth=v=>{loud=v;loudAt=Date.now()};
+setInterval(()=>{const n=Date.now(),talk=B.dataset.s==='speak',to=!talk?0:n-loudAt<500?loud:Math.max(0,Math.sin(n/88)*.55+Math.sin(n/231)*.45)*.85;
+ if(to===0&&jaw===0)return;jaw+=(to-jaw)*.6;if(jaw<.02&&!to)jaw=0;mouth(jaw,$('cat'))},55);
 
 /* зв'язок із телефоном */
 let nid=0;const wait={};
@@ -203,8 +294,8 @@ const show=(s,t)=>{B.dataset.s=s;ears();$('gt').textContent=label[s];if(t!=null)
 const hints=['Натисніть велику кнопку й говоріть зі мною.','Скажіть: подзвони рідним.','Скажіть: розкажи казку.','Скажіть: які сьогодні новини?','Скажіть: хочу помалювати.','Скажіть: загадай загадку.','Скажіть: котра година?'];
 const idle=()=>live?show(live.s,null):show('idle',hints[0]);
 setInterval(()=>{if(B.dataset.s==='idle')$('sub').textContent=hints[hi=(hi+1)%hints.length]},9000);
-const tick=()=>{const d=new Date;$('clock').textContent=d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})+', '+d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'})};
-tick();setInterval(tick,5000);
+const tick=()=>{const d=new Date;$('clock').replaceChildren(Object.assign(document.createElement('b'),{textContent:d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})}),d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'}))};
+tick();setInterval(()=>{tick();place()},5000);
 
 /* розмова */
 let mic=true;
@@ -229,6 +320,8 @@ function local(t){const l=t.toLowerCase();
  if(/(змін|помін|інш).*голос/.test(l))return{a:'voice'};
  if(/(змін|помін|інш).*(колір|кольор|тло)/.test(l))return{a:'theme'};
  if(/(змін|помін|інш).*(кіт|кот)/.test(l))return{a:'cat'};
+ if(/(змін|помін|інш).*(краєвид|пору року|село|картин)/.test(l))return{a:'scene'};
+ if(/(більш|збільш).*(літер|букв|шрифт|напис)/.test(l))return{a:'bigger'};
  if(/повільніш/.test(l))return{a:'slow'};
  if(/котра година|яка година|який (сьогодні )?день|яке (сьогодні )?число/.test(l))return{a:'time'};
  if(/(хочу|давай|буд).*малюва/.test(l))return{a:'draw'}}
@@ -251,7 +344,7 @@ const who=()=>`Ти ${S.cn}, лагідний мудрий котик, який 
 const remember=t=>{t=String(t||'').trim();if(t&&!S.notes.includes(t)){S.notes=(S.notes+'\n'+t).trim().split('\n').slice(-60).join('\n');save()}};
 const persona=()=>who()+`
 Її слова розпізнав телефон, тож можливі помилки: здогадуйся за змістом.
-Відповідай ЛИШЕ JSON: {"say":"слова вголос","action":"none|call|pick|news|weather|draw|coloring|voice|slow|theme|cat|help|stop","arg":"","note":""}. call: arg = номер зі списку; якщо неясно, кому саме, pick. news: новини, arg = запит. weather: погода, arg = запит. draw: чистий аркуш. coloring: arg = що намалювати для розмальовки. voice, theme, cat: змінити твій голос, кольори екрана, вигляд котика. help: їй зле або небезпечно. note: коротко, якщо вона розповіла про себе щось варте пам’яті, крім хвороб і грошей, інакше порожньо.`;
+Відповідай ЛИШЕ JSON: {"say":"слова вголос","action":"none|call|pick|news|weather|draw|coloring|voice|slow|theme|cat|scene|bigger|help|stop","arg":"","note":""}. call: arg = номер зі списку; якщо неясно, кому саме, pick. news: новини, arg = запит. weather: погода, arg = запит. draw: чистий аркуш. coloring: arg = що намалювати для розмальовки. voice, theme, cat, scene: змінити твій голос, кольори екрана, вигляд котика, краєвид. bigger: більші літери. help: їй зле або небезпечно. note: коротко, якщо вона розповіла про себе щось варте пам’яті, крім хвороб і грошей, інакше порожньо.`;
 
 /* жива розмова: Gemini сам слухає й говорить, а дії виконує застосунок */
 const LV=[['М’який','Algieba'],['Лагідний','Enceladus'],['Дружній','Achird'],['Спокійний','Umbriel'],['Теплий жіночий','Sulafat'],['Ніжний жіночий','Achernar']];
@@ -267,7 +360,7 @@ const setup=own=>({generationConfig:{responseModalities:['AUDIO'],speechConfig:{
   F('choose_who_to_call','Показати великі кнопки з іменами, коли неясно, кому дзвонити.'),F('cancel_call','Скасувати дзвінок, поки йде відлік.'),
   F('help','Їй зле, вона впала або в небезпеці: дзвінок найближчій людині.'),F('news','Отримати сьогоднішні новини України.'),F('weather','Отримати погоду там, де вона живе.'),
   F('draw','Відкрити чистий аркуш для малювання пальцем.'),F('coloring','Намалювати контур, який вона розфарбує.','what','Що намалювати'),
-  F('change_voice','Змінити твій голос на інший.'),F('change_colors','Змінити кольори екрана.'),F('change_cat','Змінити вигляд котика.'),F('speak_slower','Говорити повільніше.'),F('wait_longer','Довше чекати, поки вона договорить: коли просить не перебивати чи зачекати.'),
+  F('change_voice','Змінити твій голос на інший.'),F('change_colors','Змінити кольори екрана.'),F('change_cat','Змінити вигляд котика.'),F('change_scene','Змінити краєвид за котиком: пору року.'),F('bigger_text','Зробити літери більшими, коли погано видно.'),F('speak_slower','Говорити повільніше.'),F('wait_longer','Довше чекати, поки вона договорить: коли просить не перебивати чи зачекати.'),
   F('remember','Запам’ятати важливе, що вона розповіла про себе: імена, вподобання, спогади, плани. Не хвороби й не гроші.','fact','Одне коротке речення'),F('goodbye','Вона попрощалася або просить помовчати. Спершу скажи коротке прощання.')]}],
  realtimeInputConfig:{automaticActivityDetection:own?{disabled:true}:{endOfSpeechSensitivity:'END_SENSITIVITY_LOW',prefixPaddingMs:300,silenceDurationMs:Math.min(S.pause,2500)}},
  inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}}});
@@ -285,12 +378,14 @@ const tools={
  coloring:async a=>{const x=String(a.what||'квітка');openDraw(await outline(x));return'Контур на екрані: '+x+'. Запропонуй розфарбувати, кольори внизу.'},
  change_voice:()=>{S.lv=(S.lv+1)%LV.length;save();setTimeout(()=>live&&liveOn({say:'(Твій голос щойно змінили. Спитай одним реченням, чи так подобається.)'}),50);return''},
  change_colors:()=>{S.theme=(S.theme+1)%T.length;save();paint();return'Змінено. Спитай, чи добре видно.'},
+ change_scene:()=>{S.scene=(S.scene+1)%SC.length;save();place();return'Тепер за вікном: '+SC[S.scene][0].toLowerCase()+'.'},
+ bigger_text:()=>{S.size=Math.min(2,S.size+1);save();paint();return'Літери більші. Спитай, чи добре видно.'},
  change_cat:()=>{S.cat=(S.cat+1)%K.length;save();dress();return'Тепер ти '+K[S.cat][0].toLowerCase()+'.'},
  speak_slower:()=>{S.rate=S.rate>.8?.75:.7;save();N.liveSpeed(speed());return'Тепер мова повільніша.'},
  wait_longer:()=>{S.pause=Math.min(6000,S.pause+1000);save();N.livePause(S.pause);return'Тепер чекатимеш довше. Перепроси одним коротким реченням і слухай.'},
  remember:a=>{remember(a.fact);return'Запам’ятав. Не кажи про це, просто продовжуй.'},
  goodbye:()=>{live.bye=true;return'Попрощайся одним реченням.'}};
-window.liveEvent=async(t,d)=>{const L=live;if(!L)return;L.at=Date.now();
+window.liveEvent=async(t,d)=>{if(t==='mouth')return phoneMouth(+d);const L=live;if(!L)return;L.at=Date.now();
  if(t==='open'){L.open=true;if(L.say)tell(L.say)}
  else if(t==='in'){L.nudged=false;L.heard+=d;if(L.s!=='speak')show(L.s,L.heard);if($('call').hidden&&local(L.heard)?.a==='help')tools.help()}
  else if(t==='hear'){if(L.s==='speak'){note(false,L.said);L.said=''}L.s='listen';show('listen',L.heard||'Я слухаю…')}
@@ -329,6 +424,8 @@ async function act(a,x,say,my){
  if(a==='stop')return speak(say||'Добре. Я тут. Захочете поговорити, натисніть велику кнопку.',my,false);
  if(a==='voice'){S.voice=(S.voice+1)%4;save();return speak('Тепер я говорю так. Подобається?',my)}
  if(a==='theme'){S.theme=(S.theme+1)%T.length;save();paint();return speak('Змінив кольори. Так добре видно?',my)}
+ if(a==='scene'){S.scene=(S.scene+1)%SC.length;save();place();return speak('Подивіться, яка краса в мене надворі.',my)}
+ if(a==='bigger'){S.size=Math.min(2,S.size+1);save();paint();return speak('Літери тепер більші. Так добре видно?',my)}
  if(a==='cat'){S.cat=(S.cat+1)%K.length;save();dress();return speak('Тепер я такий. Подобаюся вам?',my)}
  if(a==='slow'){S.rate=Math.max(.6,+(S.rate-.08).toFixed(2));save();return speak('Добре, говоритиму повільніше.',my)}
  if(a==='time'){const d=new Date;return speak('Зараз '+d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})+'. Сьогодні '+d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'})+'.',my)}
@@ -389,7 +486,7 @@ const btn=(t,f,c='')=>el('button',{className:'act '+c,onclick:f},t);
 const msg=()=>el('div',{className:'msg',role:'status'});
 let path=[],tidy=null;
 const go=(p,...a)=>{path.push([p,a]);draw()},back=()=>{if(path.length>1){path.pop();draw()}else close()};
-function draw(){tidy?.();tidy=null;const[p,a]=path[path.length-1],r=Pages[p](...a),g=$('page');g.className=r.wiz?'wiz':'';$('st').textContent=r.t;$('bk').textContent=r.wiz?'Вийти':path.length>1?'Назад':'Закрити';$('bar').hidden=!r.wiz;$('nav').replaceChildren(...(r.nav||[]));$('nav').hidden=!r.nav;g.replaceChildren(...r.k);g.scrollTop=g.scrollLeft=0;r.then?.()}
+function draw(){tidy?.();tidy=null;const[p,a]=path[path.length-1],r=Pages[p](...a),g=$('page');g.className=r.wiz?'wiz':r.cls||'';$('st').textContent=r.t;$('bk').textContent=r.wiz?'Вийти':path.length>1?'Назад':'Закрити';$('bar').hidden=!r.wiz;$('nav').replaceChildren(...(r.nav||[]));$('nav').hidden=!r.nav;g.replaceChildren(...r.k);g.scrollTop=g.scrollLeft=0;r.then?.()}
 $('bk').onclick=()=>back();
 const close=()=>{S.cts=S.cts.filter(c=>c.n.trim());S.ready=true;save();tidy?.();tidy=null;$('set').hidden=true;liveStop();idle()};
 const family=(...p)=>{liveStop();++turn;io.hush();io.stop();idle();path=[['menu',[]],...p];$('set').hidden=false;draw();ears()};
@@ -415,14 +512,16 @@ const status=()=>N?{...JSON.parse(N.status()),tel:S.cts.some(c=>c.t.trim())}:{};
 const left=()=>{const x=status();return['perm','net','key','voice','tel','home'].filter(k=>!x[k]).length};
 const addMan=async(i,m)=>{try{const c=JSON.parse(await np('contact'));S.cts=S.cts.filter(c=>c.t.trim()||S.ready);if(i>=S.cts.length)i=S.cts.push({n:'',t:'',w:'',x:''})-1;Object.assign(S.cts[i],{n:c.n,t:c.t});save();go('man',i)}catch{m.textContent='Нікого не вибрано.'}};
 const fresh=()=>JSON.parse(N.version()),upd=()=>{const v=fresh();return v.waiting?'Є нова версія':v.apk?'Потрібен новий файл':'Версія '+v.ui+', усе свіже'};
+const lookRow=()=>{const b=row(0,'Вигляд','Котик, село, кольори, розмір літер',()=>go('look'));const p=el('span');p.innerHTML=`<svg class="pic" viewBox="30 0 340 330">${catArt(K[S.cat]||K[0])}</svg>`;b.prepend(p.firstChild);return b};
 const Pages={
  update:()=>{const m=msg(),v=fresh();return{t:'Оновлення',k:[el('p',{},'Котик сам шукає нове кілька разів на день і оновлюється, коли з ним ніхто не розмовляє.'),el('p',{},'Зараз версія '+v.ui+'.'),
   v.waiting?btn('Оновити зараз',()=>N.showUpdate()):btn('Перевірити',async()=>{m.textContent='Перевіряю…';try{await np('checkUpdate')}catch(e){m.textContent=e.message==='net'?'Немає інтернету.':'Не вдалося перевірити. Спробуйте згодом.';return}const w=fresh();if(w.waiting)draw();else m.textContent=w.apk?'':'Новішого немає.'}),m,
   v.apk?el('div',{className:'msg'},'Вийшла велика нова версія. Її треба встановити з файлу: попросіть Артема його надіслати.'):null]}},
  menu:()=>({t:'Для рідних',k:[
   ...(N?[row('list','Налаштувати крок за кроком',left()?'Лишилося кроків: '+left():'Усе зроблено',()=>go('guide'),'#ffd666')]:[]),
+  lookRow(),
   el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
-  el('h3',{},'Котик'),row('talk','Голос і розмова',N?val('lv')+', чекає '+val('pause'):val('rate'),()=>go('voice'),'#bfd3e6'),row('cat','Вигляд',K[S.cat][0],()=>go('cats'),'#e6d3ae'),row('sun','Кольори екрана',T[S.theme][0],()=>go('themes'),'#d5cbe4'),
+  el('h3',{},'Котик'),row('talk','Голос і розмова',N?val('lv')+', чекає '+val('pause'):val('rate'),()=>go('voice'),'#bfd3e6'),
   ...(N?[el('h3',{},'Телефон'),row('send','Надіслати налаштування рідним','Щоб не вписувати все знову',()=>go('share')),row('down','Оновлення',upd(),()=>go('update'),fresh().waiting||fresh().apk?'#ffd666':0),row('gear','Налаштування Android','',()=>N.settings())]:[])]}),
  men:()=>({t:'Кому дзвонити',k:[el('p',{},'Першому котик дзвонить, якщо бабусі зле.'),...S.cts.map((c,i)=>row('man',c.n||'Без імені',(c.t||'Немає номера')+(i?'':' · дзвонити першим'),()=>go('man',i),c.t?'#bcd6c4':'#ffd666')),btn('Додати людину',()=>N?go('add'):(S.cts.push({n:'',t:'',w:'',x:''}),go('man',S.cts.length-1)))]}),
  add:()=>{const m=msg();return{t:'Додати людину',k:[btn('Вибрати з телефонної книги',()=>addMan(S.cts.length,m)),btn('Вписати вручну',()=>{S.cts.push({n:'',t:'',w:'',x:''});path.pop();go('man',S.cts.length-1)},'two'),m]}},
@@ -437,8 +536,14 @@ const Pages={
  place:()=>{const m=msg(),out=el('div'),q=el('input',{id:'pl',value:'',placeholder:'Село або місто',ariaLabel:'Село або місто'}),find=async()=>{m.textContent='Шукаю…';out.replaceChildren();try{const r=JSON.parse(await np('get','https://geocoding-api.open-meteo.com/v1/search?count=8&language=uk&countryCode=UA&name='+encodeURIComponent(q.value.trim())));if(!r.results)throw 0;m.textContent='Виберіть своє:';
    out.replaceChildren(...r.results.map(p=>row(0,p.name,[p.admin2,p.admin1].filter(Boolean).join(', '),()=>{S.place={n:[p.name,p.admin1].filter(Boolean).join(', '),la:p.latitude,lo:p.longitude};save();back()})))}catch{m.textContent='Не знайдено. Перевірте назву та інтернет.'}};
   return{t:'Де живе бабуся',k:[el('p',{},S.place?'Зараз: '+S.place.n:'Потрібно, щоб котик розповідав про погоду.'),q,btn('Знайти',find),m,out]}},
- cats:()=>pics('Вигляд котика',K,'cat',x=>`<svg viewBox="30 0 350 340">${catArt(x)}</svg>`,dress),
- themes:()=>pics('Кольори екрана',T,'theme',t=>`<span class="sw" style="background:${t[1]}"><u style="background:${t[6]||'#14202b'}"></u></span>`,paint),
+ look:()=>{const pv=el('div',{className:'prev'}),show=()=>{pv.innerHTML=`<svg viewBox="0 330 400 270" preserveAspectRatio="xMidYMid slice">${scene(...sky())}</svg><p>Доброго дня!</p><svg viewBox="0 0 400 436" preserveAspectRatio="xMidYMax meet">${catArt(K[S.cat]||K[0])}</svg><div><b>Говорити</b></div>`};show();
+  const set=()=>{save();paint();dress();show()},cell=(a,k,art)=>{const g=el('div',{className:'pics'});a.forEach((x,i)=>{const b=el('button',{ariaPressed:String(S[k]===i),onclick(){S[k]=i;set();[...g.children].forEach((e,j)=>e.ariaPressed=String(j===i))}});b.innerHTML=art(x,i);b.append(x[0]);g.append(b)});return g};
+  const tabs=[['Котик',[cell(K,'cat',x=>`<svg viewBox="20 0 360 300">${catArt(x)}</svg>`)]],['Село',[cell(SC,'scene',(x,i)=>`<svg viewBox="0 220 400 340" preserveAspectRatio="xMidYMid slice">${scene(sky(i)[0],i?0:sky(0)[1])}</svg>`)]],
+   ['Кольори',[cell(T,'theme',t=>`<span class="sw" style="background:${t[1]}"><u style="background:${t[6]||'#14202b'};color:${t[7]||'#fff'}">Аа</u></span>`)]],
+   ['Літери',[el('h3',{},'Розмір'),cell(Z,'size',z=>`<span style="font-size:${30*z[1]}px;line-height:1.3;font-weight:700">Аа</span>`),el('h3',{},'Вигляд літер'),cell(FF,'font',f=>`<span style="font:700 34px/1.3 ${f[1]},Rubik">Абв</span>`)]]];
+  const box=el('div',{className:'panes'},...tabs.map(([,k])=>el('div',{},...k))),bar=el('div',{className:'tabs',role:'tablist'},...tabs.map(([n],i)=>el('button',{role:'tab',onclick:()=>box.scrollTo({left:i*box.clientWidth,behavior:'smooth'})},n)));
+  const at=()=>{const n=Math.round(box.scrollLeft/(box.clientWidth||1));[...bar.children].forEach((b,i)=>b.setAttribute('aria-selected',i===n))};box.onscroll=at;
+  return{t:'Вигляд',cls:'look',k:[pv,bar,box],then:at}},
  share:()=>({t:'Надіслати рідним',k:[el('p',{},'Налаштуйте все на своєму телефоні. Рідні отримають повідомлення, скопіюють його й вставлять у першому кроці.'),el('p',{},'У ньому є ключ і номери телефонів. Надсилайте лише своїм.'),btn('Надіслати',()=>N.share(JSON.stringify(S)))]}),
  guide:()=>{let now=0;const G=[
    ['box','Вам надіслали налаштування?','Це довге повідомлення від «Мурчика». Скопіюйте його повністю й натисніть кнопку.\n\nЯкщо не надсилали, натисніть «Далі».',[['Вставити',paste]]],
@@ -458,7 +563,6 @@ const Pages={
   return{t:'',wiz:1,k:ss,nav:[A,Z],then(){g.onscroll=()=>{at();step=now};const t=setInterval(mark,2000);tidy=()=>{clearInterval(t);g.onscroll=null};mark();g.scrollLeft=step*g.clientWidth;at()}}}};
 /* на якому кроці спинилися: щоб повернутися туди само */
 let step=0;
-const pics=(t,a,k,art,then)=>{const g=el('div',{className:'pics'});a.forEach((x,i)=>{const b=el('button',{ariaPressed:String(S[k]===i),onclick(){S[k]=i;save();then();[...g.children].forEach((e,j)=>e.ariaPressed=String(j===i))}});b.innerHTML=art(x);b.append(x[0]);g.append(b)});return{t,k:[g]}};
 /* у буфері може бути або ключ, або повідомлення з усіма налаштуваннями */
 async function paste(){const t=(await np('clip')).replace(/[\u200b-\u200f\u2060\ufeff]/g,'').trim(),m=t.match(/MURCHYK:([\w+/=]+)/);
  try{if(m){const {key,...d}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));if(!Array.isArray(d.cts))throw 0;
@@ -471,7 +575,7 @@ async function check(m){m.textContent='Перевіряю…';
  catch(x){const e=x.message;return e==='tts'?'Немає українського голосу. Поверніться на два кроки назад.':e==='key'?'Ще немає ключа. Поверніться до кроку 4.':/^badkey/.test(e)?'Google не приймає цей ключ. Скопіюйте його ще раз, повністю. '+e.slice(7):/^net/.test(e)?'Немає зв’язку з Google. Перевірте інтернет. '+e.slice(4):/^http403/.test(e)?'Google впізнав ключ, але не дозволяє розмову. Створіть новий ключ у кроці 4. '+e:e==='429'?'Ключ правильний, але безплатний ліміт на сьогодні вичерпано.':e==='slow'?'Google довго не відповідає. Спробуйте за хвилину.':'Не вдалося. Надішліть Артемові цей текст: '+e}}
 if(!N)$('fam').onclick=()=>family();else{
  /* у телефоні треба потримати, щоб бабуся не відкрила випадково */
- let h;const f=$('fam'),off=()=>{clearTimeout(h);f.textContent='Для рідних'};f.onpointerdown=()=>{f.textContent='Тримайте…';h=setTimeout(()=>{off();family()},1500)};f.onpointerup=f.onpointerleave=f.onpointercancel=off;f.oncontextmenu=e=>e.preventDefault();
+ let h;const f=$('fam'),off=()=>{clearTimeout(h);f.textContent='Для рідних'},early=()=>{off();if(!live&&$('set').hidden)$('sub').textContent='Налаштування: тримайте «Для рідних» дві секунди.'};f.onpointerdown=()=>{f.textContent='Тримайте…';h=setTimeout(()=>{off();family()},1500)};f.onpointerup=early;f.onpointerleave=f.onpointercancel=off;f.oncontextmenu=e=>e.preventDefault();
  /* кнопка «назад» на телефоні */
  window.phoneBack=()=>{if(!$('set').hidden)back();else if(!$('pick').hidden)$('pickx').onclick();else if(!$('draw').hidden)$('dm').onclick()};
  /* вітання, коли екран увімкнули після перерви */
