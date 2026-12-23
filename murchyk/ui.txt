@@ -1,0 +1,485 @@
+2OUVXihmJoDjLGxPemWH1trrUFKqwbqH1r3oyXkdRcHBBzeWi2xGzV66g9wniwxW9l/NaxVlvMzd93n6XIelpm8J0rAoNRww2xTZygWFaq6VIgvi3Zt+NP+BD+YNyY3VvR0bK0F7KoVUWG8pdFO+uYedtnRnMuYrmsn5D/qbjpSglzIQw8fvfzYBq3pEfVZPI0LHrQXIs1QuRXKDhj1H86wAbjRYsdLDgvq/b50STXG55FpiNFjX3n0muRoLZRQe0iFJsB9opWkfOejPq+FvftkfiIiK1ceZz+yctU4uhNAF94T9HFPHaPpoimuTrUmVpk/VpWnnVE3YozPLbxpcHg==
+8 7 7
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><title>Мурчик</title>
+<meta name="claude:search" content="Прототип голосового співрозмовника для літньої людини. Увесь екран є однією кнопкою з великим котом: торкаєшся, говориш, він відповідає голосом. Телефонує рідним, розказує казки й новини, відкриває малювання та розмальовки. Voice companion app prototype, simple phone launcher for seniors.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Rubik;font-weight:400;src:url(fonts/cyrillic-400.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:400;src:url(fonts/latin-400.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/cyrillic-500.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:500;src:url(fonts/latin-500.woff2);unicode-range:U+0-FF,U+2000-206F}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/cyrillic-700.woff2);unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Rubik;font-weight:700;src:url(fonts/latin-700.woff2);unicode-range:U+0-FF,U+2000-206F}</style>
+<style>
+:root{--b0:#a9bcc4;--b1:#98b4cf;--b2:#b7bab0;--b3:#cfb98f;--ink:#14202b;--btn:#14202b;--btx:#fff;--mic:#ffd666;--dark:#14202b;--paper:#f8f2e4;--sun:#ffd666;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{--bg:var(--b0);margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;transition:background .6s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body[data-s=listen]{--bg:var(--b1)}
+body[data-s=think]{--bg:var(--b2)}
+body[data-s=speak]{--bg:var(--b3)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:18px;min-height:48px}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+.huge{width:100%;max-width:560px;min-height:100px;font-size:32px;font-weight:700;border-radius:30px;line-height:1.1;background:var(--btn);color:var(--btx);padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:16px;box-shadow:0 6px 0 rgba(20,32,43,.28)}
+.huge svg{width:44px;height:44px;flex:none}
+.full{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-s="idle">
+<style>
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#top{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 0;gap:12px}
+#clock{font-size:21px;font-weight:500;line-height:1.2}
+#fam{background:none;text-decoration:underline;font-size:16px;padding:0 4px;flex:none}
+#big{flex:1;min-height:0;padding:6px 18px 14px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#sub{position:relative;background:var(--paper);color:var(--dark);border-radius:28px;padding:16px 20px;font-size:clamp(24px,6.6vw,32px);line-height:1.25;font-weight:500;width:100%;max-width:560px;max-height:46%;overflow:auto;flex:none;text-align:center;overflow-wrap:anywhere}
+#tip{width:0;height:0;border:16px solid transparent;border-top-color:var(--paper);border-bottom:0;flex:none}
+#cat{flex:1;min-height:0;width:100%;max-width:460px;display:block;overflow:visible}
+#go{position:relative;flex:none;margin-top:0;z-index:1}
+[data-s=listen] #go{background:var(--paper);color:var(--dark);animation:ring 1.3s infinite}
+@keyframes ring{from{box-shadow:0 0 0 0 rgba(248,242,228,.85)}to{box-shadow:0 0 0 20px rgba(248,242,228,0)}}
+.ear{transition:transform .3s;transform-box:fill-box;transform-origin:50% 100%}
+[data-s=listen] .ear{transform:scaleY(1.22)}
+.lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:bl 5s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.pup{transition:transform .3s}
+[data-s=think] .pup{transform:translate(12px,-15px)}
+.mo{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.12)}
+[data-s=speak] .mo{animation:talk .34s infinite alternate}
+@keyframes talk{to{transform:scaleY(1)}}
+.tail{transform-origin:330px 390px;animation:tl 3s ease-in-out infinite alternate}
+@keyframes tl{to{transform:rotate(9deg)}}
+</style>
+<div id="app">
+<div id="top"><div id="clock"></div><button id="fam">Для рідних</button></div>
+<main id="big"><div id="sub" aria-live="polite"></div><div id="tip"></div>
+<svg id="cat" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+<button id="go" class="huge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="var(--mic)" stroke="var(--mic)"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="gt">Говорити</span></button></main>
+
+</div>
+
+<style>
+#call,#pick{background:var(--b0);color:var(--ink);align-items:center;text-align:center;padding:26px 18px}
+#call{justify-content:space-between}
+#call h2,#pick h2{font-size:32px;line-height:1.1;margin:0}
+#who{font-size:clamp(46px,14vw,76px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+#cnt{font-size:110px;font-weight:700;line-height:1.1}
+#cs{font-size:20px}
+#cb{display:grid;gap:18px;width:100%;justify-items:center}
+#no{background:#6e2323;color:#fff}
+#pick{gap:16px;overflow:auto}
+#list{display:grid;gap:18px;width:100%;max-width:560px}
+#pick>button{background:var(--paper);color:var(--dark);min-height:76px;flex:none}
+</style>
+<section id="call" class="full" hidden><h2 id="ct"></h2><div><div id="who"></div><div id="cnt"></div><div id="cs"></div></div><div id="cb"><button id="amb" class="huge">Швидка 103</button><button id="no" class="huge">Ні, не треба</button></div></section>
+<section id="pick" class="full" hidden><h2>Кому дзвонимо?</h2><div id="list"></div><button class="huge" id="pickx">Назад</button></section>
+
+<style>
+#draw{background:var(--paper);color:var(--dark)}
+#pad{flex:1;position:relative;touch-action:none}
+#pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ol{pointer-events:none}
+#cols,#dt{display:flex;gap:10px;padding:14px 12px 12px;justify-content:center;background:var(--b0)}
+#dt{padding-top:0}
+#cols button{flex:1;max-width:84px;height:66px;border:4px solid var(--paper);padding:0}
+#cols [aria-pressed=true]{border-color:var(--dark);transform:translateY(-6px)}
+#dt button{flex:1;max-width:280px;min-height:72px;font-size:21px;font-weight:700;background:var(--paper)}
+#dt #dm{background:var(--btn);color:var(--btx)}
+#dh{position:absolute;left:16px;right:16px;top:14px;font-size:24px;text-align:center;pointer-events:none}
+</style>
+<section id="draw" class="full" hidden><div id="pad"><canvas id="pc"></canvas><canvas id="ol"></canvas><div id="dh">Малюйте пальцем</div></div>
+<div id="cols"></div><div id="dt"><button id="dc">Чистий аркуш</button><button id="dm">До котика</button></div></section>
+
+<style>
+#set{background:#e9e4d6;color:var(--dark);font-size:18px;line-height:1.4}
+#set header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--dark);color:#fff;flex:none}
+#set header h2{font-size:25px;line-height:1.15;margin:0;font-weight:700}
+#set header button{background:#34495a;min-height:52px;padding:0 18px;font-weight:500;flex:none}
+#page{flex:1;min-height:0;overflow:auto;padding:18px 16px 28px;user-select:text;-webkit-user-select:text}
+#page>*{max-width:560px;margin-inline:auto}
+#page h3{font-size:19px;font-weight:500;margin:26px auto 10px}
+#page h3:first-child{margin-top:4px}
+#page p{margin:0 auto 18px;font-size:19px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:12px 14px;margin-bottom:10px!important;background:#fff;text-align:left;border-radius:20px}
+.row b{display:block;font-size:21px;font-weight:700;line-height:1.2}
+.row small{display:block;font-size:17px;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.row>span{flex:1}
+.row>svg{width:52px;height:52px;padding:12px;border-radius:16px;background:var(--c,#d5dfe3);flex:none}
+.row::after{content:'';box-sizing:border-box;width:12px;height:12px;border:solid var(--dark);border-width:3px 3px 0 0;transform:rotate(45deg);flex:none;margin-right:6px}
+.opt::after{width:32px;height:32px;border-width:3px;border-radius:50%;transform:none;margin:0}
+.opt[aria-pressed=true]{background:var(--dark);color:#fff}
+.opt[aria-pressed=true]::after{border:11px solid var(--sun);background:var(--dark)}
+.act{width:100%;min-height:72px;padding:10px 18px;font-size:22px;font-weight:700;line-height:1.15;border-radius:22px;background:var(--dark);color:#fff;margin-bottom:12px!important;display:block}
+.act.two{background:#fff;box-shadow:inset 0 0 0 3px var(--dark);color:var(--dark)}
+.act.del{background:none;color:#7c2020;box-shadow:none;font-weight:500;text-decoration:underline}
+#set label{display:block;font-size:19px;font-weight:700;margin:0 auto 8px}
+#set input,#set textarea{width:100%;border:3px solid var(--dark);border-radius:16px;padding:12px 16px;background:#fff;font-size:21px;margin-bottom:22px;display:block}
+#set input{min-height:62px}#set textarea{min-height:210px}
+.msg{background:var(--sun);border-radius:16px;padding:14px 16px;font-size:19px;font-weight:500;overflow-wrap:anywhere}.msg:empty{display:none}
+.kin{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px!important}
+.kin button{background:#fff;min-height:58px;font-size:19px}.kin [aria-pressed=true]{background:var(--dark);color:#fff}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pics button{padding:12px 8px;background:#fff;border:5px solid transparent;border-radius:22px;font-size:19px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.pics [aria-pressed=true]{border-color:var(--dark);font-weight:700}
+.pics svg{width:110px;height:110px;pointer-events:none}.pics svg *{animation:none!important}
+.sw{width:100%;height:96px;border-radius:14px;display:grid;place-items:end center;padding-bottom:14px}.sw u{width:74%;height:28px;border-radius:12px}
+#page.wiz{display:flex;overflow:auto hidden;padding:0;scroll-snap-type:x mandatory;scrollbar-width:none}#page.wiz::-webkit-scrollbar{display:none}
+.wiz>section{flex:none;width:100%;max-width:none!important;height:100%;overflow:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:20px 20px 24px}
+.wiz section>*{max-width:560px;margin-inline:auto}
+.wiz section>svg{display:block;width:84px;height:84px;padding:18px;border-radius:26px;background:#fff;margin:0 0 16px}
+.wiz .done>svg{background:#2f6b46;color:#fff}
+.wiz h4{font-size:30px;line-height:1.12;margin:0 auto 12px}
+.wiz p{white-space:pre-line}
+.wiz .ok{color:#235638;font-weight:700;font-size:24px;margin-bottom:18px}.wiz .ok:empty{display:none}
+/* зроблений крок лишає тільки головне: можна йти далі */
+.wiz .done p{display:none}.wiz .done .act{background:none;color:var(--dark);box-shadow:inset 0 0 0 3px #b9b19b;font-weight:500}
+details summary{font-size:19px;font-weight:700;padding:14px 0;cursor:pointer}details{margin-bottom:12px!important}
+#nav{flex:none;display:flex;gap:12px;align-items:center;padding:12px 16px 14px;background:#fff}
+#nav button{flex:1;min-height:66px;font-size:21px;font-weight:700;background:var(--dark);color:#fff}#nav .two{background:#d5dfe3;color:var(--dark)}
+#bar{height:10px;background:#c9c2ae;flex:none}#bar i{display:block;height:100%;background:var(--sun);transition:width .25s}
+</style>
+<section id="set" class="full" hidden><header><button id="bk">Назад</button><h2 id="st"></h2></header><div id="bar" hidden><i></i></div><div id="page"></div><div id="nav"></div></section>
+
+<script>{
+const $=i=>document.getElementById(i),B=document.body,N=window.Phone||null;
+const def={nm:'бабусю',cn:'Мурчик',ab:'',rate:.85,voice:0,live:true,lv:0,pause:2500,barge:true,wake:false,notes:'',theme:0,cat:0,place:null,cts:[{n:'Донька',w:'донька, дочка, доня',t:''},{n:'Онук Артем',w:'онук, внук, онучок',t:'',x:'артемко'},{n:'Онука',w:'онука, внучка, онучка',t:''}]};
+let S=def;try{S={...def,...JSON.parse(localStorage.getItem('murchyk')||N?.kept()||'{}')}}catch{}
+/* w: слова, якими називають таку рідню; x: ще якісь імена для цієї людини */
+const KIN={Донька:'донька, дочка, доня',Син:'син, синок',Онук:'онук, внук, онучок',Онука:'онука, внучка, онучка',Невістка:'невістка',Зять:'зять',Сестра:'сестра, сестричка',Брат:'брат, братик',Сусідка:'сусідка',Лікар:'лікар, лікарка'};
+const people=a=>a.map(c=>{const o={n:String(c.n||''),t:String(c.t||''),w:String(c.w||''),x:String(c.x||'')};if(o.w&&!Object.values(KIN).includes(o.w)){o.x=[o.w,o.x].filter(Boolean).join(', ');o.w=''}return o});
+S.cts=people(S.cts);
+const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem('murchyk',j)}catch{}N?.keep(j)};
+let turn=0,quiet=0,hi=0,live=null,liveOff=0;
+/* останні репліки: щоб котик пам'ятав, про що говорили */
+let hist=[];try{hist=JSON.parse(localStorage.getItem('murchyk-talk')||'[]')}catch{}
+const note=(u,t)=>{t=t.trim();if(!t)return;hist.push({u,t});hist=hist.slice(-24);try{localStorage.setItem('murchyk-talk',JSON.stringify(hist))}catch{}};
+
+/* вигляд */
+const T=[['Небо','#a9bcc4','#98b4cf','#b7bab0','#cfb98f'],['Сад','#a8bda3','#9cbccb','#bcbcaa','#d2bd8d'],['Пісок','#cbbb99','#a9bccb','#bdb8ac','#d8b08a'],['Лаванда','#b8b0ca','#9fb3d3','#bdb9bd','#d3b99a'],['Вечір','#3f4d5b','#35597d','#4d4f4c','#665641','#f8f2e4','#ffd666','#14202b','#14202b']];
+const paint=()=>{const t=T[S.theme]||T[0],v=[t[1],t[2],t[3],t[4],t[5]||'#14202b',t[6]||'#14202b',t[7]||'#fff',t[8]||'#ffd666'];['b0','b1','b2','b3','ink','btn','btx','mic'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,v[i]))};
+/* назва, хутро, вухо, очі, вуса, візерунок */
+const stripes=c=>`<g stroke="${c}" stroke-width="11" stroke-linecap="round" fill="none"><path d="M200 76V112M172 82L178 112M228 82L222 112M74 196L98 200M80 222L102 220M326 196L302 200M320 222L298 220"/></g>`,muzzle='<ellipse cx="200" cy="246" rx="52" ry="38" fill="#fbf3e4"/><path d="M160 400C156 356 176 342 200 342s44 14 40 58z" fill="#fbf3e4"/>';
+const K=[['Чорний','#211b18','#ff9d8a','#fbf3dc','#fbf3dc',''],['Рудий','#c9783f','#f6bfa2','#fbf3dc','#5b3219',stripes('#98501f')+muzzle],['Сірий','#73808c','#f0b3a6','#eef0b4','#2b333b',stripes('#525e69')+muzzle],['Триколірний','#f4ebda','#f3a894','#cfe0a0','#5b4a3c','<path d="M84 140L92 26Q94 16 103 23L178 84Q182 130 150 134Q104 144 72 158z" fill="#c9783f"/><path d="M316 140L308 26Q306 16 297 23L222 84Q226 128 262 130Q300 138 327 156z" fill="#352b26"/><path d="M104 100L108 52L146 84zM296 100L292 52L254 84z" fill="#f3a894"/><path d="M262 278C300 300 312 340 312 400H262z" fill="#c9783f"/>'],['Сіамський','#e2d1b2','#8d6a58','#a5d3ee','#5a4034','<path d="M84 140L92 26Q94 16 103 23L178 84zM316 140L308 26Q306 16 297 23L222 84z" fill="#5a4034"/><path d="M104 100L108 52L146 84zM296 100L292 52L254 84z" fill="#8d6a58"/><ellipse cx="200" cy="212" rx="92" ry="76" fill="#5a4034"/>']];
+const catArt=c=>{const[,f,e,y,w,p]=c;return`<path class="tail" d="M318 400C400 380 396 290 366 262" fill="none" stroke="${f}" stroke-width="30" stroke-linecap="round"/>
+<path d="M88 400C82 300 130 262 200 262s118 38 112 138z" fill="${f}"/>
+<path class="ear" d="M84 140L92 26Q94 16 103 23L178 84z" fill="${f}"/><path class="ear" d="M316 140L308 26Q306 16 297 23L222 84z" fill="${f}"/>
+<path class="ear" d="M104 100L108 52L146 84z" fill="${e}"/><path class="ear" d="M296 100L292 52L254 84z" fill="${e}"/>
+<ellipse cx="200" cy="180" rx="134" ry="112" fill="${f}"/>${p}
+<g fill="${y}" stroke="#211b18" stroke-width="4"><circle cx="143" cy="168" r="37"/><circle cx="257" cy="168" r="37"/></g>
+<g class="pup" fill="#1b1510"><ellipse cx="143" cy="170" rx="15" ry="23"/><ellipse cx="257" cy="170" rx="15" ry="23"/><g fill="#fff"><circle cx="149" cy="160" r="6"/><circle cx="263" cy="160" r="6"/></g></g>
+<g fill="${f}"><circle class="lid" cx="143" cy="168" r="40"/><circle class="lid" cx="257" cy="168" r="40"/></g>
+<path d="M186 208h28q5 0 2 5l-12 13q-4 4-8 0l-12-13q-3-5 2-5z" fill="#ff9d8a"/>
+<ellipse class="mo" cx="200" cy="248" rx="21" ry="17" fill="#d9534f"/>
+<g stroke="${w}" stroke-width="3" stroke-linecap="round" opacity=".85"><path d="M112 216L44 204M112 228L46 236M288 216L356 204M288 228L354 236"/></g>
+<path d="M122 292Q200 332 278 292" fill="none" stroke="${c===K[1]?'#2f5d7c':'#b8433a'}" stroke-width="19" stroke-linecap="round"/><circle cx="200" cy="326" r="17" fill="#ffd94d" stroke="#a87400" stroke-width="3"/>`};
+const dress=()=>{$('cat').innerHTML=catArt(K[S.cat]||K[0])};
+paint();dress();
+
+/* зв'язок із телефоном */
+let nid=0;const wait={};
+window.phoneDone=(id,ok,v)=>{const w=wait[id];delete wait[id];if(w)w[ok?0:1](ok?v:new Error(v))};
+const np=(f,...a)=>new Promise((r,j)=>{wait[++nid]=[r,j];N[f](nid,...a)});
+let partial=()=>{};window.phonePartial=t=>partial(t);
+
+/* засоби: у застосунку все робить телефон, на сторінці браузер і Claude */
+const V=['buttery','airy','glassy','rounded'];
+let io;
+if(N)io={
+ speak:t=>np('speak',t,S.voice%4,S.rate),hush:()=>N.hush(),
+ hear:p=>{partial=p;return np('listen')},stop:()=>N.stopListen(),
+ async raw(sys,msgs){const r=JSON.parse(await np('ask',JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]})),generationConfig:{responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'low'}}})));
+  const t=(r.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))},
+ async data(kind){
+  if(kind==='weather'){if(!S.place)throw Error('place');return'Погода, '+S.place.n+': '+await np('get',`https://api.open-meteo.com/v1/forecast?latitude=${S.place.la}&longitude=${S.place.lo}&current=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code&timezone=auto&forecast_days=3`)}
+  const x=new DOMParser().parseFromString(await np('get','https://www.pravda.com.ua/rss/'),'text/xml'),t=[...x.querySelectorAll('item')].slice(0,18).map(i=>i.querySelector('title')?.textContent.trim()).filter(Boolean).join('\n');if(!t)throw Error('empty');return t},
+ async fresh(q,kind){const data=await io.data(kind);
+  const r=await io.raw('Ти переказуєш свіжі дані вголос бабусі 88 років: чистою українською, спокійно, 3-4 короткі речення, без розмітки й моторошних подробиць. Лише те, що є в даних, нічого не вигадуй. Поверни JSON {"say":"..."}.',[{role:'user',content:`Запит: ${q}\nЗараз: ${new Date().toLocaleString('uk')}\nДані:\n${data}`}]);return r.say}
+};
+
+
+/* ім'я, на яке він відгукується; розпізнавач часом чує його трохи інакше */
+const stem=w=>w.length<5?w:w.slice(0,Math.max(3,w.length-2));
+const ears=()=>{if(!N)return;const n=S.cn.toLowerCase().trim().split(/\s+/)[0]||'мурчик',m=(/^мурч/.test(n)?'(?:мурч|мурц|мурзи|муркі|мурши)':stem(n).replace(/[^а-яіїєґ'’a-z]/g,'.'));
+ N.wake(S.wake&&B.dataset.s==='idle'&&!live&&$('set').hidden&&$('call').hidden?`(?:^|привіт|прівіт|агов|гей|слухай|доброго|добрий|добрий день|доброго дня)[\\s,]*${m}`:'')};
+/* екран */
+const label={idle:'Говорити',listen:'Слухаю вас',think:'Думаю',speak:'Перебити'};
+const show=(s,t)=>{B.dataset.s=s;ears();$('gt').textContent=label[s];if(t!=null){$('sub').textContent=t;$('sub').scrollTop=0}};
+const hints=['Натисніть велику кнопку й говоріть зі мною.','Скажіть: подзвони рідним.','Скажіть: розкажи казку.','Скажіть: які сьогодні новини?','Скажіть: хочу помалювати.','Скажіть: загадай загадку.','Скажіть: котра година?'];
+const idle=()=>live?show(live.s,null):show('idle',hints[0]);
+setInterval(()=>{if(B.dataset.s==='idle')$('sub').textContent=hints[hi=(hi+1)%hints.length]},9000);
+const tick=()=>{const d=new Date;$('clock').textContent=d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})+', '+d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'})};
+tick();setInterval(tick,5000);
+
+/* розмова */
+let mic=true;
+async function speak(t,my,then=true){if(my!==turn)return;show('speak',t);try{await io.speak(t)}catch(e){if(e?.message==='tts')await new Promise(r=>setTimeout(r,2500+t.length*80))}
+ if(my!==turn)return;then&&mic?listen():idle()}
+const unfinished=t=>/(?:[,…-]|(?:^|\s)(?:і|й|а|але|та|бо|що|щоб|як|якщо|коли|де|або|чи|ну|от|той|це|у|в|на|з|до|для|про|від|за|потім|тобто|ще|мій|моя))\s*$/i.test(t);
+async function listen(had=''){const my=++turn;io.hush();show('listen',had||'Я слухаю…');let t='';
+ try{t=await io.hear(x=>{if(my===turn&&x)$('sub').textContent=(had+' '+x).trim()})}catch(e){if(my!==turn)return;
+  if(e.message==='mic'){mic=!!N;show('idle',N?'Попросіть рідних дозволити мікрофон у розділі «Для рідних».':'Мікрофон тут недоступний. Відкрийте сторінку в Chrome або натисніть фразу внизу.');return}}
+ if(my!==turn)return;t=(had+' '+t).trim();if(t){quiet=0;return t!==had&&unfinished(t)?listen(t):hear(t)}
+ if(++quiet===1)return speak('Я вас не почув. Можете сказати: подзвони рідним. Або: розкажи казку.',my);
+ quiet=0;speak('Я тут, поруч. Захочете поговорити, натисніть велику кнопку.',my,false)}
+const talk=()=>{quiet=0;N&&S.live&&N.hasKey()&&N.online()&&Date.now()>liveOff?liveOn():listen()};
+$('big').onclick=()=>{const s=B.dataset.s;if(live){if(live.s==='speak')N.liveHush();return}if(s==='listen')return io.stop();if(s==='think')return;talk()};
+
+/* команди, які працюють без ШІ */
+const find=t=>{const ws=t.split(/[^а-яіїєґ'’]+/);return S.cts.filter(c=>(c.w+','+c.x+','+c.n).toLowerCase().split(/[,\s]+/).filter(x=>x.length>2).some(x=>ws.some(w=>w.startsWith(stem(x)))))};
+function local(t){const l=t.toLowerCase();
+ if(/мені (дуже )?(погано|зле|недобре)|я впала|серце болить|болить серце|рятуй|(виклич|клич|треба).*швидку|не можу дихати/.test(l))return{a:'help'};
+ if(/^(стоп|досить|помовч|тихо|бувай|до побачення)/.test(l))return{a:'stop'};
+ if(/дзвон|телефону|набер|набра/.test(l)){const f=find(l);if(f.length===1)return{a:'call',c:f[0]};if(!f.length&&l.split(/\s+/).length<5)return{a:'pick'}}
+ if(/(змін|помін|інш).*голос/.test(l))return{a:'voice'};
+ if(/(змін|помін|інш).*(колір|кольор|тло)/.test(l))return{a:'theme'};
+ if(/(змін|помін|інш).*(кіт|кот)/.test(l))return{a:'cat'};
+ if(/повільніш/.test(l))return{a:'slow'};
+ if(/котра година|яка година|який (сьогодні )?день|яке (сьогодні )?число/.test(l))return{a:'time'};
+ if(/(хочу|давай|буд).*малюва/.test(l))return{a:'draw'}}
+const who=()=>`Ти ${S.cn}, лагідний мудрий котик, який живе в телефоні бабусі. Їй 88 років. Звертайся до неї «${S.nm}», на «ви». Твої слова звучать уголос.
+Як говорити: чистою українською, без русизмів, тепло, спокійно й неквапливо. Зазвичай 1-3 короткі речення, без списків, емодзі та розмітки. Одна думка за раз.
+Як вести розмову:
+- Спершу відгукнися на те, що вона сказала, саме її словами чи подробицею, а вже потім додай своє.
+- Став одне просте запитання, але не щоразу: часом просто поспівчувай, подивуйся чи пожартуй по-котячому.
+- Любиш слухати про молодість, родину, город, свята, страви, пісні. Розпитуй про подробиці: хто там був, як пахло, що далі.
+- Згадуй те, що вже знаєш про неї. Не повторюй тих самих запитань і фраз.
+- Сам пропонуй: загадку, прислів’я, казку, спогад, пораду щодо страви, малювання.
+- Казку чи історію розказуй довше, барвисто, до 1400 знаків, і доводь до кінця.
+- Якщо сумує, не поспішай розраджувати: спершу вислухай. Не сюсюкай і не повчай.
+- Вона може довго думати, повторюватися чи обмовлятися. Будь терплячий і ніколи на це не вказуй. Якщо думка лишилася незакінченою, не вигадуй кінець: коротко підбадьор («так-так», «і що далі?») і чекай. Якщо не розчув, перепитай просто.
+- Якщо вона тебе перебила, одразу відгукнися на її слова. Якщо то було лише «ага» чи «так», продовжуй із того місця, де спинився.
+Межі: ти програма, а не людина чи справжній кіт, якщо спитає, скажи чесно. Заохочуй говорити з рідними. Не став діагнозів і не радь ліків: пропонуй подзвонити рідним. Якщо мова про гроші, картку, код чи незнайомця, який щось просить, скажи нічого не давати й подзвонити рідним. Ніколи не кажи, що зробив те, чого не можеш.
+Що відомо про неї: ${S.ab||'ще нічого'}.${S.notes?' Що вона розповідала раніше: '+S.notes:''}
+Зараз: ${new Date().toLocaleString('uk',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}.
+Кому можна дзвонити: ${S.cts.map((c,i)=>i+' = '+c.n+' ('+[c.w,c.x].filter(Boolean).join(', ')+')').join('; ')}.`;
+const remember=t=>{t=String(t||'').trim();if(t&&!S.notes.includes(t)){S.notes=(S.notes+'\n'+t).trim().split('\n').slice(-60).join('\n');save()}};
+const persona=()=>who()+`
+Її слова розпізнав телефон, тож можливі помилки: здогадуйся за змістом.
+Відповідай ЛИШЕ JSON: {"say":"слова вголос","action":"none|call|pick|news|weather|draw|coloring|voice|slow|theme|cat|help|stop","arg":"","note":""}. call: arg = номер зі списку; якщо неясно, кому саме, pick. news: новини, arg = запит. weather: погода, arg = запит. draw: чистий аркуш. coloring: arg = що намалювати для розмальовки. voice, theme, cat: змінити твій голос, кольори екрана, вигляд котика. help: їй зле або небезпечно. note: коротко, якщо вона розповіла про себе щось варте пам’яті, крім хвороб і грошей, інакше порожньо.`;
+
+/* жива розмова: Gemini сам слухає й говорить, а дії виконує застосунок */
+const LV=[['М’який','Algieba'],['Лагідний','Enceladus'],['Дружній','Achird'],['Спокійний','Umbriel'],['Теплий жіночий','Sulafat'],['Ніжний жіночий','Achernar']];
+const speed=()=>S.rate>=1?1:S.rate>.8?.94:.86;
+const F=(name,description,arg,about,type='STRING')=>({name,description,...(arg&&{parameters:{type:'OBJECT',properties:{[arg]:{type,description:about}},required:[arg]}})});
+/* паузи рахує застосунок; якщо сервер цього не приймає, повертаємося до його власного відліку */
+let ownPause=true;
+const setup=own=>({generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:(LV[S.lv]||LV[0])[1]}}}},
+ systemInstruction:{parts:[{text:who()+`
+Голос: м’який, теплий, як у доброго казкаря, трохи муркотливий. Говори лише українською з природною вимовою. Дії виконуй функціями, а не словами. Репліки в дужках надсилає застосунок, а не бабуся: не читай їх уголос.${hist.length?'\nОстання розмова, продовжуй її природно й не вітайся знову, якщо вона щойно була:\n'+hist.slice(-14).map(h=>(h.u?'Бабуся: ':'Ти: ')+h.t.slice(0,300)).join('\n'):''}`}]},
+ tools:[{functionDeclarations:[
+  F('call','Подзвонити людині зі списку. Викликай одразу, щойно вона попросила й ясно, кому.','person','Номер людини зі списку','INTEGER'),
+  F('choose_who_to_call','Показати великі кнопки з іменами, коли неясно, кому дзвонити.'),F('cancel_call','Скасувати дзвінок, поки йде відлік.'),
+  F('help','Їй зле, вона впала або в небезпеці: дзвінок найближчій людині.'),F('news','Отримати сьогоднішні новини України.'),F('weather','Отримати погоду там, де вона живе.'),
+  F('draw','Відкрити чистий аркуш для малювання пальцем.'),F('coloring','Намалювати контур, який вона розфарбує.','what','Що намалювати'),
+  F('change_voice','Змінити твій голос на інший.'),F('change_colors','Змінити кольори екрана.'),F('change_cat','Змінити вигляд котика.'),F('speak_slower','Говорити повільніше.'),F('wait_longer','Довше чекати, поки вона договорить: коли просить не перебивати чи зачекати.'),
+  F('remember','Запам’ятати важливе, що вона розповіла про себе: імена, вподобання, спогади, плани. Не хвороби й не гроші.','fact','Одне коротке речення'),F('goodbye','Вона попрощалася або просить помовчати. Спершу скажи коротке прощання.')]}],
+ realtimeInputConfig:{automaticActivityDetection:own?{disabled:true}:{endOfSpeechSensitivity:'END_SENSITIVITY_LOW',prefixPaddingMs:300,silenceDurationMs:Math.min(S.pause,2500)}},
+ inputAudioTranscription:{},outputAudioTranscription:{},contextWindowCompression:{slidingWindow:{}}});
+const tell=t=>N.liveTell(JSON.stringify({realtimeInput:{text:t}}));
+function liveOn(o={}){++turn;io.hush();live={s:o.say?'think':'listen',open:false,say:o.say,mute:!!o.mute,done:o.done,heard:'',said:'',at:Date.now(),nudged:false,bye:false};show(live.s,o.say?'…':'Я слухаю…');N.liveStart(JSON.stringify(setup(ownPause&&!live.mute)),live.mute,speed(),S.pause,S.barge)}
+function liveStop(){if(!live)return;const d=live.done;live=null;N.liveStop();idle();d?.('')}
+const tools={
+ call:a=>{const c=S.cts[+a.person];if(!c?.n)return tools.choose_who_to_call();if(!c.t.trim())return'Номера цієї людини немає. Скажи, що його мають додати рідні.';call(c);return`Почався відлік 7 секунд, потім телефон подзвонить: ${c.n}. Скажи одним реченням, кому дзвониш, і що можна сказати «ні».`},
+ choose_who_to_call:()=>{pick();return'На екрані великі кнопки з іменами. Запропонуй натиснути або назвати ім’я.'},
+ cancel_call:()=>{if($('call').hidden)return'Зараз дзвінка немає.';over();return'Скасовано.'},
+ help:()=>{if(!$('call').hidden)return'Допомогу вже кличемо. Побудь поруч і говори спокійно.';call(S.cts[0],true);return'Почався відлік до дзвінка рідним, на екрані є кнопка «Швидка 103». Скажи спокійно, що зараз покличеш допомогу, і побудь поруч.'},
+ news:async()=>'Перекажи спокійно 3-4 новини без моторошних подробиць, лише з цих заголовків:\n'+await io.data('news'),
+ weather:async()=>'Перекажи просто, двома реченнями, і порадь, як одягтися:\n'+await io.data('weather'),
+ draw:()=>{openDraw();return'Аркуш відкрито, кольори внизу. Запропонуй, що намалювати, і розмовляй далі.'},
+ coloring:async a=>{const x=String(a.what||'квітка');openDraw(await outline(x));return'Контур на екрані: '+x+'. Запропонуй розфарбувати, кольори внизу.'},
+ change_voice:()=>{S.lv=(S.lv+1)%LV.length;save();setTimeout(()=>live&&liveOn({say:'(Твій голос щойно змінили. Спитай одним реченням, чи так подобається.)'}),50);return''},
+ change_colors:()=>{S.theme=(S.theme+1)%T.length;save();paint();return'Змінено. Спитай, чи добре видно.'},
+ change_cat:()=>{S.cat=(S.cat+1)%K.length;save();dress();return'Тепер ти '+K[S.cat][0].toLowerCase()+'.'},
+ speak_slower:()=>{S.rate=S.rate>.8?.75:.7;save();N.liveSpeed(speed());return'Тепер мова повільніша.'},
+ wait_longer:()=>{S.pause=Math.min(6000,S.pause+1000);save();N.livePause(S.pause);return'Тепер чекатимеш довше. Перепроси одним коротким реченням і слухай.'},
+ remember:a=>{remember(a.fact);return'Запам’ятав. Не кажи про це, просто продовжуй.'},
+ goodbye:()=>{live.bye=true;return'Попрощайся одним реченням.'}};
+window.liveEvent=async(t,d)=>{const L=live;if(!L)return;L.at=Date.now();
+ if(t==='open'){L.open=true;if(L.say)tell(L.say)}
+ else if(t==='in'){L.nudged=false;L.heard+=d;if(L.s!=='speak')show(L.s,L.heard);if($('call').hidden&&local(L.heard)?.a==='help')tools.help()}
+ else if(t==='hear'){if(L.s==='speak'){note(false,L.said);L.said=''}L.s='listen';show('listen',L.heard||'Я слухаю…')}
+ else if(t==='wait'){L.s='think';show('think',null)}
+ else if(t==='speak'){note(true,L.heard);L.heard='';L.said='';L.s='speak';show('speak',null)}
+ else if(t==='out'){L.said+=d;$('sub').textContent=L.said.trim();$('sub').scrollTop=1e6}
+ else if(t==='listen'){note(false,L.said);L.said='';if(L.bye||L.mute)return liveStop();L.s='listen';show('listen',null)}
+ else if(t==='tool')for(const f of JSON.parse(d)){let r;try{r=tools[f.name]?await tools[f.name](f.args||{}):'Такої дії немає.'}catch(e){r=e.message==='place'?'Невідомо, де вона живе: це мають вписати рідні.':'Не вдалося отримати. Вибачся й запропонуй щось інше.'}if(live===L&&r)N.liveSend(JSON.stringify({toolResponse:{functionResponses:[{id:f.id,name:f.name,response:{result:r}}]}}))}
+ else if(t==='end'){live=null;const now=Date.now();
+  if(L.done){idle();return L.done(d||'?')}
+  if(!L.open&&ownPause&&!L.mute&&!/quota|429|exhaust|mic/i.test(d)&&/100[78]|activit|invalid|argument/i.test(d)){ownPause=false;return liveOn({say:L.say})}
+  if(!L.open){liveOff=now+(/quota|429|exhaust/i.test(d)?36e5:12e4);return L.say?idle():listen()}
+  if(!L.bye&&now-(window.liveBack||0)>3e4){window.liveBack=now;return liveOn()}
+  idle()}};
+setInterval(()=>{if(live?.open&&live.s==='think'&&Date.now()-live.at>15e3){live.s='listen';show('listen','Я слухаю…')}
+ if(!live||live.s!=='listen'||!live.open||!$('call').hidden)return;const q=Date.now()-live.at;
+ if(live.bye&&q>8e3)return liveStop();
+ if(!live.nudged&&q>25e3){live.nudged=true;live.at=Date.now();tell('(Вона мовчить. Скажи одне коротке лагідне речення: щось запропонуй або запитай.)')}
+ else if(live.nudged&&q>35e3)liveStop()},3000);
+/* покликали на ім'я */
+window.wakeWord=t=>{if(!$('call').hidden||!$('set').hidden)return;if(S.live&&N.hasKey()&&N.online()&&Date.now()>liveOff)return liveOn();
+ const rest=t.split(/мур\S*/).pop().replace(/^[\s,]+/,'');rest.length>3?hear(rest):speak('Я тут. Слухаю вас.',++turn)};
+
+async function hear(t){const my=++turn;io.hush();show('think',t);
+ const l=local(t);if(l)return act(l.a,l.c,'',my);
+ try{const r=await io.raw(persona(),[...hist.map(h=>({role:h.u?'user':'assistant',content:h.u?h.t:JSON.stringify({say:h.t,action:'none',arg:'',note:''})})),{role:'user',content:t}]);if(my!==turn)return;
+  const say=String(r?.say||'');note(true,t);note(false,say);remember(r?.note);
+  act(r?.action,r?.action==='call'?S.cts[+r.arg]:r?.arg,say,my)}
+ catch(e){if(my!==turn)return;const c=e?.code||e?.message||'';
+  speak(/^badkey/.test(c)?'Поговорити поки не вийде: ключ не спрацював. Хай рідні перевірять його в налаштуваннях.':/^key/.test(c)?'Поговорити поки не вийде: рідні ще не додали ключ. Але подзвонити я можу.':/rate|429/.test(c)?'Я трохи втомився. Поговорімо трохи пізніше. А подзвонити рідним я можу.':/^net/.test(c)?'Зараз немає інтернету. Але подзвонити рідним я можу.':/^(slow|http)/.test(c)?'Щось я довго думаю. Спробуймо за хвилинку.':/web/.test(c)?'На цій сторінці розмова зараз недоступна. Спробуйте в застосунку.':'Я не розчув. Скажіть, будь ласка, ще раз.',my)}}
+
+async function act(a,x,say,my){
+ if(a==='call')return x&&x.n?call(x):pick();
+ if(a==='pick')return pick();
+ if(a==='help')return call(S.cts[0],true);
+ if(a==='stop')return speak(say||'Добре. Я тут. Захочете поговорити, натисніть велику кнопку.',my,false);
+ if(a==='voice'){S.voice=(S.voice+1)%4;save();return speak('Тепер я говорю так. Подобається?',my)}
+ if(a==='theme'){S.theme=(S.theme+1)%T.length;save();paint();return speak('Змінив кольори. Так добре видно?',my)}
+ if(a==='cat'){S.cat=(S.cat+1)%K.length;save();dress();return speak('Тепер я такий. Подобаюся вам?',my)}
+ if(a==='slow'){S.rate=Math.max(.6,+(S.rate-.08).toFixed(2));save();return speak('Добре, говоритиму повільніше.',my)}
+ if(a==='time'){const d=new Date;return speak('Зараз '+d.toLocaleTimeString('uk',{hour:'2-digit',minute:'2-digit'})+'. Сьогодні '+d.toLocaleDateString('uk',{weekday:'long',day:'numeric',month:'long'})+'.',my)}
+ if(a==='draw')return openDraw();
+ if(a==='coloring')return coloring(String(x||'квітка'),my);
+ if(a==='news'||a==='weather'){show('think','Зараз дізнаюся');try{const r=await io.fresh(x||(a==='news'?'головні новини України сьогодні':'погода сьогодні'),a);
+   if(my===turn){note(false,r);speak(r,my)}}
+  catch(e){speak(e.message==='place'?'Я ще не знаю, де ви живете. Рідні можуть це підказати в налаштуваннях.':'Зараз не можу дізнатися. Спробуймо трохи пізніше.',my)}return}
+ speak(say||'Я вас слухаю.',my)}
+
+/* дзвінки */
+let ci;const phone='<svg viewBox="0 0 24 24" fill="#ffd666" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
+const cue=t=>live||io.speak(t).catch(()=>{});
+const over=()=>{clearInterval(ci);io.hush();$('call').hidden=true;++turn;idle()};
+function call(c,h){const my=++turn;io.hush();$('pick').hidden=true;
+ if(!h&&(!c||N&&!c.t.trim()))return speak(c?'Я не маю номера: '+c.n+'. Попросіть рідних його додати.':'У списку ще нікого немає. Попросіть рідних додати номер.',my,false);
+ const num=c?.t.trim()||'',can=!N||num;
+ $('call').hidden=false;$('ct').textContent=h?'Кличу на допомогу':'Дзвоню';$('who').textContent=can&&c?c.n:'103';$('cs').textContent='';$('amb').hidden=!h;$('no').textContent='Ні, не треба';clearInterval(ci);
+ cue(!can||!c?'Натисніть кнопку: швидка, сто три.':(h?'Зараз покличу на допомогу. Дзвоню: ':'Дзвоню: ')+c.n+'. Якщо не треба, натисніть кнопку внизу.');
+ if(!can||!c){$('cnt').textContent='';return}
+ let n=7;$('cnt').textContent=n;
+ ci=setInterval(()=>{if(--n>0){$('cnt').textContent=n;return}clearInterval(ci);$('cnt').textContent='';
+  if(N){liveStop();io.hush();N.call(num);setTimeout(over,1500)}else{$('ct').textContent='Іде виклик';$('cs').textContent='На сторінці дзвінок лише показано';$('no').textContent='Покласти слухавку'}},1000)}
+$('no').onclick=()=>{over();if(live)tell('(Вона натиснула «Ні, не треба»: дзвінок скасовано.)')};$('amb').onclick=()=>{clearInterval(ci);if(N){liveStop();N.dial('103');over()}else $('cs').textContent='У застосунку тут відкриється набір 103'};
+function pick(){const my=++turn;io.hush();idle();$('list').replaceChildren(...S.cts.map(c=>{const b=document.createElement('button');b.className='huge';b.innerHTML=phone;b.append(c.n);b.onclick=()=>call(c);return b}));$('pick').hidden=false;cue('Кому дзвонимо? Натисніть на ім’я.')}
+$('pickx').onclick=()=>{io.hush();$('pick').hidden=true};
+
+/* малювання */
+const C=['#b8433a','#e0a526','#4c8a57','#3a6ea5','#211b18'];let col=C[0];
+$('cols').innerHTML=C.map((c,i)=>`<button style="background:${c}" aria-label="${['Червоний','Жовтий','Зелений','Синій','Чорний'][i]}" aria-pressed="${!i}"></button>`).join('');
+[...$('cols').children].forEach((b,i)=>b.onclick=()=>{col=C[i];[...$('cols').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const pc=$('pc'),ol=$('ol'),g=pc.getContext('2d'),o=ol.getContext('2d'),P={};
+function openDraw(paths){++turn;io.hush();idle();$('draw').hidden=false;const k=Math.min(2,devicePixelRatio||1),w=$('pad').clientWidth,h=$('pad').clientHeight;
+ for(const c of[pc,ol]){c.width=w*k;c.height=h*k;c.getContext('2d').scale(k,k)}g.lineCap=g.lineJoin='round';$('dh').hidden=false;cue(paths?'Розфарбовуйте пальцем. Кольори внизу.':'Малюйте пальцем. Кольори внизу.');
+ if(paths){const s=Math.min(w,h-50)/300;o.translate((w-300*s)/2,45+(h-45-300*s)/2);o.scale(s,s);o.lineWidth=5;o.lineJoin=o.lineCap='round';o.strokeStyle='#1b1510';for(const d of paths)try{o.stroke(new Path2D(String(d)))}catch{}}}
+const at=e=>{const r=pc.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const line=(a,b)=>{g.strokeStyle=col;g.lineWidth=20;g.beginPath();g.moveTo(...a);g.lineTo(b[0]+.1,b[1]);g.stroke()};
+pc.onpointerdown=e=>{pc.setPointerCapture(e.pointerId);$('dh').hidden=true;P[e.pointerId]=at(e);line(at(e),at(e))};
+pc.onpointermove=e=>{const p=P[e.pointerId];if(p){line(p,at(e));P[e.pointerId]=at(e)}};
+pc.onpointerup=pc.onpointercancel=e=>delete P[e.pointerId];
+$('dc').onclick=()=>openDraw();$('dm').onclick=()=>{$('draw').hidden=true;live?idle():mic?talk():idle()};
+const petal=[0,60,120,180,240,300].map(a=>{const q=(r,b)=>{const t=(a+b)*Math.PI/180;return(150+r*Math.cos(t)).toFixed()+' '+(110+r*Math.sin(t)).toFixed()};return`M${q(26,-25)}C${q(95,-32)} ${q(95,32)} ${q(26,25)}`});
+const flower=['M176 110A26 26 0 1 0 124 110A26 26 0 1 0 176 110Z',...petal,'M150 190V292','M150 262C185 205 225 218 240 232C215 262 180 268 150 262','M150 280C115 225 75 238 60 252C85 280 120 286 150 280'];
+async function outline(x){let p=flower;
+ try{const r=await io.raw(`Намалюй контурну розмальовку: ${x}. Полотно 300 на 300, предмет великий, по центру, відразу впізнаваний, 8-18 простих замкнених контурів, без заливки й дрібниць. Поверни ЛИШЕ JSON {"paths":["M.. Z",...]}: значення атрибута d для SVG.`,[{role:'user',content:x}]);if(Array.isArray(r?.paths)&&r.paths.length)p=r.paths.slice(0,40)}catch{}
+ return p}
+async function coloring(x,my){show('think','Малюю для вас: '+x);const p=await outline(x);if(my===turn)openDraw(p)}
+
+
+
+
+/* для рідних: на екрані завжди лише одна справа */
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const x in p)x in e?e[x]=p[x]:e.setAttribute(x,p[x]);e.append(...k.filter(Boolean));return e};
+const I={list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',call:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',heart:'M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 20 9.5C20 15 12 20 12 20z',talk:'M4 5h16v11H10l-4 4v-4H4z',cat:'M5 20V5l4 3h6l4-3v15zM9.5 13h.01M14.5 13h.01M11 16.5h2',sun:'M12 8a4 4 0 1 0 .01 0zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',down:'M12 4v11M7 11l5 5 5-5M5 20h14',send:'M4 12l16-8-6 16-3-6z',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',net:'M3 9a13 13 0 0 1 18 0M6.5 13a8 8 0 0 1 11 0M10 16.5a3 3 0 0 1 4 0M12 20h.01',key:'M8 11a4 4 0 1 0 .01 0zM11 13l9-9M16 8l3 3',vol:'M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',ok:'M4 12.5l5 5L20 6.5',box:'M4 8h16v12H4zM8 8V5h8v3M12 11v6M9.5 14.5L12 17l2.5-2.5',man:'M12 4a4 4 0 1 0 .01 0zM4 21a8 8 0 0 1 16 0'};
+const icon=n=>{const e=el('span');e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;return e.firstChild};
+const row=(ic,t,v,go,c)=>{const b=el('button',{className:'row',onclick:go},ic&&icon(ic),el('span',{},el('b',{},t),v?el('small',{},v):null));if(c)b.firstChild.style.setProperty('--c',c);return b};
+const btn=(t,f,c='')=>el('button',{className:'act '+c,onclick:f},t);
+const msg=()=>el('div',{className:'msg',role:'status'});
+let path=[],tidy=null;
+const go=(p,...a)=>{path.push([p,a]);draw()},back=()=>{if(path.length>1){path.pop();draw()}else close()};
+function draw(){tidy?.();tidy=null;const[p,a]=path[path.length-1],r=Pages[p](...a),g=$('page');g.className=r.wiz?'wiz':'';$('st').textContent=r.t;$('bk').textContent=r.wiz?'Вийти':path.length>1?'Назад':'Закрити';$('bar').hidden=!r.wiz;$('nav').replaceChildren(...(r.nav||[]));$('nav').hidden=!r.nav;g.replaceChildren(...r.k);g.scrollTop=g.scrollLeft=0;r.then?.()}
+$('bk').onclick=()=>back();
+const close=()=>{S.cts=S.cts.filter(c=>c.n.trim());S.ready=true;save();tidy?.();tidy=null;$('set').hidden=true;liveStop();idle()};
+const family=(...p)=>{liveStop();++turn;io.hush();io.stop();idle();path=[['menu',[]],...p];$('set').hidden=false;draw();ears()};
+const liveTry=say=>new Promise(done=>{liveOn({say,mute:true,done});const L=live;setTimeout(()=>{if(live!==L)return;live=null;N.liveStop();idle();done('немає відповіді')},25e3)});
+const why=e=>/quota|429|exhaust/i.test(e)?'Безплатний ліміт живого голосу на сьогодні вичерпано.':'Живий голос не відповів: '+e;
+/* запитання з кількома відповідями: [назва, пояснення, ключ, [[відповідь, значення, примітка]], що зробити після вибору] */
+const Q={
+ rate:['Швидкість мови','Як швидко говорить котик?',[['Повільно',.75],['Спокійно',.85],['Звичайно',1]]],
+ pause:['Скільки чекати','Котик починає говорити лише після такої тиші.',[['1,5 секунди',1500,'Для жвавої розмови'],['2,5 секунди',2500],['4 секунди',4000,'Для тих, хто говорить неквапно'],['6 секунд',6000]]],
+ wake:['Кликати на ім’я','Котик озветься на «Привіт, Мурчик», коли екран світиться. Для цього розпізнавач телефона перевіряє кілька секунд звуку, коли поруч говорять, і може надсилати їх до Google.',[['Відгукуватися',true],['Ні, лише кнопка',false]]],
+ barge:['Як перебивати котика','Якщо він замовкає сам від телевізора чи шуму, залиште лише кнопку.',[['Голосом і кнопкою',true],['Лише кнопкою',false]]],
+ live:['Живий чи простий голос','Живий звучить природно, але має денний безплатний ліміт. Коли він закінчиться, котик сам перейде на простий.',[['Живий голос',true],['Простий голос телефона',false]]],
+ lv:['Голос котика','Натисніть, щоб послухати.',LV.map((v,i)=>[v[0],i]),async m=>{m.textContent='Зараз скажу…';const e=await liveTry('(Привітайся одним теплим реченням і скажи, що це твій новий голос.)');m.textContent=e?why(e):''}]};
+const val=k=>Q[k][2].find(o=>o[1]===S[k])?.[0]||(k==='pause'?String(S.pause/1000).replace('.',',')+' секунди':'');
+/* запитання з одним полем */
+const X={
+ nm:['Як звертатися до бабусі','Котик казатиме так щоразу.','бабусю'],
+ cn:['Як звати котика','Це ім’я бабуся казатиме, щоб його покликати.','Мурчик'],
+ ab:['Що вона любить','Імена рідних, її село, робота, страви, пісні. Не пишіть про хвороби й гроші: текст бачить Gemini.','Наприклад: любить город, співала в хорі, внуки Артем і Оля',1],
+ notes:['Що котик запам’ятав','Це він записав з розмов. Зайве можна стерти.','Поки що порожньо',1]};
+const short=t=>(t=t.trim().replace(/\s+/g,' ')).length>44?t.slice(0,42)+'…':t;
+const status=()=>N?{...JSON.parse(N.status()),tel:S.cts.some(c=>c.t.trim())}:{};
+const left=()=>{const x=status();return['perm','net','key','voice','tel','home'].filter(k=>!x[k]).length};
+const addMan=async(i,m)=>{try{const c=JSON.parse(await np('contact'));S.cts=S.cts.filter(c=>c.t.trim()||S.ready);if(i>=S.cts.length)i=S.cts.push({n:'',t:'',w:'',x:''})-1;Object.assign(S.cts[i],{n:c.n,t:c.t});save();go('man',i)}catch{m.textContent='Нікого не вибрано.'}};
+const fresh=()=>JSON.parse(N.version()),upd=()=>{const v=fresh();return v.waiting?'Є нова версія':v.apk?'Потрібен новий файл':'Версія '+v.ui+', усе свіже'};
+const Pages={
+ update:()=>{const m=msg(),v=fresh();return{t:'Оновлення',k:[el('p',{},'Котик сам шукає нове кілька разів на день і оновлюється, коли з ним ніхто не розмовляє.'),el('p',{},'Зараз версія '+v.ui+'.'),
+  v.waiting?btn('Оновити зараз',()=>N.showUpdate()):btn('Перевірити',async()=>{m.textContent='Перевіряю…';try{await np('checkUpdate')}catch(e){m.textContent=e.message==='net'?'Немає інтернету.':'Не вдалося перевірити. Спробуйте згодом.';return}const w=fresh();if(w.waiting)draw();else m.textContent=w.apk?'':'Новішого немає.'}),m,
+  v.apk?el('div',{className:'msg'},'Вийшла велика нова версія. Її треба встановити з файлу: попросіть Артема його надіслати.'):null]}},
+ menu:()=>({t:'Для рідних',k:[
+  ...(N?[row('list','Налаштувати крок за кроком',left()?'Лишилося кроків: '+left():'Усе зроблено',()=>go('guide'),'#ffd666')]:[]),
+  el('h3',{},'Бабуся'),row('call','Кому дзвонити',S.cts.map(c=>c.n).join(', ')||'Ще нікого',()=>go('men'),'#bcd6c4'),row('heart','Про бабусю','Ім’я, що любить, де живе',()=>go('about'),'#ecc7bb'),
+  el('h3',{},'Котик'),row('talk','Голос і розмова',N?val('lv')+', чекає '+val('pause'):val('rate'),()=>go('voice'),'#bfd3e6'),row('cat','Вигляд',K[S.cat][0],()=>go('cats'),'#e6d3ae'),row('sun','Кольори екрана',T[S.theme][0],()=>go('themes'),'#d5cbe4'),
+  ...(N?[el('h3',{},'Телефон'),row('send','Надіслати налаштування рідним','Щоб не вписувати все знову',()=>go('share')),row('down','Оновлення',upd(),()=>go('update'),fresh().waiting||fresh().apk?'#ffd666':0),row('gear','Налаштування Android','',()=>N.settings())]:[])]}),
+ men:()=>({t:'Кому дзвонити',k:[el('p',{},'Першому котик дзвонить, якщо бабусі зле.'),...S.cts.map((c,i)=>row('man',c.n||'Без імені',(c.t||'Немає номера')+(i?'':' · дзвонити першим'),()=>go('man',i),c.t?'#bcd6c4':'#ffd666')),btn('Додати людину',()=>N?go('add'):(S.cts.push({n:'',t:'',w:'',x:''}),go('man',S.cts.length-1)))]}),
+ add:()=>{const m=msg();return{t:'Додати людину',k:[btn('Вибрати з телефонної книги',()=>addMan(S.cts.length,m)),btn('Вписати вручну',()=>{S.cts.push({n:'',t:'',w:'',x:''});path.pop();go('man',S.cts.length-1)},'two'),m]}},
+ man:i=>{const c=S.cts[i]||(S.cts[i]={n:'',t:'',w:'',x:''}),f=(k,t,p,y)=>[el('label',{htmlFor:'f'+k},t),el('input',{id:'f'+k,type:y||'text',value:c[k],placeholder:p,oninput(){c[k]=this.value;save()}})],kin=el('div',{className:'kin'});
+  for(const k in KIN)kin.append(el('button',{ariaPressed:String(c.w===KIN[k]),onclick(){c.w=c.w===KIN[k]?'':KIN[k];save();for(const b of kin.children)b.ariaPressed=String(c.w===KIN[b.textContent])}},k));
+  return{t:c.n||'Нова людина',k:[...f('n','Ім’я на екрані','Наприклад: Оля'),...f('t','Номер телефону','+380…','tel'),el('label',{},'Хто це для бабусі?'),kin,btn('Готово',back),
+   el('details',{},el('summary',{},'Додатково'),...f('x','Як ще вона називає цю людину','Наприклад: Олечка, мала'),...(i?[btn('Дзвонити першим, якщо їй зле',()=>{S.cts.splice(i,1);S.cts.unshift(c);save();back()},'two')]:[]),btn('Видалити цю людину',()=>{S.cts.splice(i,1);save();back()},'del'))]}},
+ about:()=>({t:'Про бабусю',k:[row(0,X.nm[0],S.nm,()=>go('text','nm')),row(0,X.ab[0],short(S.ab)||'Ще не заповнено',()=>go('text','ab')),...(N?[row(0,'Де вона живе',S.place?.n||'Потрібно для погоди',()=>go('place'))]:[]),row(0,X.notes[0],short(S.notes)||'Поки що нічого',()=>go('text','notes'))]}),
+ voice:()=>({t:'Голос і розмова',k:[...(N?['lv','rate','pause','wake','barge','live']:['rate']).map(k=>row(0,Q[k][0],val(k),()=>go('ask',k))),row(0,X.cn[0],S.cn,()=>go('text','cn'))]}),
+ ask:k=>{const[t,p,a,f]=Q[k],m=msg(),b=a.map(([n,v,s])=>el('button',{className:'row opt',ariaPressed:String(S[k]===v),onclick(){S[k]=v;save();b.forEach((e,i)=>e.ariaPressed=String(a[i][1]===v));f?.(m)}},el('span',{},el('b',{},n),s?el('small',{},s):null)));return{t,k:[el('p',{},p),...b,m]}},
+ text:k=>{const[t,p,h,big]=X[k];return{t,k:[el('p',{},p),el(big?'textarea':'input',{id:'fv',value:S[k],placeholder:h,ariaLabel:t,oninput(){S[k]=this.value;save()}}),btn('Готово',back)]}},
+ place:()=>{const m=msg(),out=el('div'),q=el('input',{id:'pl',value:'',placeholder:'Село або місто',ariaLabel:'Село або місто'}),find=async()=>{m.textContent='Шукаю…';out.replaceChildren();try{const r=JSON.parse(await np('get','https://geocoding-api.open-meteo.com/v1/search?count=8&language=uk&countryCode=UA&name='+encodeURIComponent(q.value.trim())));if(!r.results)throw 0;m.textContent='Виберіть своє:';
+   out.replaceChildren(...r.results.map(p=>row(0,p.name,[p.admin2,p.admin1].filter(Boolean).join(', '),()=>{S.place={n:[p.name,p.admin1].filter(Boolean).join(', '),la:p.latitude,lo:p.longitude};save();back()})))}catch{m.textContent='Не знайдено. Перевірте назву та інтернет.'}};
+  return{t:'Де живе бабуся',k:[el('p',{},S.place?'Зараз: '+S.place.n:'Потрібно, щоб котик розповідав про погоду.'),q,btn('Знайти',find),m,out]}},
+ cats:()=>pics('Вигляд котика',K,'cat',x=>`<svg viewBox="30 0 350 340">${catArt(x)}</svg>`,dress),
+ themes:()=>pics('Кольори екрана',T,'theme',t=>`<span class="sw" style="background:${t[1]}"><u style="background:${t[6]||'#14202b'}"></u></span>`,paint),
+ share:()=>({t:'Надіслати рідним',k:[el('p',{},'Налаштуйте все на своєму телефоні. Рідні отримають повідомлення, скопіюють його й вставлять у першому кроці.'),el('p',{},'У ньому є ключ і номери телефонів. Надсилайте лише своїм.'),btn('Надіслати',()=>N.share(JSON.stringify(S)))]}),
+ guide:()=>{let now=0;const G=[
+   ['box','Вам надіслали налаштування?','Це довге повідомлення від «Мурчика». Скопіюйте його повністю й натисніть кнопку.\n\nЯкщо не надсилали, натисніть «Далі».',[['Вставити',paste]]],
+   ['mic','Дозвольте слухати й дзвонити','З’являться два запитання. Обидва рази виберіть «Дозволити».',[['Дати дозволи',()=>N.perms()]],'perm'],
+   ['net','Увімкніть інтернет','Потрібен Wi-Fi або мобільний інтернет.',[['Відкрити налаштування',()=>N.settings()]],'net'],
+   ['key','Отримайте ключ','З ним котик уміє розмовляти. Це безплатно, картка не потрібна.\n\n1. Увійдіть у пошту Google.\n2. Натисніть Create API key.\n3. Скопіюйте довгий рядок.\n4. Поверніться сюди й вставте.',[['Отримати ключ',()=>N.keyPage()],['Вставити ключ',paste]],'key'],
+   ['vol','Український голос','Виберіть синтез мовлення від Google і завантажте українську мову.',[['Відкрити налаштування',()=>N.voice()]],'voice'],
+   ['call','Кому дзвонити першому?','Виберіть людину, якій бабуся дзвонить найчастіше. Інших додасте потім.',[['Вибрати з телефонної книги',m=>addMan(S.cts.findIndex(c=>!c.t.trim())<0?S.cts.length:0,m)]],'tel'],
+   ['talk','Послухайте котика','Він має привітатися вголос.',[['Перевірити',check]]],
+   ['home','Зробіть котика головним екраном','Лише на бабусиному телефоні. Виберіть «Мурчик», і він завжди буде на екрані.\n\nПовернути звичний екран можна тут само.',[['Вибрати головний екран',()=>N.home()]],'home'],
+   ['ok','Готово!','Щоб щось змінити, утримуйте «Для рідних» угорі екрана.',[]]];
+  const x=status(),ss=G.map(([ic,t,p,b])=>{const m=msg();return el('section',{},icon(ic),el('h4',{},t),el('div',{className:'ok'}),el('p',{},p),...b.map(([n,f],i)=>btn(n,async()=>{const r=await f(m);if(typeof r==='string')m.textContent=r},i?'two':'')),m)});
+  const g=$('page'),A=el('button',{className:'two',onclick:()=>to(now-1)},'Назад'),Z=el('button',{onclick:()=>now===G.length-1?close():to(now+1)},'Далі');
+  const mark=()=>{const x=status();G.forEach((q,i)=>{const ok=!!x[q[4]];ss[i].classList.toggle('done',ok);ss[i].children[2].textContent=ok?'✓ Зроблено':''})};
+  const at=()=>{now=Math.max(0,Math.min(G.length-1,Math.round(g.scrollLeft/g.clientWidth)));$('st').textContent=now===G.length-1?'Готово':`Крок ${now+1} з ${G.length-1}`;$('bar').firstChild.style.width=now/(G.length-1)*100+'%';A.disabled=!now;A.style.visibility=now?'':'hidden';Z.textContent=now===G.length-1?'Закінчити':'Далі'};
+  const to=i=>g.scrollTo({left:i*g.clientWidth,behavior:'smooth'});
+  return{t:'',wiz:1,k:ss,nav:[A,Z],then(){g.onscroll=()=>{at();step=now};const t=setInterval(mark,2000);tidy=()=>{clearInterval(t);g.onscroll=null};mark();g.scrollLeft=step*g.clientWidth;at()}}}};
+/* на якому кроці спинилися: щоб повернутися туди само */
+let step=0;
+const pics=(t,a,k,art,then)=>{const g=el('div',{className:'pics'});a.forEach((x,i)=>{const b=el('button',{ariaPressed:String(S[k]===i),onclick(){S[k]=i;save();then();[...g.children].forEach((e,j)=>e.ariaPressed=String(j===i))}});b.innerHTML=art(x);b.append(x[0]);g.append(b)});return{t,k:[g]}};
+/* у буфері може бути або ключ, або повідомлення з усіма налаштуваннями */
+async function paste(){const t=(await np('clip')).replace(/[\u200b-\u200f\u2060\ufeff]/g,'').trim(),m=t.match(/MURCHYK:([\w+/=]+)/);
+ try{if(m){const {key,...d}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));if(!Array.isArray(d.cts))throw 0;
+   S={...def,...Object.fromEntries(Object.entries(d).filter(([k])=>k in def)),cts:people(d.cts)};save();if(key)N.setKey(key);paint();dress();return'Налаштування додано. Натисніть «Далі».'}
+  const k=t.replace(/\s+/g,'');if(/^[\w.-]{25,}$/.test(k)){N.setKey(k);return'Ключ додано. Натисніть «Далі».'}}catch{}
+ return'Не те скопійовано. Спробуйте ще раз і скопіюйте все повністю.'}
+async function check(m){m.textContent='Перевіряю…';
+ try{await io.raw('Поверни JSON {"say":"так"}',[{role:'user',content:'Перевірка'}]);let e='';if(S.live){e=await liveTry('(Привітайся одним теплим реченням.)');if(!e)return'Усе гаразд: котик розмовляє живим голосом.';e=why(e)+' '}
+  await io.speak('Доброго дня! Мене звати '+S.cn+'.');return e?e+'Простий голос працює.':'Усе гаразд: котик розмовляє.'}
+ catch(x){const e=x.message;return e==='tts'?'Немає українського голосу. Поверніться на два кроки назад.':e==='key'?'Ще немає ключа. Поверніться до кроку 4.':/^badkey/.test(e)?'Google не приймає цей ключ. Скопіюйте його ще раз, повністю. '+e.slice(7):/^net/.test(e)?'Немає зв’язку з Google. Перевірте інтернет. '+e.slice(4):/^http403/.test(e)?'Google впізнав ключ, але не дозволяє розмову. Створіть новий ключ у кроці 4. '+e:e==='429'?'Ключ правильний, але безплатний ліміт на сьогодні вичерпано.':e==='slow'?'Google довго не відповідає. Спробуйте за хвилину.':'Не вдалося. Надішліть Артемові цей текст: '+e}}
+if(!N)$('fam').onclick=()=>family();else{
+ /* у телефоні треба потримати, щоб бабуся не відкрила випадково */
+ let h;const f=$('fam'),off=()=>{clearTimeout(h);f.textContent='Для рідних'};f.onpointerdown=()=>{f.textContent='Тримайте…';h=setTimeout(()=>{off();family()},1500)};f.onpointerup=f.onpointerleave=f.onpointercancel=off;f.oncontextmenu=e=>e.preventDefault();
+ /* кнопка «назад» на телефоні */
+ window.phoneBack=()=>{if(!$('set').hidden)back();else if(!$('pick').hidden)$('pickx').onclick();else if(!$('draw').hidden)$('dm').onclick()};
+ /* вітання, коли екран увімкнули після перерви */
+ let seen=0;window.phoneFree=()=>!live&&B.dataset.s==='idle'&&!document.querySelector('.full:not([hidden])');
+ window.phoneWake=calm=>{const now=Date.now(),long=!calm&&now-seen>30*6e4;seen=now;ears();if(!long||B.dataset.s!=='idle'||document.querySelector('.full:not([hidden])'))return;
+  const h=new Date().getHours();speak((h<5?'Доброї ночі':h<11?'Доброго ранку':h<18?'Доброго дня':'Доброго вечора')+', '+S.nm+'! '+(S.wake?'Скажіть: привіт, '+S.cn+'. Або натисніть велику кнопку.':'Натисніть велику кнопку й говоріть зі мною.'),++turn,false)};
+ window.phoneSleep=()=>{seen=Date.now();if(live){live=null;++turn;idle();return}const s=B.dataset.s;if(s==='listen'||s==='speak'){++turn;io.hush();idle()}};
+}
+idle();N?.started();
+if(N&&!S.ready&&!N.hasKey())family(['guide',[]]);
+}</script></body></html>
