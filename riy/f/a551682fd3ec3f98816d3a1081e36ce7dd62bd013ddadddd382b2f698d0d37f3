@@ -1,0 +1,215 @@
+// Рій: симуляція. Чиста логіка без малювання, працює і в браузері, і в node.
+{
+const R = globalThis.R = globalThis.R || {};
+const W = R.W = 1000, H = R.H = 1700;
+R.rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// типи зір: приріст, захист, швидкість вильоту
+R.KIND = {
+  star: { grow: 1, def: 1, spd: 1 }, pulsar: { grow: 1.9, def: 1, spd: 1 }, crystal: { grow: .85, def: 1.8, spd: 1 },
+  comet: { grow: 1, def: 1, spd: 1.8 }, guard: { grow: .8, def: 1.1, spd: 1 }, nova: { grow: .9, def: 1, spd: 1 }, sun: { grow: 1, def: 1, spd: 1 },
+};
+const SPEED = 175, G = 26, GW = Math.ceil(W / G) + 6, GH = Math.ceil(H / G) + 6;
+const GUARD = 235, AURA = R.AURA = 360, NOVA = R.NOVA = 340; R.NOVAT = 8;
+// обертовий щит навколо зорі: крізь нього чужі пролітають лише в прогалину
+const SHIELD = 46; R.shield = c => c.r + SHIELD; R.spin = (c, t) => c.ring.p + c.ring.w * t;
+// заслона між двома вежами: по черзі зачинена й відчинена
+R.shut = (z, t) => ((t + z.p) % z.T + z.T) % z.T < z.on; const near = v => Math.atan2(Math.sin(v), Math.cos(v));
+R.guard = (g, c) => GUARD * (c.o === 1 ? 1 + (g.r.compass || 0) * .2 : 1);
+const base = () => ({ atk: 1, def: 1, grow: 1, spd: 1 });
+// p: рівні навичок гравця з skills.js, відсутні рахуються як нуль
+const NONE = new Proxy({}, { get: () => 0 }), lvls = p => new Proxy(p, { get: (o, k) => o[k] || 0 });
+
+R.make = (lv, skills, opt = {}) => {
+  const p = skills ? lvls(skills) : NONE, r = lvls(opt.rel || {}), all = r.edge * .04, me = { atk: 1 + p.sting * .05 + all, def: 1 + p.armor * .05 + all, grow: 1 + p.grow * .04 + all, spd: 1 + p.speed * .05 + r.feather * .08 + all };
+  const g = { lv, t: 0, cells: [], units: [], zones: lv.zones.map(z => ({ ...z })), st: [base(), me], ai: [], ev: [], over: 0, hold: [0, 0], sent: 0, lost: 0, taken: 0, dropped: 0, kill: 0, nova: 0, warp: 0, used: 0, grown: 0, caught: 0, fell: 0, combo: 0, top: 0, last: -99, ice: 0, shell: 0, rush: 0, drops: [], dropT: 13, pow: lv.mode === 'king' && lv.foes ? { t: 14, i: 0, on: 0 } : null, nectar: 20 + r.spark * 20, boost: 0, wax: p.dawn * 3, p, r, mod: new Set((lv.mod || '').split('+')), sends: 0, plan: [], prize: null, prizeT: lv.prize || 1e9, lead: 0, turns: 0, leadT: 1, rd: R.rng(lv.seed + 5), rnd: R.rng(lv.seed + 77) };
+  lv.cells.forEach((c, i) => g.cells.push({ ...c, i, bx: c.x, by: c.y, lvl: 1, base: Math.round(c.r * .7), cap: Math.round(c.r * .7), out: [], cd: c.kind === 'nova' ? R.NOVAT : 0, aura: false, safe: 0, nap: 0, first: c.o === 1 }));
+  if (r.chime) { const h = g.cells.find(c => c.o === 1); g.cells.filter(c => !c.o).sort((a, b) => dist(a, h) - dist(b, h)).slice(0, 3).forEach(c => c.n = Math.max(1, c.n - 4 * r.chime)); }
+  if (p.home) { const h = g.cells.find(c => c.o === 1), c = g.cells.filter(c => !c.o && c.i !== lv.goal).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (c) { c.o = 1; c.n = 10; } }
+  g.cells.forEach(c => { if (c.o === 1) { c.n += p.stock * 3; setLvl(g, c, 1); } });
+  for (let o = 2; o <= lv.foes + 1; o++) { g.st[o] = { atk: lv.k ** .3, def: 1, grow: lv.k * (opt.foe || 1) * (1 - p.fear * .04), spd: 1 }; const mind = MIND[lv.foe[o - 2]] || MIND.wasp; g.ai.push({ o, mind, whim: ['rush', 'wide', 'wall'][g.rnd() * 3 | 0], cd: 1.5 + o * .4, gap: lv.gap * (opt.gap || 1) * (1 + p.sleep * .08 + r.lantern * .08) }); }
+  if (opt.bot) g.ai.push({ o: 1, mind: MIND.me, cd: .6, gap: opt.bot });
+  R.auras(g); return g;
+};
+R.auras = g => { for (const c of g.cells) c.aura = c.o > 0 && g.cells.some(l => l !== c && l.kind === 'sun' && l.o === c.o && Math.hypot(l.x - c.x, l.y - c.y) < AURA); };
+R.rate = (g, c) => c.nap > g.t || c.o > 1 && g.ice > g.t ? 0 : (g.mod.has('rich') ? 1.7 : 1) * (g.mod.has('still') ? .22 : 1) * (c.o === 1 ? (1 + (c.n < 10 ? g.r.warmth : 0)) * (1 + (c.first ? g.r.crown * .25 : 0)) * (1 + (c.kind === 'crystal' ? g.r.facet * .6 : 0)) : 1) * (.45 + c.r / 125) * R.KIND[c.kind].grow * g.st[c.o].grow * (c.aura ? 1.45 + (c.o === 1 ? g.p.warm * .15 : 0) : 1) * (c.o === 1 && c.kind === 'pulsar' ? 1 + g.p.pulse * .12 : 1) * (1 + (c.lvl - 1) * .35);
+// зоря росте: віддає частину рою, а натомість більше вміщає і швидше множить
+R.price = (g, c) => Math.round(c.cap * .6 * (c.o === 1 ? 1 - Math.min(.65, g.p.cheap * .09 + g.r.seed * .15) : 1));
+R.grow = (g, c) => { const k = R.price(g, c); if (c.lvl > 2 || c.n < k + 1) return false; c.n -= k; setLvl(g, c, c.lvl + 1); if (c.o === 1) g.grown++; g.ev.push({ e: 'grow', c }); return true; };
+const setLvl = (g, c, l) => { c.lvl = l; c.cap = Math.round(c.base * (1 + (l - 1) * .35) * (c.o === 1 ? 1 + g.p.cap * .07 : 1)); };
+// скільки бджіл треба, щоб узяти зорю, з урахуванням приросту в дорозі
+R.need = (g, c, from) => { const far = Math.max(0, ...from.map(f => route(g, f, c).len)) / (SPEED * g.st[1].spd); return Math.ceil((c.n + (c.arm ? c.arm.v : 0) + (c.o ? R.rate(g, c) * far : 0)) * toughness(g, c) / g.st[1].atk / (c.o ? 1 : 1 + g.p.infect * .12)) + 1; };
+const toughness = (g, c) => R.KIND[c.kind].def * (c.o ? g.st[c.o].def : 1) * (c.o === 1 && (g.wax > 0 || c.safe > g.t) ? 3 : 1) * (c.o === 2 && g.shell > g.t ? 2.2 : 1) * (g.mod.has('thin') ? .6 : 1) * (c.o === 1 && c.n < 8 ? 1 + g.p.last * .25 : 1);
+
+R.send = (g, from, to, part) => {
+  if (from === to) return 0;
+  const k = Math.min(Math.floor(from.n), Math.max(1, Math.floor(from.n * part))); if (k < 1 || from.n < 1) return 0;
+  from.n -= k; const mine = from.o === 1; if (mine) { g.sends++; if (g.r.thread && g.sends % Math.round(8 / g.r.thread) === 0) from.n += Math.min(10, k); } from.out.push({ to, k, q: 0, rate: Math.max(34, k / .55) * (mine ? 1 + g.p.burst * .3 : 1), fast: mine && g.p.hyper && g.sends % 5 === 0 ? 3 : 1 }); if (from.o === 1) g.sent += k;
+  g.ev.push({ e: 'send', c: from, to, k }); return k;
+};
+R.skill = (g, id) => {
+  g.used++; if (id === 0 && g.r.frost) g.ice = g.t + 4 * g.r.frost;
+  if (id === 0) for (const c of g.cells) { if (c.o === 1) c.n = Math.min(c.n + 9 + g.p.flash * 2, Math.max(c.n, c.cap * 1.3)); }
+  if (id === 1) g.wax = 9 + g.r.swing * 3;
+  if (id === 2) g.boost = 7 + g.p.dash * 1.5 + g.r.swing * 3;
+  g.ev.push({ e: 'skill', id });
+};
+
+// падучі зорі: гравець ловить їх пальцем
+const DROP = ['bees', 'energy', 'ice'];
+R.pick = (g, d) => { const k = 1 + g.r.net * .5; g.drops.splice(g.drops.indexOf(d), 1); g.caught++; if (d.kind === 'bees') g.cells.filter(c => c.o === 1).sort((a, b) => a.n - b.n).slice(0, 2).forEach(c => c.n += 9 * k); else if (d.kind === 'energy') g.nectar = Math.min(100, g.nectar + 25 * k); else g.ice = g.t + 5 * k; g.ev.push({ e: 'pick', d, x: d.x, y: d.y }); };
+function drops(g, dt) {
+  for (const d of g.drops) { d.x += d.vx * dt; d.y += d.vy * dt; } g.drops = g.drops.filter(d => d.x > -90 && d.x < W + 90);
+  if ((g.dropT -= dt) > 0) return; const f = g.rd, s = f() < .5 ? 1 : -1; g.dropT = (g.mod.has('rain') ? 6 : 23) * (g.lv.dry || 1) * (.75 + f() * .5) / (1 + g.r.amber * .4); g.fell++;
+  g.drops.push({ x: s > 0 ? -80 : W + 80, y: H * (.18 + f() * .6), vx: s * (105 + f() * 45), vy: (f() - .5) * 70, kind: DROP[f() * 3 | 0] });
+}
+// господар світу час від часу застосовує свою силу, за дві з половиною секунди попереджає
+const CAST = ['wasp', 'hornet', 'moth', 'beetle'];
+function boss(g, dt) {
+  const b = g.pow, c = g.cells[g.lv.goal]; if (c.o !== 2) return; b.t -= dt; const kind = g.lv.foe[0] === 'king' ? CAST[b.i % 4] : g.lv.foe[0];
+  if (b.t < 2.5 && !b.on) { b.on = 1; g.ev.push({ e: 'warn', c, kind }); } if (b.t > 0) return; b.t = g.lv.fury || 20; b.on = 0; b.i++; let to = null;
+  if (kind === 'wasp') g.rush = g.t + 6; else if (kind === 'hornet') { for (const q of g.cells) if (q.o === 2) q.n += 4; } else if (kind === 'beetle') g.shell = g.t + 6; else { to = g.cells.filter(q => q.o === 1).sort((a, q) => q.n - a.n)[0]; if (to) to.nap = g.t + 7; } g.ev.push({ e: 'cast', c, kind, to });
+}
+// брама: чи коротший шлях крізь неї
+const route = (g, a, b) => { let len = dist(a, b), via = null, lim = len * .86; for (const z of g.zones) if (z.kind === 'gate') { const l = dist(a, z) + dist(g.zones[z.to], b) + 30; if (l < lim) { lim = len = l; via = z; } } return { len, via }; };
+const head = new Int32Array(GW * GH), slot = (x, y) => Math.max(0, Math.min(GW - 1, (x / G | 0) + 3)) + GW * Math.max(0, Math.min(GH - 1, (y / G | 0) + 3));
+R.step = (g, dt) => {
+  if (g.over) return; g.t += dt; const { cells, units, zones } = g;
+  g.nectar = Math.min(100, g.nectar + 1.5 * (1 + g.p.charge * .12) * (g.lv.slow || 1) * dt); g.boost = Math.max(0, g.boost - dt); g.wax = Math.max(0, g.wax - dt); drops(g, dt); if (g.pow) boss(g, dt);
+  for (const c of cells) {
+    if (c.orb) { const a = g.t * c.orb.w + c.orb.p; c.x = c.orb.x + Math.sin(a) * c.orb.rx; c.y = c.orb.y + Math.cos(a) * c.orb.ry; }
+    if (c.arm && c.arm.v < c.arm.max && g.t - c.arm.t > 2.5) c.arm.v = Math.min(c.arm.max, c.arm.v + c.arm.max * .16 * dt);
+    if (c.sway) { const a = g.t * c.sway.w + c.sway.p; c.x = c.bx + Math.sin(a) * c.sway.x; c.y = c.by + Math.cos(a) * c.sway.y; }
+    if (c.o) { if (c.n < c.cap) c.n = Math.min(c.cap, c.n + R.rate(g, c) * dt); else if (c.n > c.cap) c.n = Math.max(c.cap, c.n - (.5 + (c.n - c.cap) * .03) * dt); }
+    for (const s of c.out) { s.q += s.rate * dt; while (s.q >= 1 && s.k > 0) { s.q--; s.k--; launch(g, c, s.to, s.fast); } }
+    if (c.out.length && !c.out[0].k) c.out.shift();
+    if (c.kind === 'guard' && c.o && (c.cd -= dt) <= 0) {
+      let best = null, bd = R.guard(g, c) ** 2; for (const u of units) if (u.o !== c.o && !u.dead && u.t >= u.h) { const d = (u.x - c.x) ** 2 + (u.y - c.y) ** 2; if (d < bd) { bd = d; best = u; } }
+      if (best) { best.dead = 1; if (c.o === 1) g.kill++; c.cd = .42 / (c.o === 1 ? 1 + g.p.watch * .22 : 1); g.ev.push({ e: 'shot', c, x: best.x, y: best.y, o: best.o }); } else c.cd = .1;
+    }
+    if (c.kind === 'nova' && c.o && (c.cd -= dt) <= 0) {
+      c.cd = R.NOVAT; let k = 0; for (const q of cells) if (q.o !== c.o && dist(q, c) < NOVA + q.r * .5) { const n = Math.min(4, Math.max(0, q.n)); q.n -= n; k += n; } for (const u of units) if (u.o !== c.o && !u.dead && k < 24 && (u.x - c.x) ** 2 + (u.y - c.y) ** 2 < NOVA * NOVA) { u.dead = 1; k++; }
+      if (c.o === 1) g.nova += k; g.ev.push({ e: 'nova', c });
+    }
+  }
+  head.fill(-1);
+  for (let i = 0; i < units.length; i++) { const u = units[i], s = slot(u.x, u.y); u.nx = head[s]; head[s] = i; }
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i]; if (u.dead) continue; const T = u.to, A = u.via || T; u.t += dt;
+    let dx = A.x - u.x, dy = A.y - u.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const w = Math.sin(u.t * u.f + u.p) * .42 * Math.min(1, d / 160); let ax = dx - dy * w, ay = dy + dx * w, v = u.v * (u.o === 1 && g.boost > 0 ? 1.9 : u.o === 2 && g.rush > g.t ? 1.6 : 1);
+    for (const c of cells) if (c !== T) { const ex = u.x - c.x, ey = u.y - c.y, R2 = c.r + (c.ring && u.o !== c.o ? SHIELD + 22 : 26); if (ex > R2 || ex < -R2 || ey > R2 || ey < -R2) continue; const q = Math.hypot(ex, ey) || 1; if (q < R2 && !(c === u.from && u.t < .5)) push(ex / q, ey / q, 1 - (q - c.r * .55) / (R2 - c.r * .55)); }
+    if (T.ring && u.o !== T.o && A === T) { // кружляємо вздовж щита до прогалини
+      const s = R.shield(T), k = d - s; if (k < 46 && k > -16) { const m = near(Math.atan2(-dy, -dx) - R.spin(T, g.t)); if (Math.abs(m) > T.ring.gap) { const e = m > 0 ? -1 : 1, b = k < 12 ? (12 - k) * .09 : 0; ax = -dx * b + dx * .12 + dy * e * 1.5; ay = -dy * b + dy * .12 - dx * e * 1.5; } } }
+    for (const z of zones) {
+      if (z.kind === 'beam') { if (!R.shut(z, g.t)) continue; const ex = u.x - z.x, ey = u.y - z.y, l = ex * z.wx + ey * z.wy, s = ex * -z.wy + ey * z.wx; if (Math.abs(l) > z.r || Math.abs(s) > 48) continue; const e = s < 0 ? -1 : 1, k = (1 - Math.abs(s) / 48) * 3.4 * e; ax += -z.wy * k; ay += z.wx * k; if (Math.abs(s) < 16) { u.x += -z.wy * (16 - Math.abs(s)) * e; u.y += z.wx * (16 - Math.abs(s)) * e; } continue; }
+      const ex = u.x - z.x, ey = u.y - z.y, q = Math.hypot(ex, ey) || 1;
+      if (z.kind === 'rock') { if (q < z.r + 26) push(ex / q, ey / q, 1.5 - (q - z.r * .6) / (z.r * .4 + 26)); }
+      else if (q < z.r) { if (z.kind === 'hole') { const m = u.o === 1 ? Math.max(0, 1 - g.p.anti * .334) : 1, k = (1 - q / z.r) ** 2 * m; ax -= ex / q * k * 2.6 + ey / q * k * 1.1; ay -= ey / q * k * 2.6 - ex / q * k * 1.1; if (q < 30 * m) { u.dead = 1; if (u.o === 1) { g.lost++; if (g.r.pearl && u.from.o === 1 && g.rnd() < g.r.pearl * .5) u.from.n++; } g.ev.push({ e: 'eat', z, x: u.x, y: u.y }); } } else if (z.kind === 'mist') v *= u.o === 1 ? Math.min(1, .42 + g.p.mist * .2) : .42; else if (z.kind === 'stream') { ax += z.wx * .75; ay += z.wy * .75; const w = dx * z.wx + dy * z.wy; v *= 1 + (.5 + (u.o === 1 && w > 0 ? g.p.wind * .18 : 0)) * w; } }
+    }
+    if (u.dead) continue;
+    function push(nx, ny, k) { k = Math.min(1.6, k); const side = nx * -dy + ny * dx > 0 ? 1 : -1; ax += nx * k * 1.5 + -dy * side * k; ay += ny * k * 1.5 + dx * side * k; }
+    let n = 0; for (let j = head[slot(u.x, u.y)]; j >= 0 && n < 7; j = units[j].nx) {
+      if (j === i) continue; const b = units[j]; if (b.dead) continue; const ex = u.x - b.x, ey = u.y - b.y, q = ex * ex + ey * ey; n++;
+      if (b.o !== u.o) { if (q < 500 && u.t >= u.h && b.t >= b.h) { clash(g, u, b); if (u.dead) break; } }
+      else if (q < 420) { const m = Math.sqrt(q) || 1; ax += ex / m * .3; ay += ey / m * .3; }
+    }
+    if (u.dead) continue;
+    const l = Math.hypot(ax, ay) || 1, e = Math.min(1, dt * 5.5); u.vx += (ax / l * v - u.vx) * e; u.vy += (ay / l * v - u.vy) * e; u.x += u.vx * dt; u.y += u.vy * dt;
+    if (u.via) { if (d < 40) { const B = g.zones[u.via.to]; u.x = B.x + (g.rnd() - .5) * 30; u.y = B.y + (g.rnd() - .5) * 30; u.via = null; if (u.o === 1) g.warp++; g.ev.push({ e: 'warp', z: B, o: u.o }); } } else if (d < T.r * .86) land(g, u, T);
+  }
+  let k = 0; for (const u of units) if (!u.dead) units[k++] = u; units.length = k;
+  for (const a of g.ai) if ((a.cd -= dt) <= 0) { a.cd = a.gap * (.7 + g.rnd() * .6); for (let i = 0; i < a.mind.acts; i++) if (!think(g, a)) break; }
+  for (const p of g.plan) if (p.t <= g.t) { p.done = 1; if (p.from.o === p.o && (p.to.o === p.o || p.to.n + (p.to.arm ? p.to.arm.v : 0) < p.need * 1.5 + 4)) R.send(g, p.from, p.to, p.part); } g.plan = g.plan.filter(p => !p.done);
+  rivalry(g, dt);
+  judge(g, dt);
+};
+function launch(g, c, to, fast = 1) {
+  const a = Math.atan2(to.y - c.y, to.x - c.x) + (g.rnd() - .5) * 1.5, r = c.r * (.7 + g.rnd() * .3), v = SPEED * (.92 + g.rnd() * .16) * g.st[c.o].spd * R.KIND[c.kind].spd * fast * (g.mod.has('swift') ? 1.45 : 1) * (c.o === 1 && g.r.far && dist(c, to) > 700 ? 1 + g.r.far * .2 : 1);
+  g.units.push({ o: c.o, x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r, vx: Math.cos(a) * v * .6, vy: Math.sin(a) * v * .6, v, to, via: route(g, c, to).via, from: c, t: 0, f: 2 + g.rnd() * 2.5, p: g.rnd() * 6.3, h: c.o === 1 ? g.p.hide * .8 + g.r.shade * .8 : 0, dead: 0, nx: -1 });
+}
+function clash(g, a, b) {
+  const q = g.st[a.o].atk / g.st[b.o].atk, r = g.rnd(); if (!(q > 1 && r < q - 1)) a.dead = 1; if (!(q < 1 && r < 1 / q - 1)) b.dead = 1;
+  if (g.p.duel) { if (a.o === 1 && a.dead && g.rnd() < Math.min(.6, g.p.duel * .1)) a.dead = 0; if (b.o === 1 && b.dead && g.rnd() < Math.min(.6, g.p.duel * .1)) b.dead = 0; }
+  if (a.o === 1 && a.dead || b.o === 1 && b.dead) g.lost++; if (a.o === 1 && b.dead || b.o === 1 && a.dead) { g.kill++; if (g.r.garnet) g.nectar = Math.min(100, g.nectar + g.r.garnet * .3); } g.ev.push({ e: 'clash', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, o: a.o, p: b.o });
+}
+function land(g, u, c) {
+  u.dead = 1; const a = Math.atan2(u.y - c.y, u.x - c.x);
+  if (c.o === u.o) { c.n++; if (u.o === 1 && g.r.echo && g.rnd() < g.r.echo * .1) c.n++; g.ev.push({ e: 'join', c, a }); return; }
+  const p = g.p; let hit = g.st[u.o].atk / toughness(g, c);
+  if (u.o === 1) { g.lost++; if (!c.o) hit *= 1 + p.infect * .12; if (g.t < 12) hit *= 1 + g.r.ember * .3; if (c.i === g.lv.goal) hit *= 1 + p.hunt * .18; if (p.double && g.rnd() < p.double * .06) hit *= 2; }
+  else if (c.o === 1 && p.block && g.rnd() < Math.min(.5, p.block * .06)) hit = 0;
+  if (c.arm) { c.arm.t = g.t; if (c.arm.v > 0) { c.arm.v = Math.max(0, c.arm.v - g.st[u.o].atk); g.ev.push({ e: 'dent', c, a, o: u.o }); return; } }
+  c.n -= hit; g.ev.push({ e: 'hit', c, a, o: u.o }); if (c.n >= 0) return;
+  const was = c.o; if (was === 1 && p.phoenix && !g.risen) { g.risen = 1; c.n = 10; g.ev.push({ e: 'rise', c }); return; }
+  c.o = u.o; c.n = 1; c.out.length = 0; c.nap = 0; if (was === 1) { g.dropped++; if (g.r.ash) { for (const q of g.units) if (q.o > 1 && dist(q, c) < 220 * g.r.ash && !q.dead) { q.dead = 1; g.kill++; } g.ev.push({ e: 'nova', c, was: 1 }); } } setLvl(g, c, Math.max(1, c.lvl - 1));
+  if (u.o === 1) {
+    g.taken++; g.combo = g.t - g.last < 7 + g.r.bell * 4 ? g.combo + 1 : 1; g.last = g.t; g.top = Math.max(g.top, g.combo); if (g.combo > 1) g.ev.push({ e: 'combo', c, n: g.combo }); if (g.r.lava) c.safe = g.t + 4 * g.r.lava; g.nectar = Math.min(100, g.nectar + 8 + (g.combo > 1 ? Math.min(12, g.combo * 2) : 0)); c.n += p.loot * 2 + (was > 1 && p.betray ? 8 : 0);
+    if (p.chain) { const to = g.cells.filter(q => !q.o).sort((q, w) => dist(q, c) - dist(w, c))[0]; if (to) for (let i = 0; i < 6; i++) launch(g, c, to); }
+  }
+  R.auras(g); g.ev.push({ e: 'take', c, was, o: u.o, a });
+}
+// політ проти часу: кожна захоплена зоря додає дві секунди
+R.left = g => g.lv.clock + g.taken * 2 - g.t;
+function judge(g, dt) {
+  const L = g.lv, c0 = g.cells.some(c => c.o === 1) || g.units.some(u => u.o === 1), foe = g.cells.some(c => c.o > 1) || g.units.some(u => u.o > 1);
+  if (!c0) return end(g, -1); if (!foe) return end(g, 1);
+  if (L.mode === 'king' && g.cells[L.goal].o === 1) return end(g, 1);
+  if (L.mode === 'hold') { const o = g.cells[L.goal].o; if (o === 1) g.hold[0] += dt; else if (o > 1) g.hold[1] += dt; if (g.hold[0] >= L.T) return end(g, 1); if (g.hold[1] >= L.T * 1.5) return end(g, -1); }
+  if (L.clock && R.left(g) <= 0) return end(g, -1);
+  if (L.mode === 'last' && g.t >= L.T) return end(g, 1);
+  if (L.mode === 'race') { const n = g.st.map(() => 0); for (const c of g.cells) n[c.o]++; if (n[1] >= L.T) return end(g, 1); for (let o = 2; o < n.length; o++) if (n[o] >= L.T) return end(g, -1); }
+}
+// хто попереду і за що зараз змагаються
+function rivalry(g, dt) {
+  if ((g.leadT -= dt) <= 0) { g.leadT = .5; const s = g.st.map(() => 0); for (const c of g.cells) s[c.o] += c.n + 14; /* s[0]: нічийні зорі, у змаганні участі не беруть */ for (const u of g.units) s[u.o]++; g.score = s; let b = 1; for (let o = 2; o < s.length; o++) if (s[o] > s[b]) b = o; if (b !== g.lead && s[b] > (s[g.lead] || 0) * 1.12) { if (g.lead) { g.turns++; g.ev.push({ e: 'lead', o: b, was: g.lead }); } g.lead = b; } }
+  const P = g.prize; if (P) { if (g.t < P.t) return; const c = P.c; g.prize = null; g.prizeT = g.t + 26; if (c.o) { c.n += R.PRIZE; if (c.o === 1) g.nectar = Math.min(100, g.nectar + 20); } g.ev.push({ e: 'prizewon', c, o: c.o }); return; }
+  if (g.t < g.prizeT) return; g.prizeT = g.t + 5; const far = (c, f) => Math.min(...g.cells.filter(q => f(q.o)).map(q => dist(q, c))), L = g.cells.filter(c => c.i !== g.lv.goal && c.r < 140).map(c => ({ c, d: Math.abs(far(c, o => o === 1) - far(c, o => o > 1)) + g.rnd() * 160 + (c.o ? 140 : 0) })).sort((a, b) => a.d - b.d)[0];
+  if (L && isFinite(L.d)) { g.prize = { c: L.c, t: g.t + R.PRIZET }; g.ev.push({ e: 'prize', c: L.c }); }
+}
+R.PRIZE = 22; R.PRIZET = 13;
+function end(g, v) { g.over = v; g.ev.push({ e: 'over', v }); }
+
+// ---------- вдача суперників ----------
+// part: скільки рою кидає; wait: скільки цілиться; bold: тяга до чужих зір; snipe: краде те, що ослабив інший; punish: б'є спорожнілі зорі;
+// grow: охота рости; acts: справ за раз; fist: запас сили; flee: тікає з безнадійної зорі; feint: спершу вдаваний удар
+const MIND = {
+  wasp: { part: .5, wait: .5, bold: 1.2, snipe: .8, punish: 1, grow: .3, acts: 2, fist: 1, flee: 1 }, hornet: { part: .75, wait: 1.1, bold: 1.5, snipe: .5, punish: .8, grow: .35, acts: 1, fist: 1.35, all: 1 },
+  moth: { part: .5, wait: .7, bold: 1.1, snipe: 1.8, punish: 1.9, grow: .4, acts: 1, fist: 1, flee: 1, feint: 1 }, beetle: { part: .55, wait: .9, bold: .95, snipe: .5, punish: 1.3, grow: .95, acts: 1, fist: 1.15 },
+  king: { part: .65, wait: .9, bold: 1.35, snipe: 1.2, punish: 1.4, grow: .6, acts: 2, fist: 1.15, feint: 1 }, me: { part: .5, wait: 0, bold: 1, snipe: 0, punish: 0, grow: .6, acts: 1, fist: 1 },
+};
+function think(g, a) {
+  const { cells, units, lv } = g, o = a.o, m = a.mind, mine = cells.filter(c => c.o === o); if (!mine.length) return false;
+  const inc = cells.map(() => [0, 0]), sp = SPEED * g.st[o].spd; for (const u of units) if (u.o === o || u.t >= u.h) inc[u.to.i][u.o === o ? 0 : 1]++; for (const c of cells) if (c.o === o || c.o !== 1 || !g.p.hide) for (const s of c.out) inc[s.to.i][c.o === o ? 0 : 1] += s.k;
+  for (const p of g.plan) if (p.o === o) inc[p.to.i][0] += p.from.n * p.part | 0;
+  const busy = c => g.plan.some(p => p.from === c), free = mine.filter(c => !busy(c)).map(c => ({ c, a: c.n - Math.max(0, inc[c.i][1] - inc[c.i][0]) * .9 })).filter(f => f.a > 7);
+  // притиснутий до краю суперник іде ва-банк
+  if (o > 1 && !a.rage && g.t > 28 && mine.length <= cells.length * .24) { const T = cells.filter(c => c.o && c.o !== o).sort((p, q) => p.n + dist(p, mine[0]) * .05 - q.n - dist(q, mine[0]) * .05)[0]; if (T && mine.reduce((s, c) => s + c.n, 0) > 22) { a.rage = 1; mine.forEach(c => R.send(g, c, T, .85)); g.ev.push({ e: 'rage', o, c: T }); return false; } }
+  // своїх під ударом рятуємо, а з безнадійної зорі рій перелітає
+  for (const c of mine) { const need = inc[c.i][1] - inc[c.i][0] - c.n * .9 - (c.arm ? c.arm.v : 0); if (need > 0 && c.n > 2) { const h = free.filter(f => f.c !== c && f.a > 14).sort((p, q) => dist(p.c, c) - dist(q.c, c))[0]; if (h && dist(h.c, c) < 620 && h.a * .5 > need * .6) { R.send(g, h.c, c, .5); return true; } if (m.flee && need > c.n * .5 && c.n > 6 && mine.length > 1) { const to = mine.filter(q => q !== c).sort((p, q) => dist(p, c) - dist(q, c))[0]; R.send(g, c, to, .9); return true; } } }
+  let best = null; const P = g.prize?.c, early = a.whim !== 'rush' && cells.filter(c => !c.o).length > cells.length * .35;
+  if (P && P.o === o && P.n < 26 && o > 1) { const h = free.filter(f => f.c !== P && f.a > 14).sort((p, q) => dist(p.c, P) - dist(q.c, P))[0]; if (h && dist(h.c, P) < 700) { R.send(g, h.c, P, m.part); return true; } }
+  for (const T of cells) {
+    if (T.o === o) continue; const from = free.map(f => ({ ...f, d: route(g, f.c, T).len + (T.ring ? 160 : 0) })).sort((p, q) => p.d - q.d);
+    if (!from.length) break; const tough = toughness(g, T) / g.st[o].atk, arm = T.arm ? T.arm.v / g.st[o].atk : 0; let sum = 0, use = [], need = 0, thief = false;
+    if (!T.o && m.snipe && inc[T.i][1] > T.n * tough + arm && from[0].d > 200) { thief = true; }
+    for (const f of from) { use.push(f); sum += Math.floor(Math.min(f.a, f.c.n) * m.part); need = thief ? (inc[T.i][1] - T.n) * 1.05 + 4 - inc[T.i][0] : ((T.n + (T.o ? R.rate(g, T) * (f.d / sp + m.wait) : 0) + (T.o ? inc[T.i][1] * .5 : 0)) * tough + arm + 2) * (T.o ? m.fist : 1) - inc[T.i][0]; if (sum >= need || use.length > 5) break; }
+    if (need <= 0 || sum < need) continue;
+    let val = 26 + T.r * .25 + (R.KIND[T.kind].grow - 1) * 40 + (T.kind === 'sun' || T.kind === 'nova' ? 18 : 0) + (T.o ? 14 : 0);
+    if (o > 1) { val *= T.o ? (early ? .8 : m.bold) * (a.whim === 'rush' ? 1.35 : 1) * (T.o === g.lead ? 1.2 : 1) * (T.n < T.cap * .35 ? 1 + m.punish * .5 : 1) : a.whim === 'wide' ? 1.3 : 1; if (thief) val *= m.snipe; }
+    if (T === P) val *= 2.6; if (lv.goal === T.i && (lv.mode === 'hold' || lv.mode === 'king' && o === 1)) val *= 2.2;
+    const s = val / (need + from[0].d * .045 + 6) * (.8 + g.rnd() * .4); if (!best || s > best.s) best = { s, T, use };
+  }
+  // повна зоря росте
+  const ripe = mine.find(c => c.lvl < 3 && c.n > c.cap * .93 && !inc[c.i][1]), eager = m.grow * (a.whim === 'wall' ? 1.6 : 1); if (ripe && (o === 1 || lv.w > 1) && (!best || best.T.o && m.grow > .9) && g.rnd() < eager && R.grow(g, ripe)) return true;
+  if (best) {
+    const { T, use } = best, far = Math.max(...use.map(f => f.d)), aim = T.o ? m.wait : 0; if (!aim) { use.forEach(f => R.send(g, f.c, T, m.part)); return true; }
+    // рої з різних зір вилітають так, щоб ударити водночас
+    use.forEach(f => g.plan.push({ t: g.t + aim + (far - f.d) / sp, from: f.c, to: T, o, part: m.part, need: T.n })); g.ev.push({ e: 'plot', c: T, o, from: use.map(f => f.c), l: aim + (far - use[0].d) / sp });
+    if (m.feint && g.rnd() < .45) { const s = free.find(f => !use.includes(f) && f.a > 16), D = s && cells.filter(c => c.o === T.o && c !== T).sort((p, q) => dist(p, s.c) - dist(q, s.c))[0]; if (D) R.send(g, s.c, D, .3); } return true;
+  }
+  // зайвий рій підтягується до фронту
+  const foes = cells.filter(c => c.o !== o && c.o), full = free.filter(f => f.a > f.c.cap * .92)[0]; if (!full || !foes.length) return false;
+  const fr = c => Math.min(...foes.map(f => dist(f, c))), to = mine.filter(c => c !== full.c && c.n < c.cap).sort((p, q) => fr(p) - fr(q))[0]; if (to && fr(to) < fr(full.c)) { R.send(g, full.c, to, .5); return true; } return false;
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+}

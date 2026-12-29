@@ -1,0 +1,21 @@
+// Рій: поради щодо навичок. WORTH виміряно ботом: 28 рівнів по чотири рази з кожною навичкою окремо, приріст перемог і виграні секунди.
+{
+const R = globalThis.R;
+const WORTH = { home: 67, double: 60, grow: 48, loot: 44, armor: 38, infect: 36, last: 36, stock: 35, chain: 33, charge: 33, fear: 33, sting: 32, flash: 32, phoenix: 28, hide: 26, block: 25, betray: 20, duel: 17, speed: 17, hyper: 12, dawn: 10, pulse: 8, burst: 8, sleep: 7, hunt: 5, warm: 3, cap: 3, watch: 3, cheap: 3, dash: 3, anti: 3, mist: 3, wind: 3, again: 60, gold: 24 };
+R.stars5 = id => { const w = WORTH[id]; return w > 42 ? 5 : w > 30 ? 4 : w > 15 ? 3 : w > 6 ? 2 : 1; };
+// коли навичка особливо доречна: що є в рівні й що з цим робить навичка
+const FIT = [[L => L.zones.some(z => z.kind === 'hole'), 'anti', 'чорна діра'], [L => L.zones.some(z => z.kind === 'mist'), 'mist', 'туманність'], [L => L.zones.some(z => z.kind === 'stream'), 'wind', 'потік'], [L => L.cells.filter(c => c.kind === 'pulsar').length > 1, 'pulse', 'кілька пульсарів'], [L => L.cells.filter(c => c.kind === 'sun').length > 1, 'warm', 'кілька сонць'], [L => L.cells.filter(c => c.kind === 'guard').length > 1, 'watch', 'вартові зорі'], [L => L.mode === 'king', 'hunt', 'зоря з короною'], [L => L.mode === 'hold', 'hunt', 'зоря, яку треба втримати']];
+const HOLD = ['armor', 'last', 'block', 'cap', 'dawn', 'phoenix'], FAST = ['grow', 'speed', 'stock', 'double', 'burst', 'home'];
+// tree: відкриті рівні, sparks: скільки іскор, L: наступний рівень, last: чим скінчився попередній бій
+R.advise = (tree, sparks, L, last) => {
+  const fit = L ? FIT.filter(f => f[0](L)) : [], hurt = last && last.v < 0 && last.drop > 1, slow = last && last.v > 0 && last.st < 3; let best = null;
+  for (const s of Object.values(R.SKILL)) {
+    const l = tree[s.id] || 0; if (s.b > 8 || l >= s.max || !R.skillOpen(s, tree)) continue; const cost = R.skillCost(s, l), f = fit.find(q => q[1] === s.id), ok = sparks >= cost; let w = Math.max(WORTH[s.id], f ? 34 : 0), why = R.stars5(s.id) > 3 ? 'Дає найбільше користі за свою ціну' : 'Недорогий крок до сильніших навичок';
+    if (hurt && HOLD.includes(s.id)) { w *= 2.6; why = `Минулого бою рій утратив зір: ${last.drop}`; } else if (slow && FAST.includes(s.id)) { w *= 1.5; why = 'До трьох зірок забракло часу'; } else if (f) why = `У рівні ${L.i + 1} буде ${f[2]}`;
+    const v = w / s.max / cost * (ok ? 4 : 1); if (!best || v > best.v) best = { id: s.id, v, why, cost, ok };
+  } return best;
+};
+R.bestCard = (ids, cost = () => 1, can = () => true) => { let b = null, v = 0; for (const id of ids) if (id && can(id)) { const q = WORTH[id] / cost(id) ** .6; if (q > v) { v = q; b = id; } } return b; };
+// підсумок рою: що вже додають навички й реліквії
+R.power5 = (t, rel) => { const n = k => t[k] || 0, e = (rel.edge || 0) * 4; return [['Удар', n('sting') * 5 + e], ['Міцність', n('armor') * 5 + e], ['Приріст', n('grow') * 4 + e], ['Швидкість', n('speed') * 5 + (rel.feather || 0) * 8 + e], ['Енергія', n('charge') * 12]]; };
+}

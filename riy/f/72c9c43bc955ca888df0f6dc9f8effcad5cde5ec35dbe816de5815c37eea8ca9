@@ -1,0 +1,134 @@
+// Рій: три вигляди бджоли. top: вид згори для польоту (кадр 300×144, центр 216,72), hero: велика героїня заставки.
+{
+const R = globalThis.R, TAU = Math.PI * 2, cache = {};
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const lin = (q, a, b, c, d, ...s) => { const g = q.createLinearGradient(a, b, c, d); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; };
+const rad = (q, a, b, r0, r1, ...s) => { const g = q.createRadialGradient(a, b, r0, a, b, r1); s.forEach(([k, c]) => g.addColorStop(k, c)); return g; };
+const el = (q, a, b, rx, ry, r = 0) => { q.beginPath(); q.ellipse(a, b, rx, ry, r, 0, TAU); };
+const INK = '#140a34', GOLD = R.COL[1];
+// неонова трубка: широке сяйво, колір, біла серцевина
+const tube = (q, w, col, core = '#ffffff') => { q.lineCap = q.lineJoin = 'round'; for (const [k, a, c] of [[4.2, .13, col], [2.4, .26, col], [1, 1, col], [.36, .95, core]]) { q.globalAlpha = a; q.lineWidth = w * k; q.strokeStyle = c; q.stroke(); } q.globalAlpha = 1; };
+const trail = (q, c, l, w) => { q.save(); q.scale(1, w / l); q.fillStyle = rad(q, -14, 0, 0, l, [0, c[1] + 'c0'], [.4, c[1] + '50'], [1, c[2] + '00']); q.fillRect(-108, -110 * l / w, 108, 220 * l / w); q.restore(); };
+
+const TOP = {
+  // А: крапля світла зі скла
+  glass(q, c, f) {
+    trail(q, c, 92, 22); q.fillStyle = rad(q, 2, 0, 0, 36, [0, c[1] + 'a0'], [1, c[1] + '00']); q.fillRect(-36, -36, 80, 72);
+    for (const m of [-1, 1]) { const o = f ? .5 : .95; q.fillStyle = lin(q, 0, 0, -8, m * 28, '#ffffff', c[0] + '90'); el(q, -2, m * (f ? 14 : 16), 7.5, f ? 13 : 15, m * o * .5); q.fill(); q.fillStyle = '#ffffff70'; el(q, -11, m * 10, 5, 9, m * o); q.fill(); }
+    q.beginPath(); q.moveTo(-28, 0); q.bezierCurveTo(-22, -13, 2, -15, 9, -8); q.bezierCurveTo(12, -4, 12, 4, 9, 8); q.bezierCurveTo(2, 15, -22, 13, -28, 0); q.fillStyle = lin(q, -6, -13, 2, 14, '#ffffff', c[0], c[1], c[2]); q.fill(); q.save(); q.clip(); q.fillStyle = INK; for (const a of [-17, -8]) { el(q, a, 0, 2.5, 14); q.fill(); } q.restore();
+    q.fillStyle = rad(q, 11, -4, 1, 17, [0, '#ffffff'], [.45, c[0]], [1, c[1]]); el(q, 14, 0, 11, 10.5); q.fill(); q.fillStyle = INK; for (const m of [-1, 1]) { el(q, 18, m * 4.8, 2.7, 3); q.fill(); }
+  },
+  // Б: неоновий контур
+  neon(q, c, f) {
+    trail(q, c, 70, 9);
+    for (const m of [-1, 1]) { el(q, -4, m * (f ? 15 : 17), 7, f ? 11 : 13.5, m * (f ? .25 : .5)); q.fillStyle = c[0] + '26'; q.fill(); tube(q, 1.9, c[0]); }
+    q.beginPath(); q.moveTo(-26, 0); q.bezierCurveTo(-20, -13, 0, -13, 6, -8); q.lineTo(6, 8); q.bezierCurveTo(0, 13, -20, 13, -26, 0); q.closePath(); q.fillStyle = INK; q.fill(); tube(q, 2.6, c[1]);
+    for (const [a, h] of [[-14, 9], [-5, 10.5]]) { q.beginPath(); q.moveTo(a, -h); q.quadraticCurveTo(a + 4, 0, a, h); tube(q, 2.3, c[1]); }
+    el(q, 14, 0, 9.5, 9.5); q.fillStyle = INK; q.fill(); tube(q, 2.6, c[1]); q.fillStyle = '#fff'; for (const m of [-1, 1]) { el(q, 17, m * 3.8, 2.1, 2.4); q.fill(); }
+  },
+  // В: космонавтка в скафандрі
+  astro(q, c, f) {
+    q.save(); q.scale(1, .24); q.fillStyle = lin(q, -90, 0, -22, 0, c[1] + '00', c[1] + 'c0', '#ffffff'); el(q, -48 - f * 4, 0, 38 + f * 5, 30); q.fill(); q.restore();
+    for (const m of [-1, 1]) { q.save(); q.translate(-4, m * 9); q.rotate(m * (f ? .12 : .4)); q.beginPath(); q.moveTo(-6, 0); q.lineTo(-13, m * 19); q.lineTo(3, m * 17); q.lineTo(7, 0); q.closePath(); q.fillStyle = lin(q, 0, 0, -6, m * 19, '#eaf6ff', c[0] + 'b0'); q.fill(); q.lineWidth = 1.2; q.strokeStyle = '#ffffff'; q.stroke(); q.restore(); }
+    q.fillStyle = '#5d6594'; q.beginPath(); q.roundRect(-28, -7, 9, 14, 3); q.fill(); q.beginPath(); q.roundRect(-24, -12, 32, 24, 12); q.fillStyle = lin(q, 0, -12, 0, 12, '#ffffff', '#e4e8ff', '#98a0d0'); q.fill(); q.save(); q.clip(); q.fillStyle = c[1]; for (const a of [-17, -7]) q.fillRect(a, -12, 5, 24); q.restore();
+    el(q, 13, 0, 12.5, 12); q.fillStyle = lin(q, 0, -12, 0, 12, '#ffffff', '#aab2e0'); q.fill(); el(q, 16, 0, 9.5, 9.4); q.fillStyle = lin(q, 8, -8, 20, 9, '#3a2c8a', INK); q.fill(); q.fillStyle = c[0]; for (const m of [-1, 1]) { el(q, 18.5, m * 3.9, 2.3, 2.9); q.fill(); } q.fillStyle = '#ffffffb0'; el(q, 12, -5.5, 3.4, 1.3, -.6); q.fill();
+  },
+};
+
+// ---------- велика бджола, полотно 440×440, центр 0,0 ----------
+const body = q => { q.beginPath(); q.moveTo(-164, 92); q.bezierCurveTo(-150, 40, -104, -14, -36, -20); q.bezierCurveTo(24, -22, 52, 24, 34, 70); q.bezierCurveTo(12, 122, -62, 138, -110, 122); q.bezierCurveTo(-132, 114, -146, 104, -164, 92); q.closePath(); };
+const stripe = (q, k) => { const [a, b, c, d, e, f] = [[-112, 14, -76, 74, -98, 134], [-64, -20, -24, 56, -46, 138], [-14, -30, 24, 40, 2, 118]][k]; q.beginPath(); q.moveTo(a, b); q.quadraticCurveTo(c, d, e, f); };
+const wing = (q, l, w) => { q.beginPath(); q.moveTo(0, 0); q.bezierCurveTo(-w, -l * .3, -w * 1.15, -l, -w * .1, -l); q.bezierCurveTo(w * .95, -l, w * .7, -l * .3, 0, 0); q.closePath(); };
+const wings = (q, t, f) => { const s = Math.sin(t * 17) * .13; for (const [a, l, w, far] of [[-.98 + s, 118, 44, 1], [-.42 + s * 1.2, 158, 56, 0]]) { q.save(); q.translate(-34, -10); q.rotate(a); f(l, w, far); q.restore(); } };
+const blink = t => (t % 3.7 > 3.56 ? .12 : 1);
+const feelers = (q, f) => { for (const [a, b, c, d, e, g] of [[48, -88, 44, -138, 78, -158], [82, -84, 98, -126, 132, -134]]) { q.beginPath(); q.moveTo(a, b); q.quadraticCurveTo(c, d, e, g); f(e, g); } };
+const limbs = (q, t, f) => { const k = Math.sin(t * 2.1) * 4; for (const p of [[-46, 118, -52, 150 + k, -34, 160 + k], [-8, 112, -10, 144 - k, 8, 152 - k], [40, 48, 78, 74 + k, 100, 58 + k]]) { q.beginPath(); q.moveTo(p[0], p[1]); q.quadraticCurveTo(p[2], p[3], p[4], p[5]); f(p[4], p[5]); } };
+const HERO = {
+  glass(q, c, t, sad) {
+    q.fillStyle = rad(q, 0, 10, 0, 218, [0, c[1] + '78'], [.45, c[2] + '30'], [1, c[2] + '00']); q.fillRect(-220, -220, 440, 440); q.lineCap = 'round';
+    // великі райдужні крила з прожилками
+    wings(q, t, (l, w, far) => {
+      l *= 1.16; w *= 1.3; wing(q, l, w); q.save(); q.globalAlpha = far ? .75 : 1; q.fillStyle = lin(q, w * .5, 0, -w * .5, -l, '#ffffff18', '#7fe9ff80', '#c9a8ffb8', '#ffb4e6e0'); q.fill(); q.clip();
+      q.fillStyle = rad(q, -w * .15, -l * .78, 0, w * 1.1, [0, '#ffffffb0'], [1, '#ffffff00']); q.fillRect(-w * 2, -l * 1.2, w * 4, l * 1.3); q.lineWidth = 1.6; q.strokeStyle = '#ffffff90'; for (const k of [-.62, -.1, .42]) { q.beginPath(); q.moveTo(0, -6); q.quadraticCurveTo(k * w * .35, -l * .5, k * w, -l * .92); q.stroke(); } q.restore();
+      wing(q, l, w); q.globalAlpha = far ? .6 : 1; q.lineWidth = 2.4; q.strokeStyle = lin(q, -w, -l, w, 0, '#ffffff', '#ffd0f4', '#8fe9ff', '#ffffff40'); q.stroke(); q.globalAlpha = 1;
+    });
+    limbs(q, t, (a, b) => { q.lineWidth = 13; q.strokeStyle = '#2a1763'; q.stroke(); q.lineWidth = 3; q.strokeStyle = '#8a6cff90'; q.stroke(); q.fillStyle = rad(q, a - 3, b - 4, 0, 13, [0, '#fff6d0'], [.5, c[0]], [1, c[1]]); el(q, a, b, 11.5, 10); q.fill(); });
+    // черевце: скло з теплим світлом усередині
+    const belly = () => { q.beginPath(); q.moveTo(-150, 112); q.bezierCurveTo(-158, 52, -110, -4, -44, -8); q.bezierCurveTo(22, -10, 48, 36, 28, 80); q.bezierCurveTo(6, 128, -62, 146, -112, 132); q.bezierCurveTo(-134, 128, -146, 122, -150, 112); q.closePath(); };
+    belly(); q.fillStyle = lin(q, -90, -14, -26, 142, '#fff0a8', c[0], c[1], '#ff6a3c'); q.fill(); q.save(); q.clip();
+    for (const [k, w] of [[0, 25], [1, 31], [2, 24]]) { stripe(q, k); q.lineCap = 'butt'; q.lineWidth = w; q.strokeStyle = lin(q, 0, -10, 0, 142, '#5a35b8', '#2a1468', '#4a1a78'); q.stroke(); }
+    q.globalCompositeOperation = 'lighter'; q.fillStyle = rad(q, -40, 92, 0, 78, [0, c[1] + '90'], [1, c[1] + '00']); q.fillRect(-170, -20, 230, 180); q.globalCompositeOperation = 'source-over';
+    q.fillStyle = rad(q, -60, 150, 20, 110, [0, c[2] + 'a0'], [1, c[2] + '00']); q.fillRect(-170, 40, 240, 120); q.fillStyle = lin(q, -80, -8, -66, 44, '#ffffffd0', '#ffffff00'); el(q, -74, 24, 62, 17, -.5); q.fill(); q.restore();
+    q.save(); belly(); q.clip(); q.lineWidth = 7; belly(); q.strokeStyle = lin(q, -140, 0, 20, 140, '#ffffffa0', '#ffffff10', '#ff8ad0c0'); q.stroke(); q.restore();
+    // м'який комірець
+    for (const [a, b, r] of [[-14, -6, 22], [-4, 20, 24], [12, 42, 23], [36, 54, 20]]) { q.fillStyle = rad(q, a - r * .3, b - r * .4, 0, r * 1.15, [0, '#ffffff'], [.5, '#ffeec0'], [1, c[0]]); el(q, a, b, r, r); q.fill(); }
+    feelers(q, (a, b) => { q.lineWidth = 6.5; q.strokeStyle = '#3a2186'; q.stroke(); q.fillStyle = rad(q, a, b, 0, 34, [0, '#fff3b8'], [.3, c[1] + 'a0'], [1, c[1] + '00']); q.fillRect(a - 34, b - 34, 68, 68); q.fillStyle = rad(q, a - 3, b - 4, 0, 12, [0, '#ffffff'], [1, c[0]]); el(q, a, b, 10.5, 10.5); q.fill(); });
+    // голова: та сама куля світла, що й зорі
+    const head = () => el(q, 64, -24, 81, 75); head(); q.fillStyle = rad(q, 38, -62, 4, 142, [0, '#fffdf0'], [.3, '#ffee9a'], [.62, c[0]], [.86, c[1]], [1, '#ff6a3c']); q.fill(); q.save(); q.clip();
+    q.fillStyle = rad(q, 118, 44, 0, 76, [0, c[2] + '90'], [1, c[2] + '00']); q.fillRect(0, -100, 160, 160); q.lineWidth = 7; head(); q.strokeStyle = lin(q, 0, -90, 130, 50, '#ffffffc0', '#ffffff00', '#ff9ad8d0'); q.stroke(); q.fillStyle = lin(q, 30, -94, 44, -58, '#fffffff0', '#ffffff00'); el(q, 34, -72, 34, 14, -.42); q.fill(); q.restore();
+    // великі очі з відблиском неба
+    const k = blink(t); for (const [a, r, m] of [[46, 20, -1], [103, 17.5, 1]]) {
+      el(q, a, -18, r, r * 1.32 * k); q.fillStyle = lin(q, a, -46, a, 10, '#1a0c44', '#2c1670', '#7a3df0'); q.fill(); if (k < 1) continue; q.save(); q.clip(); q.fillStyle = rad(q, a, 6, 0, r * 1.05, [0, '#8fe9ffd0'], [.5, '#a06cff80'], [1, '#a06cff00']); q.fillRect(a - 30, -50, 60, 70); q.restore();
+      q.fillStyle = '#ffffff'; el(q, a + r * .28, -30, r * .4, r * .46, .2); q.fill(); el(q, a - r * .38, -8, r * .17, r * .17); q.fill(); q.beginPath(); q.ellipse(a, -18, r + 1.5, r * 1.32 + 1.5, 0, Math.PI * 1.12, Math.PI * 1.88); q.lineWidth = 4.5; q.strokeStyle = '#1a0c44'; q.stroke();
+    }
+    for (const a of [22, 126]) { q.fillStyle = rad(q, a, 14, 0, 19, [0, '#ff5a8ca0'], [1, '#ff5a8c00']); q.fillRect(a - 20, -6, 40, 40); }
+    mouth(q, sad);
+  },
+  neon(q, c, t, sad) {
+    q.fillStyle = rad(q, -10, 20, 0, 200, [0, c[1] + '30'], [1, c[2] + '00']); q.fillRect(-220, -220, 440, 440);
+    wings(q, t, (l, w, far) => { wing(q, l, w); q.fillStyle = lin(q, 0, 0, 0, -l, '#8dfff000', '#8dfff038'); q.fill(); q.save(); if (far) q.globalAlpha = .6; tube(q, 6, '#4fdcff'); q.restore(); q.beginPath(); q.moveTo(0, -l * .2); q.quadraticCurveTo(-w * .2, -l * .5, -w * .1, -l * .76); tube(q, 2.6, '#4fdcff'); });
+    limbs(q, t, () => tube(q, 6, c[1]));
+    body(q); q.fillStyle = lin(q, -60, -20, -30, 140, '#2a1660', '#0c0628'); q.fill(); q.save(); q.clip(); for (let k = 0; k < 3; k++) { stripe(q, k); tube(q, 9, k === 1 ? c[2] : c[1]); } q.restore(); body(q); tube(q, 8, c[1]);
+    feelers(q, (a, b) => { tube(q, 6, c[1]); el(q, a, b, 8, 8); q.fillStyle = '#fff'; q.fill(); tube(q, 4, c[2]); });
+    el(q, 64, -26, 72, 68); q.fillStyle = lin(q, 30, -92, 92, 44, '#321a70', '#0e072e'); q.fill(); tube(q, 8, c[1]);
+    const k = blink(t); for (const [a, r] of [[52, 15], [100, 12.5]]) { el(q, a, -28, r, r * 1.25 * k); q.fillStyle = '#ffffff'; q.fill(); tube(q, 4, '#4fdcff'); } q.beginPath(); q.moveTo(58, sad ? 16 : 4); q.quadraticCurveTo(78, sad ? -4 : 24, 98, sad ? 15 : 2); tube(q, 5, c[2]);
+  },
+  astro(q, c, t, sad) {
+    q.fillStyle = rad(q, 0, 10, 0, 210, [0, '#8a7cff50'], [1, '#8a7cff00']); q.fillRect(-220, -220, 440, 440);
+    // полум'я ранця
+    const j = 1 + Math.sin(t * 31) * .07 + Math.sin(t * 19) * .06; q.save(); q.translate(-128, 78); q.rotate(-.5); q.scale(j, 1); for (const [l, w, a, b] of [[92, 27, c[2] + '00', c[1]], [62, 16, c[1] + '00', c[0]], [36, 9, c[0] + '00', '#ffffff']]) { q.beginPath(); q.moveTo(4, -w); q.bezierCurveTo(-l * .5, -w * 1.1, -l * .8, -w * .3, -l, 0); q.bezierCurveTo(-l * .8, w * .3, -l * .5, w * 1.1, 4, w); q.closePath(); q.fillStyle = lin(q, -l, 0, 4, 0, a, b); q.fill(); } q.restore();
+    wings(q, t, (l, w, far) => { l *= .92; w *= .8; q.beginPath(); q.moveTo(-6, 0); q.lineTo(-w, -l * .42); q.lineTo(-w * .72, -l); q.lineTo(w * .52, -l * .9); q.lineTo(w * .62, -l * .3); q.lineTo(9, 0); q.closePath(); q.lineJoin = 'round'; q.globalAlpha = far ? .72 : 1; q.fillStyle = lin(q, 0, 0, 0, -l, '#4a5cff60', '#7fe9ffb0', '#d8f8ffe0'); q.fill(); q.lineWidth = 5; q.strokeStyle = '#ffffff'; q.stroke(); q.save(); q.clip(); q.lineWidth = 2; q.strokeStyle = '#ffffff90'; for (let i = 1; i < 4; i++) { q.beginPath(); q.moveTo(-90, -l * i * .24); q.lineTo(90, -l * i * .24); q.stroke(); } q.restore(); q.globalAlpha = 1; });
+    q.save(); q.translate(-122, 72); q.rotate(-.5); q.beginPath(); q.roundRect(-14, -34, 46, 68, 14); q.fillStyle = lin(q, 0, -34, 0, 34, '#9aa4dc', '#4a5290'); q.fill(); q.restore();
+    limbs(q, t, (a, b) => { q.lineCap = 'round'; q.lineWidth = 27; q.strokeStyle = '#b4bbe6'; q.stroke(); q.lineWidth = 21; q.strokeStyle = '#eef0ff'; q.stroke(); q.fillStyle = c[1]; el(q, a, b, 15, 13); q.fill(); });
+    q.save(); q.beginPath(); q.ellipse(-46, 58, 92, 70, -.36, 0, TAU); q.fillStyle = lin(q, -70, -20, -20, 136, '#ffffff', '#e6e9ff', '#8f98d0'); q.fill(); q.clip(); q.lineWidth = 25; for (let k = 0; k < 3; k++) { stripe(q, k); q.strokeStyle = lin(q, 0, -20, 0, 130, c[0], c[1], c[2]); q.stroke(); } q.globalAlpha = .7; q.fillStyle = lin(q, 0, -14, 0, 40, '#ffffff', '#ffffff00'); el(q, -60, 14, 62, 15, -.34); q.fill(); q.restore();
+    el(q, 18, 22, 30, 38, -.5); q.fillStyle = '#c3c9ee'; q.fill();
+    feelers(q, (a, b) => { q.lineCap = 'round'; q.lineWidth = 9; q.strokeStyle = '#dfe3ff'; q.stroke(); q.fillStyle = rad(q, a, b, 0, 32, [0, c[0]], [.35, c[1] + '90'], [1, c[1] + '00']); q.fillRect(a - 32, b - 32, 64, 64); q.fillStyle = '#fff'; el(q, a, b, 9, 9); q.fill(); });
+    el(q, 64, -26, 82, 76); q.fillStyle = lin(q, 20, -100, 90, 50, '#ffffff', '#dfe3ff', '#8d96cf'); q.fill(); el(q, 72, -24, 66, 58); q.fillStyle = lin(q, 30, -80, 110, 34, '#4a35b8', '#1d1058', '#0c0530'); q.fill(); q.lineWidth = 4; q.strokeStyle = c[1]; q.stroke();
+    const k = blink(t); for (const [a, r] of [[54, 14], [100, 12.5]]) { q.fillStyle = rad(q, a, -24, 0, 34, [0, c[1] + 'a0'], [1, c[1] + '00']); q.fillRect(a - 34, -58, 68, 68); el(q, a, -24, r, r * 1.35 * k); q.fillStyle = lin(q, a, -44, a, -4, '#fffbe0', c[0]); q.fill(); } q.beginPath(); q.moveTo(66, sad ? 13 : 6); q.quadraticCurveTo(79, sad ? 1 : 18, 92, sad ? 12 : 5); q.lineCap = 'round'; q.lineWidth = 5; q.strokeStyle = c[0]; q.stroke();
+    q.save(); el(q, 72, -24, 66, 58); q.clip(); q.fillStyle = '#ffffff38'; q.beginPath(); q.moveTo(18, -14); q.quadraticCurveTo(24, -74, 82, -80); q.quadraticCurveTo(44, -60, 36, -10); q.closePath(); q.fill(); el(q, 118, 8, 5, 12, .6); q.fill(); q.restore();
+  },
+};
+function mouth(q, sad) { q.beginPath(); if (sad) { q.moveTo(66, 28); q.quadraticCurveTo(76, 16, 88, 27); q.lineWidth = 4.5; q.strokeStyle = '#4a1040'; q.stroke(); return; } q.moveTo(62, 12); q.quadraticCurveTo(76, 20, 90, 11); q.quadraticCurveTo(88, 34, 76, 34); q.quadraticCurveTo(65, 33, 62, 12); q.closePath(); q.fillStyle = '#4a1040'; q.fill(); q.save(); q.clip(); q.fillStyle = '#ff7a9c'; el(q, 77, 32, 10, 7); q.fill(); q.restore(); }
+// об'ємні бджоли: знято з 3D-моделей заздалегідь. h: шість помахів великої, t: рій у кольорах п'яти сторін, p: усі мініатюри
+const pics = {}, pic = n => { let i = pics[n]; if (!i) { i = pics[n] = new Image(); i.src = `a/${n}.webp`; } return i.complete && i.naturalWidth ? i : null; }, SOLID = ['dawn', 'ghost', 'crystal', 'titan', 'amber', 'live'];
+const wait = (q, t) => { q.fillStyle = rad(q, 0, 10, 0, 120, [0, '#ffd98a70'], [1, '#ffb84a00']); q.globalAlpha = .6 + .3 * Math.sin(t * 4); q.fillRect(-120, -110, 240, 240); q.globalAlpha = 1; };
+const solid = (kind, q, t, sad) => { const i = pic('h-' + kind); if (!i) return wait(q, t); const n = i.naturalWidth / 3, f = (t * 20 | 0) % 6; q.save(); if (sad) { q.globalAlpha = .75; q.rotate(.32); } q.drawImage(i, f % 3 * n, (f / 3 | 0) * n, n, n, -262, -262, 524, 524); q.restore(); };
+const thumb = (kind, c) => { const q = c.getContext('2d'), s = c.width, k = SOLID.indexOf(kind), go = () => q.drawImage(pics.p, k * 160, 0, 160, 160, 0, 0, s, s); if (k < 0) q.drawImage(R.bees.small(kind, 0), 0, 0, s, s); else if (pic('p')) go(); else pics.p.addEventListener('load', go); };
+R.bees = {
+  names: { dawn: 'Світанок', ghost: 'Неонова', crystal: 'Гранована', titan: 'Титан', amber: 'Бурштин', live: 'Жива', glass: 'Скляна', neon: 'Контур', astro: 'Космічна' }, thumb, solid: kind => SOLID.includes(kind),
+  warm(kind) { if (SOLID.includes(kind)) { pic('t-' + kind); pic('h-' + kind); pic('p'); } },
+  top(kind, c, f) {
+    const k = kind + c[1] + f; if (cache[k]) return cache[k]; const j = SOLID.indexOf(kind); if (j >= 0) { const i = pic('t-' + kind); if (!i) return R.bees.top('glass', c, f); const s = cache[k] = mk(300, 144), q = s.getContext('2d'), o = Math.max(1, R.COL.indexOf(c)); q.save(); q.scale(2, 2); q.translate(100, 36); trail(q, c, 96, j < 3 ? 20 : 15); q.restore(); q.drawImage(i, f * 300, (o - 1) * 144, 300, 144, 0, 0, 300, 144); return s; } const s = cache[k] = mk(300, 144), q = s.getContext('2d'); q.scale(2, 2); q.translate(108, 36); TOP[kind](q, c, f); return s; },
+  hero: (kind, q, t, sad) => HERO[kind] ? HERO[kind](q, GOLD, t, sad) : solid(kind, q, t, sad),
+  // готова невелика картинка: чотири кадри крил
+  small(kind, f) { const k = 's' + kind + f; if (cache[k]) return cache[k]; const j = SOLID.includes(kind); if (j && !pic('h-' + kind)) return R.bees.small('glass', f); const s = cache[k] = mk(260, 260), q = s.getContext('2d'); if (j) { q.translate(130, 130); q.scale(.5, .5); solid(kind, q, f * .075 + .01); return s; } q.translate(130, 130); q.scale(.6, .6); HERO[kind](q, GOLD, 1 + f * .092); return s; },
+  // портрет для підказок
+  face(c, kind, sad) { c.width = c.height = 180; const q = c.getContext('2d'); if (HERO[kind]) { q.translate(38, 122); q.scale(.8, .8); } else { q.translate(90, 90); q.scale(.35, .35); } const go = () => R.bees.hero(kind, q, 1, sad); if (HERO[kind] || pic('h-' + kind)) return go(); pics['h-' + kind].addEventListener('load', go); },
+};
+
+// ---------- логотип: тонка неонова трубка, планети й рій на орбіті ----------
+const TUBE = new Path2D('M110 0V-690H470Q720 -690 720 -480Q720 -270 470 -270H110M950 0V-500M1180 -500V-60Q1180 0 1222 -44L1618 -456Q1660 -500 1660 -440V0M1290 -790Q1300 -640 1420 -640Q1540 -640 1550 -790');
+let art = null, artK = '';
+const globe = (q, px, py, r, cs, ring) => { const loop = (a, b) => { q.save(); q.translate(px, py); q.rotate(-.35); q.scale(1, .27); q.beginPath(); q.arc(0, 0, r * 1.62, a, b); q.lineWidth = r * .17; q.strokeStyle = ring; q.stroke(); q.restore(); }; if (ring) loop(Math.PI, TAU); el(q, px, py, r, r); q.fillStyle = lin(q, px - r * .7, py - r * .8, px + r * .7, py + r * .8, ...cs); q.fill(); q.fillStyle = rad(q, px - r * .4, py - r * .45, 0, r * .8, [0, '#ffffff90'], [1, '#ffffff00']); el(q, px, py, r, r); q.fill(); if (ring) loop(0, Math.PI); };
+const neon = (fs, d) => { // літери малюються один раз разом із сяйвом
+  const s = mk(fs * 2.6 * d, fs * 1.75 * d), q = s.getContext('2d'), k = fs / 900 * d; q.translate(s.width / 2, s.height / 2); q.scale(k, k); q.translate(-885, 390); q.lineCap = q.lineJoin = 'round';
+  for (const [w, c, b, a] of [[58, '#ff8a3c', 190, .55], [58, '#ff9d3c', 70, .9], [58, '#ffb45c', 0, 1]]) { q.globalAlpha = a; q.lineWidth = w; q.strokeStyle = c; q.shadowColor = c; q.shadowBlur = b * k; q.stroke(TUBE); } q.shadowBlur = 0; q.globalAlpha = 1; q.lineWidth = 36; q.strokeStyle = '#ffdc9c'; q.stroke(TUBE); q.lineWidth = 17; q.strokeStyle = '#fffdf4'; q.stroke(TUBE);
+  q.shadowColor = '#ff7ad0'; q.shadowBlur = 90 * k; globe(q, 950, -715, 96, ['#ffe0f4', '#ff7ad0', '#8a3df0', '#3a1690'], '#ffd9a0'); return s; };
+R.logo = (x, fs, t, kind, d) => { // центр напису в 0,0
+  const key = fs.toFixed(1) + d; if (key !== artK) { artK = key; art = neon(fs, d); }
+  const u = fs / 900, RX = 1130, at = a => { const s = Math.sin(a), c = Math.cos(a); return { s, x: c * RX * u, y: ((s > 0 ? s * 590 : s * 340) - c * 40 + 6) * u, a: Math.atan2((s > 0 ? c * 590 : c * 340) + s * 40, -s * RX), z: 1 + s * .28 }; };
+  const far = a => { const p = at(a); return { ...p, x: p.x * .97, y: p.y * 1.36 }; }, list = [...Array.from({ length: 14 }, (_, i) => { const p = at(t * .5 + i / 14 * TAU + Math.sin(i * 7) * .13), w = 1 + Math.sin(i * 5 + t * .8) * .045; return { ...p, x: p.x * w, y: p.y * w, bee: i }; }), { ...far(-t * .16 + 2.5), r: 62, cs: ['#d8fff4', '#36e0c8', '#1668c0', '#0c2a74'] }, { ...far(-t * .16 + 5.4), r: 40, cs: ['#fff0c0', '#ffa84a', '#d8385a', '#5a1470'], ring: '#ffe0b0' }];
+  const half = front => { x.save(); x.lineWidth = 1.2; x.strokeStyle = front ? '#ffffff38' : '#ffffff1c'; x.beginPath(); for (let i = 0; i <= 40; i++) { const p = at((front ? 0 : Math.PI) + i / 40 * Math.PI); x.lineTo(p.x, p.y); } x.stroke(); x.restore(); for (const p of list) if ((p.s > 0) === front) { if (p.bee == null) { globe(x, p.x, p.y, p.r * p.z * u, p.cs, p.ring); continue; } const z = fs * .2 * p.z; x.save(); x.globalAlpha = .72 + .28 * p.s; if (p.s > 0) x.globalAlpha = 1; x.translate(p.x, p.y); x.rotate(p.a); x.drawImage(R.bees.top(kind, GOLD, (t * 20 + p.bee) & 1), -z * 1.5, -z / 2, z * 150 / 72, z); x.restore(); } };
+  half(false); x.drawImage(art, -fs * 1.3, -fs * .875, fs * 2.6, fs * 1.75); half(true);
+};
+}

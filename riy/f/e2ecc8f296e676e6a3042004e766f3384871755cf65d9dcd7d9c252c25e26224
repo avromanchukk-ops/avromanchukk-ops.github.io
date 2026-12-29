@@ -1,0 +1,89 @@
+// Рій: мапа-сузір'я. Камера летить крізь зорі, світи перетікають один в один.
+{
+const R = globalThis.R, D = R.draw, x = D.x, V = D.V, TAU = Math.PI * 2, PER = R.PER, N = R.WORLDS.length;
+const M = R.map = { pos: 0, go: null, hit: [], w: 0, max: N * PER - 1 }, roll = document.getElementById('roll'), tall = roll.firstElementChild;
+// гортає сам телефон: прозора стрічка має висоту всіх світів, а камера читає, докуди її прокручено
+let step = 90, tw = null, held = false, last = 0, rest = 0, dir = 0;
+const top = p => (M.max - p) * step;
+M.fit = () => { step = Math.max(64, V.h * .11); tall.style.height = M.max * step + roll.clientHeight + 'px'; roll.scrollTop = top(M.pos); };
+M.go = (p, now) => { p = Math.max(0, Math.min(M.max, p)); if (now || D.calm) { tw = null; M.pos = p; roll.scrollTop = top(p); } else tw = { a: M.pos, b: p, t: 0, d: Math.min(1.5, .45 + Math.sqrt(Math.abs(p - M.pos)) * .16) }; };
+M.moving = () => tw || Math.abs(roll.scrollTop - top(M.pos)) > .5;
+for (const e of ['pointerdown', 'wheel', 'touchstart']) roll.addEventListener(e, () => { tw = null; rest = 0; if (e === 'touchstart') held = true; }, { passive: true });
+for (const e of ['touchend', 'touchcancel']) roll.addEventListener(e, v => { held = v.touches.length > 0; rest = 0; }, { passive: true });
+// камера затримується біля кожного рівня й плавно перелітає до наступного
+const glide = p => { const i = Math.floor(p), f = p - i; return i + f + (f * f * (3 - 2 * f) - f) * .8; };
+function move(dt) {
+  if (tw) { tw.t = Math.min(1, tw.t + dt / tw.d); const k = tw.t, e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; M.pos = tw.a + (tw.b - tw.a) * e; roll.scrollTop = top(M.pos); if (k === 1) tw = null; return; }
+  const raw = M.max - roll.scrollTop / step, p = D.calm ? raw : glide(raw), d = p - M.pos;
+  // коли стрічка зупинилася між рівнями, долітаємо до найближчого в бік руху
+  if (Math.abs(raw - last) > .002) { dir = Math.sign(raw - last); rest = 0; } else rest += dt; last = raw;
+  if (!held && rest > .07 && Math.abs(raw - Math.round(raw)) > .01) { rest = 0; M.go(Math.round(raw + dir * .3)); return; } M.pos = Math.abs(d) < .001 ? p : M.pos + d * (1 - Math.exp(-dt * 26));
+}
+// планети, зорі й персонажі готуються ще на заставці, щоб гортання не спотикалося
+let ready = 0; M.warm = () => { if (ready >= N) return; const c = R.WORLDS[ready].c; planet(ready); D.orb([c[4], c[3], c[2]]); [c[2], c[3], c[4]].forEach(D.glow); D.load(R.WORLDS[ready].king ? 'king' : R.WORLDS[ready].foe[0]).decode?.().catch(() => {}); ready++; };
+const smooth = k => (k = Math.max(0, Math.min(1, k)), k * k * (3 - 2 * k));
+// звивиста стежка: зсув кожної зорі вбік
+const side = i => Math.sin(i * 1.28) * .72 + Math.sin(i * .47 + 1) * .24;
+function at(d, i) { const s = 1 / (1 + d * .19), top = V.h * (V.land ? .12 : .17), low = V.h * (V.land ? .64 : .7); return { x: V.w / 2 + side(i) * Math.min(V.w * .36, 260) * (.4 + s * .6), y: top + (low - top) * s, s }; }
+function pip(px, py, r, on, al) { x.globalAlpha = al; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r; x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q); } x.closePath(); x.lineJoin = 'round'; x.lineWidth = r * .6; x.strokeStyle = '#0a0628'; x.stroke(); x.fillStyle = on ? '#ffe75e' : '#5a5f9a'; x.fill(); }
+const planets = {}; // планета господаря світу
+function planet(w) { if (planets[w]) return planets[w]; const c = R.WORLDS[w].c, s = document.createElement('canvas'); s.width = s.height = 320; const q = s.getContext('2d'); q.translate(160, 160); const ring = (a, b) => { q.save(); q.rotate(-.35); q.scale(1, .28); for (const [r, k, l] of [[142, 9, c[4]], [126, 14, c[3]], [112, 5, c[2]]]) { q.strokeStyle = l; q.globalAlpha = .75; q.lineWidth = k; q.beginPath(); q.arc(0, 0, r, a, b); q.stroke(); } q.restore(); q.globalAlpha = 1; };
+  if (w % 3 !== 1) ring(Math.PI, TAU); q.save(); q.beginPath(); q.arc(0, 0, 88, 0, TAU); q.clip(); let g = q.createLinearGradient(-60, -80, 60, 90); [c[4], c[3], c[2], c[1]].forEach((k, i) => g.addColorStop(i / 3, k)); q.fillStyle = g; q.fillRect(-90, -90, 180, 180); q.rotate(-.35); for (let i = 0; i < 7; i++) { q.globalAlpha = .16; q.fillStyle = i % 2 ? c[4] : c[0]; q.beginPath(); q.ellipse(0, -76 + i * 26, 110, 5 + (i * 7 + w * 3) % 10, 0, 0, TAU); q.fill(); } q.rotate(.35); q.globalAlpha = 1; g = q.createRadialGradient(-34, -40, 30, 10, 14, 112); g.addColorStop(0, c[0] + '00'); g.addColorStop(.7, c[0] + '60'); g.addColorStop(1, c[0]); q.fillStyle = g; q.fillRect(-90, -90, 180, 180); q.restore(); if (w % 3 !== 1) ring(0, Math.PI); return planets[w] = s; }
+
+// ---------- скляний стиль: кружечок рівня з темного скла, пройдений підфарбовано світом, поточний золотий ----------
+const beads = {}, dawnUi = () => document.body.dataset.ui === 'dawn';
+function bead(w, kind) {
+  if (dawnUi()) { const c = R.WORLDS[w].c; return kind === 'cur' ? R.eclipse(['#fff0c8', '#ffb04a', '#a03a2a'], 1) : R.eclipse(kind === 'done' ? [c[4], c[3], c[2]] : ['#cfd0ff', '#8f8ad0', '#1c1440'], kind === 'done' ? .85 : 0); }
+  const id = kind === 'cur' ? kind : kind + w; if (beads[id]) return beads[id]; const c = R.WORLDS[w].c, s = document.createElement('canvas'); s.width = s.height = 256; const q = s.getContext('2d'), r = 84, cur = kind === 'cur', done = kind === 'done'; q.translate(128, 128);
+  const disc = (rr = r) => { q.beginPath(); q.arc(0, 0, rr, 0, TAU); }, lin = (...st) => { const g = q.createLinearGradient(-r * .35, -r, r * .35, r); st.forEach(([o, k]) => g.addColorStop(o, k)); return g; };
+  q.save(); q.shadowColor = cur ? '#ff9a30' : done ? c[3] : '#04021a'; q.shadowBlur = cur || done ? 38 : 24; q.fillStyle = '#0c0828'; disc(); q.fill(); q.restore();
+  q.save(); disc(); q.clip(); q.fillStyle = cur ? lin([0, '#ffdf9c'], [.45, '#ffc45c'], [1, '#f59a35']) : lin([0, c[2]], [1, c[0]]); q.globalAlpha = cur ? 1 : done ? .92 : .34; q.fillRect(-r, -r, r * 2, r * 2); q.globalAlpha = 1;
+  // світло зверху й відсвіт світу знизу
+  let g = q.createRadialGradient(0, -r * 1.25, r * .2, 0, -r * 1.25, r * 1.35); g.addColorStop(0, cur ? '#ffffff90' : '#ffffff4a'); g.addColorStop(1, '#ffffff00'); q.fillStyle = g; q.fillRect(-r, -r, r * 2, r * 2);
+  if (!cur) { g = q.createRadialGradient(0, r * 1.2, r * .1, 0, r * 1.2, r); g.addColorStop(0, c[3] + (done ? 'c0' : '66')); g.addColorStop(1, c[3] + '00'); q.fillStyle = g; q.fillRect(-r, -r, r * 2, r * 2); } q.restore();
+  q.lineWidth = 5; q.strokeStyle = cur ? '#fff0cf' : lin([0, done ? '#ffffff' : c[4] + 'dd'], [.55, c[3] + (done ? 'c0' : '55')], [1, c[4] + (done ? 'ee' : '99')]); disc(r - 2); q.stroke(); return beads[id] = s;
+}
+const star5 = (px, py, r) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r; x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q); } x.closePath(); x.fill(); };
+// зірки рівня на темній пігулці, половина якої лягає на край кружечка
+const badge = (px, py, r, n, al) => { const h = r * .56, w = r * 1.62; x.globalAlpha = al; x.fillStyle = '#0c0828ee'; x.beginPath(); x.roundRect(px - w / 2, py - h / 2, w, h, h / 2); x.fill(); x.strokeStyle = '#ffffff30'; x.lineWidth = Math.max(.6, r * .035); x.stroke(); for (let k = 0; k < 3; k++) { x.fillStyle = k < n ? '#ffc45c' : '#ffffff38'; star5(px + (k - 1) * r * .46, py + r * .02, r * .2); } };
+// тонка орбіта із супутником: задню половину видно за кружечком, передню перед ним
+const orbit = (px, py, r, t, i, col, al, front) => { const a = t * (.5 + i % 3 * .12) + i * 2.1, tilt = i % 2 ? -.38 : .34, near = Math.sin(a) > 0; x.save(); x.translate(px, py); x.rotate(tilt); x.scale(1, .3); x.strokeStyle = col; x.globalAlpha = al * (front ? .75 : .35); x.lineWidth = Math.max(.8, r * .05); x.beginPath(); x.arc(0, 0, r * 1.5, front ? 0 : Math.PI, front ? Math.PI : TAU); x.stroke(); x.restore(); if (near === front) { const ox = Math.cos(a) * r * 1.5, oy = Math.sin(a) * r * .45; x.globalAlpha = al; x.fillStyle = col; x.beginPath(); x.arc(px + ox * Math.cos(tilt) - oy * Math.sin(tilt), py + ox * Math.sin(tilt) + oy * Math.cos(tilt), r * (near ? .13 : .09), 0, TAU); x.fill(); } };
+function glassNode(px, py, r, i, t, { c, wi, al, open, stars, cur }) {
+  const ring = cur || i % PER % 4 === 2, col = cur ? '#ffd98a' : c[4], ra = al * (open ? 1 : .7), o = dawnUi() ? r * .92 * 160 / 96 : r * .92 * 128 / 84; if (ring) orbit(px, py, r, t, i, col, ra, false);
+  x.globalAlpha = al; x.drawImage(bead(wi, cur ? 'cur' : open ? 'done' : 'shut'), px - o, py - o, o * 2, o * 2); if (ring) orbit(px, py, r, t, i, col, ra, true);
+  x.globalAlpha = al * (open ? 1 : .82); x.font = `500 ${r * (i > 98 ? .5 : .6)}px Digits,Nunito,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = cur && !dawnUi() ? '#2a1405' : '#fff'; x.fillText(i + 1, px, py + r * .04 - (stars ? r * .1 : 0)); if (stars) badge(px, py + r * .86, r, stars, al);
+}
+// далекі планети обабіч стежки дають глибину: летять повільніше за рівні
+function afar(p, t) { for (let j = Math.ceil((p - 3) / 5); j * 5 < p + 13; j++) { const d = j * 5 - p, w = Math.max(0, Math.min(N - 1, j * 5 / PER | 0)), q = at(Math.max(-1.9, d * .8 + 1), j * 5), z = (34 + j * 13 % 5 * 9) * q.s * (V.land ? 1 : .9), sx = V.w / 2 - Math.sign(side(j * 5) || 1) * V.w * (.3 + j * 7 % 4 * .035) * (.55 + q.s * .45); x.globalAlpha = .5 * Math.min(1, Math.max(0, (13 - d) / 4)) * Math.min(1, Math.max(0, (d + 3) / 1.5)); if (x.globalAlpha > 0) x.drawImage(planet((w + j) % N), sx - z, q.y - V.h * .05 + Math.sin(t * .5 + j) * 3 - z, z * 2, z * 2); } x.globalAlpha = 1; }
+
+// один кадр мапи для перегляду в налаштуваннях: камера стоїть на рівні p
+M.shot = (t, dt, st, p) => { M.pos = p; odd = false; paint(t, dt, st); };
+let odd = false; M.draw = (t, dt, st) => { M.warm(); move(dt); paint(t, dt, st); };
+function paint(t, dt, st) {
+  const p = M.pos, wf = Math.max(0, Math.min(N - 1, (p + 1.5) / PER)), w = Math.floor(wf), u = (wf - w) * PER, k = w < N - 1 ? smooth((u - PER + 3) / 3) : 0; M.w = k > .5 ? w + 1 : w; M.hit = [];
+  if ((odd = !odd)) R.sky.draw(t, w, Math.min(N - 1, w + 1), k, .25, p * .05); D.clear(); D.dust(t, dt, R.WORLDS[M.w].c[4], p * .6);
+  x.setTransform(V.d, 0, 0, V.d, 0, 0); const i0 = Math.max(0, Math.ceil(p - 1.9)), i1 = Math.min(M.max, Math.floor(p + 11)), Q = {};
+  for (let i = i0; i <= i1; i++) { const d = i - p; Q[i] = { ...at(d, i), a: Math.min(1, (11 - d) / 3.5) * Math.min(1, (d + 1.9) / .5) }; }
+  const glass = document.body.dataset.ui !== 'space'; if (glass && R.sky.bg !== 'dawn') afar(p, t);
+  // світлова стежка
+  x.lineCap = 'round'; for (let i = i1; i > i0; i--) { const a = Q[i - 1], b = Q[i], done = st.stars(i - 1) > 0, c = R.WORLDS[i / PER | 0].c, my = (a.y + b.y) / 2, path = () => { x.beginPath(); x.moveTo(a.x, a.y); x.bezierCurveTo(a.x, my, b.x, my, b.x, b.y); x.stroke(); }, al = Math.min(a.a, b.a); if (done) { x.globalCompositeOperation = 'lighter'; x.strokeStyle = c[3]; for (const [v, z] of glass ? [[.12, 15], [.2, 8]] : [[.28, 20]]) { x.globalAlpha = al * v; x.lineWidth = z * a.s; path(); } x.globalAlpha = al; x.lineWidth = (glass ? 2.6 : 4.5) * a.s; x.strokeStyle = c[4]; path(); x.globalCompositeOperation = 'source-over'; } else { x.globalAlpha = al * .5; x.strokeStyle = '#ffffff'; x.lineWidth = 2.6 * a.s; x.setLineDash([1, 10 * a.s]); path(); x.setLineDash([]); } }
+  // вогник летить стежкою туди, де зараз камера
+  { const i = Math.max(i0, Math.min(i1 - 1, Math.floor(p))), a = Q[i], b = Q[i + 1]; if (a && b) { const spot = f => { const g = 1 - f, m = (a.y + b.y) / 2, k = 3 * g * g * f, n = 3 * g * f * f; return [(g ** 3 + k) * a.x + (n + f ** 3) * b.x, g ** 3 * a.y + (k + n) * m + f ** 3 * b.y, a.s + (b.s - a.s) * f]; }, f = Math.max(0, Math.min(1, p - i)); x.globalCompositeOperation = 'lighter'; for (let j = 7; j >= 0; j--) { const v = f - j * .035 * (dir || 1); if (v < 0 || v > 1) continue; const [px, py, s] = spot(v), z = (26 - j * 2.4) * s; x.globalAlpha = .75 * (1 - j / 8); x.drawImage(D.glow('#ffc45c'), px - z, py - z, z * 2, z * 2); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; } }
+  const B = V.land ? 50 : Math.min(74, Math.max(56, V.w * .17));
+  for (let i = i1; i >= i0; i--) {
+    const q = Q[i], wi = i / PER | 0, c = R.WORLDS[wi].c, boss = i % PER === PER - 1, open = st.open(i), stars = st.stars(i), cur = i === st.cur, r = B * q.s * .5 * (1 + .14 * Math.max(0, 1 - Math.abs(i - p))) * (cur && !D.calm ? 1 + .05 * Math.sin(t * 3.4) : 1); if (q.a <= 0 || q.y > V.h + 90) continue; const px = q.x, py = q.y;
+    x.globalAlpha = q.a; let R1 = r; const bare = glass && !boss;
+    if (bare) glassNode(px, py, r, i, t, { c, wi, al: q.a, open, stars, cur });
+    else if (boss) { R1 = r * 1.3; const h = R1 * 3.64, foe = D.load(R.WORLDS[wi].king ? 'king' : R.WORLDS[wi].foe[0]); x.globalCompositeOperation = 'lighter'; x.globalAlpha = q.a * .6; x.drawImage(D.glow(c[2]), px - R1 * 3, py - R1 * 3, R1 * 6, R1 * 6); x.globalCompositeOperation = 'source-over'; x.globalAlpha = q.a; x.drawImage(planet(wi), px - h / 2, py - h / 2, h, h); if (D.ok(foe)) { const fh = R1 * 2.2, fw = fh * foe.naturalWidth / foe.naturalHeight; x.drawImage(foe, px - fw / 2, py - fh * .92 + Math.sin(t * 1.7 + i) * 4 * q.s, fw, fh); } }
+    else if (open) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = q.a * (cur ? .75 : .45); const k = r * (cur ? 3.3 : 2.5); x.drawImage(D.glow(c[3]), px - k, py - k, k * 2, k * 2); x.globalCompositeOperation = 'source-over'; x.globalAlpha = q.a; const o = r * 130 / 96; x.drawImage(D.orb(cur ? R.COL[1] : [c[4], c[3], c[2]]), px - o, py - o, o * 2, o * 2); }
+    else { x.fillStyle = '#0b0a30b0'; x.beginPath(); x.arc(px, py, r * .8, 0, TAU); x.fill(); x.strokeStyle = '#aab2ff'; x.globalAlpha = q.a * .6; x.lineWidth = 2 * q.s + .5; x.stroke(); }
+    if (cur && !D.calm) for (let j = 0; j < 2; j++) { const z = (t * .6 + j * .5) % 1; x.globalAlpha = q.a * (1 - z); x.strokeStyle = glass ? '#ffc45c' : '#ffe75e'; x.lineWidth = 3 * (1 - z) + .5; x.beginPath(); x.arc(px, py, R1 * (1.05 + z * .9), 0, TAU); x.stroke(); }
+    x.globalAlpha = q.a * (open ? 1 : .75);
+    if (!boss && !bare) { x.font = `900 ${r * (i > 98 ? .72 : .88)}px Nunito,system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; if (open) { x.lineWidth = r * .2; x.lineJoin = 'round'; x.strokeStyle = cur ? '#a01850' : c[1]; x.strokeText(i + 1, px, py + r * .05); } x.fillStyle = '#fff'; x.fillText(i + 1, px, py + r * .05); }
+    if (stars && glass && boss) badge(px, py + R1 * 1.05, r, stars, q.a); else if (stars && !bare) for (let k = 0; k < 3; k++) pip(px + (k - 1) * r * .62, py + R1 * (boss ? .95 : 1.02) + (k === 1 ? r * .13 : 0), r * .27, k < stars, q.a);
+    if (q.a > .5 && r > 9) M.hit.push({ id: i, x: px, y: py, r: Math.max(24, R1 * 1.15) });
+    if (cur) { const b = R.bees.small(D.skin, t * 16 & 3), z = r * 2.7, by = py - R1 * (boss ? 3 : 2.1) + Math.sin(t * 2.4) * 5, bx = px + Math.sin(t * 1.2) * 7; x.globalAlpha = q.a; x.drawImage(b, bx - z / 2, by - z / 2, z, z); }
+  }
+  x.globalAlpha = 1;
+}
+}

@@ -1,0 +1,38 @@
+// Рій: світанкове тло. Край планети з вогнями стільників, за ним сходить зоря; барви бере від світу.
+// Камера одна на всю гру: мапа летить низько над поверхнею, у бою планета лежить під зорями, у галактиці її нема.
+{
+const R = globalThis.R, S = R.sky, gl = S.gl, neon = S.draw, sizeNeon = S.size, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), flat = R.WORLDS.map(w => w.c.flatMap(hex));
+S.bg = 'neon';
+const FS = `precision highp float;uniform vec2 z,c0,sn;uniform float t,rad,roll,dim,sun,near;uniform vec3 a[5];uniform sampler2D ns;
+float n(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 c=texture2D(ns,fract((i+.5)/128.));return mix(mix(c.r,c.g,f.x),mix(c.b,c.a,f.x),f.y);}
+float h(vec2 p){return texture2D(ns,fract((floor(p)+.5)/128.)).r;}
+float f4(vec2 p){float s=0.,k=.5;for(int i=0;i<4;i++){s+=k*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;k*=.5;}return s;}
+vec3 hx(vec2 p){vec2 r=vec2(1.,1.7320508),u=mod(p,r)-r*.5,v=mod(p-r*.5,r)-r*.5,g=dot(u,u)<dot(v,v)?u:v,e=abs(g);return vec3(.5-max(dot(e,vec2(.5,.8660254)),e.x),floor((p-g)*vec2(2.,1.1547)+.5));}
+void main(){vec2 p=(gl_FragCoord.xy*2.-z)/z.y,q=p-c0;float d=length(q)-rad;vec2 s=p-sn;float l=length(s);
+vec3 warm=mix(a[4],vec3(1.,.86,.62),.45),c;
+if(d>0.){ // небо: туманність у два шари, зорі, промені
+ float w=f4(p*1.25+vec2(t*.006,roll*.2)+3.),v=f4(p*1.7+w*1.5+vec2(9.,-t*.008)+roll*.35);c=a[0]*.42+a[1]*pow(w,2.2)*1.15+a[2]*pow(v,4.2)*1.7;c*=1.-.5*smoothstep(.45,.75,f4(p*2.1+17.));
+ vec2 g=p*26.+roll*3.,j=floor(g);float r=h(j);if(r>.93){vec2 o=fract(g)-.5-(vec2(h(j+7.),h(j+31.))-.5)*.6;c+=vec3(1.,.95,.9)*smoothstep(.13,.0,length(o))*(r-.93)*13.*(.6+.4*sin(t*1.7+r*300.));}
+ float an=atan(s.x,s.y),ry=n(vec2(an*5.+t*.04,3.))*.6+n(vec2(an*13.-t*.05,8.))*.4;c+=sun*(warm*(exp(-l*5.)*.55+exp(-l*1.7)*(.1+.3*smoothstep(.45,.9,ry)))+a[3]*exp(-l*1.5)*.2);
+ float k=dot(normalize(q),normalize(sn-c0)),b=pow(max(k,0.),18.)*sun;c+=(mix(a[2],a[3],.4)*(.3+.3*b)+warm*b*1.2)*exp(-d*11.)*.8+mix(mix(a[2],a[4],.35),vec3(1.,.95,.86),b)*exp(-d*95.)*(.5+1.3*b);
+}else{ // поверхня: справжня куля, тож стільники біля краю стискаються
+ vec2 e=q/rad;float y=sqrt(max(0.,1.-dot(e,e))),k=dot(normalize(q),normalize(sn-c0)),b=pow(max(k,0.),9.)*sun;vec2 g=vec2(atan(e.x,y),asin(clamp(e.y,-1.,1.))+roll*.22)*near;float fw=1.2/(z.y*.5*rad)*near/max(y,.04);
+ vec3 u=hx(g),m=hx(g*7.+u.yz*.37);float ct=smoothstep(.46,.74,f4(u.yz*.13+11.)),lo=smoothstep(.5,.1,fw),ed=smoothstep(.055+fw,.0,abs(u.x-.045))*lo,on=step(.6,h(u.yz))*ct,dt=smoothstep(.2,.45,m.x)*pow(h(m.yz+3.),5.)*1.7*smoothstep(.07,.015,fw)*ct*smoothstep(.06,.12,u.x);
+ vec3 li=mix(a[3],warm,.5);c=a[0]*.34+a[1]*.1*f4(g*.5);c+=li*(ed*(.025+ct*.3)+on*lo*.14*(.7+.3*sin(t*.8+u.y*3.))+dt*.6);c+=li*ct*(1.-lo)*.07;float cl=smoothstep(.45,.85,f4(g*.28+vec2(t*.008,2.)));c=mix(c,a[1]*.35,cl*.6);
+ c+=mix(mix(a[2],a[3],.4)*.5,warm,b)*(exp(d*16./rad)*(.22+.75*b)+exp(d*5./rad)*b*.2);
+}
+c+=sun*(vec3(1.,.97,.9)*smoothstep(.034,.022,l)*step(-.004,d)*1.6+warm*exp(-l*17.)*1.05);
+c=mix(c,c*.5,dim);c=c*(1.-.16*dot(p,p)*.5);c=c/(1.+c*.32)*1.16;c+=(h(gl_FragCoord.xy+floor(fract(t)*97.))-.5)/110.;gl_FragColor=vec4(max(c,0.),1.);}`;
+let P = null, U = {}, old; if (gl) try { old = gl.getParameter(gl.CURRENT_PROGRAM); const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; }; P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 q;void main(){gl_Position=vec4(q,0,1);}')); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(P, 0, 'q'); gl.linkProgram(P); for (const k of ['z', 'c0', 'sn', 't', 'rad', 'roll', 'dim', 'sun', 'near', 'a']) U[k] = gl.getUniformLocation(P, k); } catch (e) { P = null; console.warn('Світанкове тло без шейдера', e.message); }
+// де край планети (частка висоти), її радіус, положення зорі вздовж краю, сила зорі, густота стільників
+const VIEW = { map: [.735, 2.3, -.12, .85, 26], play: [.115, 2.6, .2, .75, 30], tree: [.2, 2.1, -.16, .8, 26], tre: [.3, 2.2, .17, .85, 28], gal: [-.5, 2, 0, 0, 26], menu: [.6, 2.1, .02, 1, 24] }, LAND = { map: [.8, 3.4, -.1, .85, 34], play: [.06, 3.2, .2, .7, 34], tree: [.12, 2.8, -.2, .8, 30] };
+const cur = [.6, 2.1, 0, 1, 26]; let skip = false, lt = 0, was = '';
+S.size = () => { if (S.bg !== 'dawn' || !P) return sizeNeon(); const cv = gl.canvas, k = S.q * Math.min(1.5, devicePixelRatio || 1, 960 / Math.max(innerWidth, innerHeight)); cv.width = innerWidth * k | 0; cv.height = innerHeight * k | 0; };
+S.draw = (t, w0, w1 = w0, mx = 0, dim = 0, shift = 0) => {
+  if (S.bg !== 'dawn' || !P) { if (P && gl.getParameter(gl.CURRENT_PROGRAM) !== old) gl.useProgram(old); return neon(t, w0, w1, mx, dim, shift); }
+  if (!S.view && document.body.dataset.s === 'play' && (skip = !skip)) return; // у бою тло пливе повільно, вистачає кожного другого кадру
+  const s = S.view || document.body.dataset.s, v = (innerWidth > innerHeight && LAND[s]) || VIEW[s] || VIEW.play, k = was && !S.view ? 1 - Math.exp(-Math.min(.1, Math.abs(t - lt)) * 3.4) : 1; was = s; lt = t; for (let i = 0; i < 5; i++) cur[i] += (v[i] - cur[i]) * k;
+  const cv = gl.canvas, [h, r, a, sun, near] = cur, y = h * 2 - 1, an = a + Math.sin(t * .07) * .05, A = flat[w0], B = flat[w1];
+  gl.useProgram(P); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.z, cv.width, cv.height); gl.uniform1f(U.t, t % 4000); gl.uniform2f(U.c0, 0, y - r); gl.uniform1f(U.rad, r); gl.uniform2f(U.sn, Math.sin(an) * (r + .008), y - r + Math.cos(an) * (r + .008)); gl.uniform1f(U.sun, sun); gl.uniform1f(U.near, near); gl.uniform1f(U.roll, shift); gl.uniform1f(U.dim, dim); gl.uniform3fv(U.a, A.map((q, i) => q + (B[i] - q) * mx)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+};
+}

@@ -1,0 +1,83 @@
+// Рій: мапа галактики. Три відстані: обидві галактики цілком, системи з однією у фокусі, рівні довкола зорі.
+{
+const R = globalThis.R, D = R.draw, V = D.V, x = D.x, TAU = Math.PI * 2, N = R.WORLDS.length, PER = R.PER, SIZE = 1900, SQ = .74, CORE = 17, HOP = 1190, MID = .74, CLOSE = 2.5;
+// g: 0 велика галактика з Осердям, 1 мала за мостом із Краєм неба
+const P = [], wind = (n, a, r, dr, g) => { for (let i = 0; i < n; i++) { P.push({ a, r, g, f: 0 }); r -= dr; a += 240 / r; } P.push({ a, r: 0, g, f: 0 }); }; wind(CORE, 2.15, 770, 31.5, 0); wind(N - CORE - 2, Math.PI / 2 + .25, 370, 29, 1);
+const G = R.galaxy = { w: 0, stage: 1, hit: [], dive: null, onFocus() {}, onStage() {} }, C = { x: 0, y: 0, z: .3 }, T = { x: 0, y: 0, z: MID }, B = {};
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), soft = k => (k = clamp(k, 0, 1), k * k * (3 - 2 * k)), farK = z => 1 - soft((z - B.z) / (MID * .8 - B.z)), nearK = z => soft((z - 1.05) / (CLOSE * .92 - 1.05));
+// на високому екрані галактики стоять одна над одною, на широкому лежать поруч
+const size = () => { const L = V.land, kx = L ? 1 : SQ, ky = L ? SQ : 1; Object.assign(B, { kx, ky, hx: L ? HOP + 90 : 0, hy: L ? 0 : -HOP }); for (const p of P) { const a = p.a + (p.g && L ? Math.PI / 2 : 0); p.x = Math.cos(a) * p.r * kx + p.g * B.hx; p.y = Math.sin(a) * p.r * ky + p.g * B.hy; } B.x = B.hx * .5 + (L ? -165 : 0); B.y = B.hy * .5 + (L ? 0 : 165); B.z = L ? Math.min(V.w / 2620, (V.h - 90) / 1250) : Math.min(V.w / 1250, (V.h - 130) / 2480); };
+// куди на екрані дивиться камера: посередині вільного місця над карткою або ліворуч від неї
+const eye = z => { const f = farK(z); return V.land ? [lerp(V.w * .32, V.w / 2, f), V.h * .55] : [V.w / 2, lerp(V.h * .43, V.h * .53, f)]; };
+let dust = null, vx = 0, vy = 0, held = false, seen = 0, prevW = 0, mx = 1;
+// тло мапи: лише м'які рукави вздовж шляху, без розсипу крапок, щоб системи й назви читалися
+function paint(arm, tone) {
+  const c = document.createElement('canvas'), k = .4; c.width = c.height = SIZE * k; const q = c.getContext('2d'); q.scale(k, k); q.translate(SIZE / 2, SIZE / 2); q.globalCompositeOperation = 'lighter'; const spot = (X, Y, r, col, a) => { q.globalAlpha = a; q.drawImage(D.glow(col), X - r, Y - r, r * 2, r * 2); };
+  spot(0, 0, 480, tone, .3); spot(0, 0, 200, '#ffd9a0', .4); for (let j = 0; j < arm.length - 1; j++) for (let e = 0; e < 6; e++) { const A = arm[j], B = arm[j + 1], u = e / 6, a = A.a + (B.a - A.a) * u, r = A.r + (B.r - A.r) * u, col = R.WORLDS[A.w].c; for (const [w, o] of [[150, .13], [78, .12]]) spot(Math.cos(a) * r, Math.sin(a) * r, w, col[w > 100 ? 2 : 3], o); } return c;
+}
+// кілька далеких зір, рідких і тьмяних
+const FAR = Array.from({ length: 46 }, (_, i) => { const f = R.rng(i * 37 + 5); return [f(), f(), .5 + f() * .9, f()]; }), LOCK = new Path2D('M7 10V7a5 5 0 0 1 10 0v3h1.500v11h-13V10zM9.600 10h4.800V7a2.400 2.400 0 0 0-4.800 0z');
+const stageOf = z => z < Math.sqrt(B.z * MID) ? 0 : z < Math.sqrt(MID * CLOSE) ? 1 : 2;
+const setStage = s => { T.z = [B.z, MID, CLOSE][s]; if (s === 0) { T.x = B.x; T.y = B.y; } else { T.x = P[G.w].x; T.y = P[G.w].y; } if (s !== G.stage) { G.stage = s; G.onStage(s); } };
+const closest = (X, Y) => { let b = 0, d = 1e9; P.forEach((p, i) => { const q = Math.hypot(p.x - X, p.y - Y); if (q < d) { d = q; b = i; } }); return b; };
+const focus = w => { if (w === G.w) return; prevW = mx > .5 ? G.w : prevW; mx = 0; G.w = w; G.onFocus(w); };
+G.open = w => { size(); G.w = prevW = w; mx = 1; G.dive = null; held = false; vx = vy = seen = 0; Object.assign(C, { x: B.x, y: B.y, z: B.z * .9 }); G.stage = -1; setStage(1); G.onFocus(w); if (D.calm) Object.assign(C, T); };
+G.resize = () => { size(); setStage(G.stage); }; G.step = d => setStage(clamp(G.stage + d, 0, 2)); G.go = (w, s = Math.max(1, G.stage)) => { focus(w); setStage(s); };
+// жести: один палець веде камеру, два наближають; відпустиш, і вона м'яко сяде на найближчу систему
+G.bind = (el, tap) => {
+  const F = new Map(); let moved = 0, last = 0, gap = 0, many = false, wheel = 0;
+  const mid = () => { let a = 0, b = 0; for (const p of F.values()) { a += p.x; b += p.y; } return [a / F.size, b / F.size]; }, span = () => { const [p, q] = [...F.values()]; return Math.hypot(p.x - q.x, p.y - q.y); };
+  const zoomAt = (k, X, Y) => { const [ex, ey] = eye(C.z), wx = C.x + (X - ex) / C.z, wy = C.y + (Y - ey) / C.z; C.z = T.z = clamp(C.z * k, B.z * .8, CLOSE * 1.25); const [fx, fy] = eye(C.z); C.x = T.x = wx - (X - fx) / C.z; C.y = T.y = wy - (Y - fy) / C.z; if (C.z > B.z * 1.4) focus(closest(C.x, C.y)); };
+  const settle = () => { const s = stageOf(C.z); if (s) focus(closest(C.x + vx * .16, C.y + vy * .16)); setStage(s); };
+  el.addEventListener('pointerdown', e => { if (G.dive) return; try { el.setPointerCapture(e.pointerId); } catch {} F.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (F.size === 1) { moved = 0; many = false; vx = vy = 0; last = performance.now(); } else { many = true; gap = span(); } });
+  el.addEventListener('pointermove', e => { const p = F.get(e.pointerId); if (!p) return; const [a, b] = mid(); p.x = e.clientX; p.y = e.clientY; const [c, d] = mid(), dx = c - a, dy = d - b; moved += Math.hypot(dx, dy); if (F.size > 1) { const s = span(); if (gap > 20) zoomAt(s / gap, c, d); gap = s; } if (moved < 8 && !many) return; held = true; C.x = T.x = C.x - dx / C.z; C.y = T.y = C.y - dy / C.z; const n = performance.now(), dt = Math.max(8, n - last) / 1000; last = n; const k = Math.min(1, dt * 22); vx += (-dx / C.z / dt - vx) * k; vy += (-dy / C.z / dt - vy) * k; if (C.z > B.z * 1.4) focus(closest(C.x, C.y)); });
+  const up = e => { if (!F.delete(e.pointerId)) return; if (F.size === 1) return; if (F.size) { gap = span(); return; } held = false; if (e.type === 'pointerup' && moved < 8 && !many) return tap(e.clientX, e.clientY); if (performance.now() - last > 90) vx = vy = 0; settle(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); if (G.dive) return; zoomAt(Math.exp(-e.deltaY * .0022), e.clientX, e.clientY); vx = vy = 0; clearTimeout(wheel); wheel = setTimeout(settle, 160); }, { passive: false });
+};
+const pip = (X, Y, r, on) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r; x.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } x.closePath(); x.fillStyle = on ? '#ffe75e' : '#4a4d86'; x.fill(); };
+const label = (s, X, Y, font, col, al) => { x.globalAlpha = al; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 4; x.strokeStyle = '#0a0424d0'; x.strokeText(s, X, Y); x.fillStyle = col; x.fillText(s, X, Y); };
+// дванадцять рівнів системи на трьох орбітах
+function levels(i, X, Y, r, k, t, st, back) {
+  const c = R.WORLDS[i].c, land = V.land, RX = land ? Math.min(V.w * .29, 230) : Math.min(V.w * .43, 220), RY = Math.min(RX * .84, V.h * (land ? .34 : .25)), cur = st.next(i);
+  if (back) { x.strokeStyle = c[4]; x.lineWidth = 1.2; for (let j = 0; j < 3; j++) { const q = (.52 + j * .24) * k; x.globalAlpha = k * .4; x.beginPath(); x.ellipse(X, Y, RX * q, RY * q, 0, 0, TAU); x.stroke(); } }
+  for (let n = 0; n < PER; n++) { const j = n / 4 | 0, a = (n % 4) * TAU / 4 + j * .5236 - Math.PI / 2 + t * .05 + (1 - k) * 2.5, q = (.52 + j * .24) * k; if (Math.sin(a) < 0 !== back) continue; const px = X + Math.cos(a) * RX * q, py = Y + Math.sin(a) * RY * q, id = i * PER + n, on = st.level(id), s = st.best(id), boss = n === PER - 1, now = on && id === cur, z = (boss ? 19 : 15.5) * k * (1 + Math.sin(a) * .07) * (now ? 1 + .06 * Math.sin(t * 3.4) : 1), o = z * 130 / 96;
+    if (on) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = k * (now ? .85 : .4); const h = z * (now ? 3.2 : 2.3); x.drawImage(D.glow(now ? '#ffe75e' : c[3]), px - h, py - h, h * 2, h * 2); x.globalCompositeOperation = 'source-over'; }
+    x.globalAlpha = k * (on ? 1 : .8); x.drawImage(D.orb(!on ? ['#8a8ec4', '#454a86', '#191b42'] : now ? R.COL[1] : [c[4], c[3], c[2]]), px - o, py - o, o * 2, o * 2); if (boss) { x.save(); x.translate(px - 9 * k, py - z - 15 * k); x.scale(.75 * k, .75 * k); x.fillStyle = on ? '#ffd24d' : '#8a8ec4'; x.fill(crown); x.restore(); }
+    if (now) { const e = (t * .7) % 1; x.globalAlpha = k * (1 - e); x.strokeStyle = '#ffe75e'; x.lineWidth = 2; x.beginPath(); x.arc(px, py, z * (1 + e * .8), 0, TAU); x.stroke(); }
+    x.globalAlpha = k; x.font = `900 ${z * (id > 98 ? .82 : .98)}px Nunito,system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = z * .2; x.strokeStyle = !on ? '#191b42' : now ? '#a01850' : c[1]; x.strokeText(id + 1, px, py + 1); x.fillStyle = '#fff'; x.fillText(id + 1, px, py + 1);
+    if (s) for (let m = 0; m < 3; m++) pip(px + (m - 1) * z * .62, py + z * 1.12 + (m === 1 ? 2 : 0), z * .3, m < s); if (k > .8) G.hit.push({ id, on, x: px, y: py, r: 25 }); }
+  x.globalAlpha = 1;
+}
+const crown = new Path2D(R.IC.crown);
+G.draw = (t, dt, st) => {
+  dust = dust || [paint(P.slice(0, CORE).map((p, w) => ({ ...p, w })), '#c86ad8'), paint(P.slice(CORE + 1, N - 1).map((p, w) => ({ ...p, r: p.r * 2, w: w + CORE + 1 })), '#4a9ae0')]; seen = Math.min(1, seen + dt * .8);
+  const d = G.dive; if (!held) { const e = 1 - Math.exp(-dt * (seen < .8 ? 3.2 : 8.5)); C.x += (T.x - C.x) * e; C.y += (T.y - C.y) * e; C.z *= (T.z / C.z) ** e; } mx = Math.min(1, mx + dt * 1.8);
+  let k = C.z, [ex, ey] = eye(k); const f = farK(k), nk = nearK(k); if (d) { d.t = Math.min(1, d.t + dt * 1.25); k *= 1 + d.t ** 3 * 9; } const ox = ex - C.x * k, oy = ey - C.y * k, fade = d ? 1 - d.t : 1;
+  R.sky.draw(t, prevW, G.w, soft(mx), .5, (C.x + C.y) * .0005); D.clear(); x.setTransform(V.d, 0, 0, V.d, 0, 0); G.hit = [];
+  x.fillStyle = '#0a0524'; x.globalAlpha = lerp(lerp(.62, .5, nk), .86, f); x.fillRect(0, 0, V.w, V.h); x.fillStyle = '#fff'; for (const [a, b, z, p] of FAR) { x.globalAlpha = .22 + .2 * Math.sin(t * (.6 + p) + p * 9); x.beginPath(); x.arc((((a * V.w - C.x * z * .09) % V.w) + V.w) % V.w, (((b * V.h - C.y * z * .09) % V.h) + V.h) % V.h, z, 0, TAU); x.fill(); }
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = (1 - nk * .6) * (d ? 1 - d.t * .6 : .9); for (const m of [0, 1]) { const w = SIZE * k * (m ? .52 : 1) * B.kx, h = SIZE * k * (m ? .52 : 1) * B.ky; x.drawImage(dust[m], ox + m * B.hx * k - w / 2, oy + m * B.hy * k - h / 2, w, h); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  const at = i => [ox + P[i].x * k, oy + P[i].y * k]; x.lineCap = 'round';
+  for (let i = 0; i < N - 1; i++) { const [a, b] = at(i), [c, e] = at(i + 1), on = st.open(i + 1), hub = i > CORE ? [ox + B.hx * k, oy + B.hy * k] : [ox, oy], m = Math.hypot((a + c) / 2 - hub[0], (b + e) / 2 - hub[1]) || 1, qx = (a + c) / 2 + (i === CORE ? (V.land ? 0 : -50 * k) : ((a + c) / 2 - hub[0]) / m * 14 * k), qy = (b + e) / 2 + (i === CORE ? (V.land ? -50 * k : 0) : ((b + e) / 2 - hub[1]) / m * 10 * k), al = 1 - nk * .8; x.beginPath(); x.moveTo(a, b); x.quadraticCurveTo(qx, qy, c, e); x.strokeStyle = on ? '#ffe2a0' : '#a9a6e0'; x.globalAlpha = (on ? .9 : .34) * al; x.lineWidth = (on ? 3 : 2) * (1 - f * .35); x.setLineDash(on ? [] : [2, 9]); x.stroke(); x.setLineDash([]); if (on) { const z = (t * .25 + i * .3) % 1, X = (1 - z) ** 2 * a + 2 * z * (1 - z) * qx + z * z * c, Y = (1 - z) ** 2 * b + 2 * z * (1 - z) * qy + z * z * e; x.globalAlpha = al; x.drawImage(D.glow('#ffffff'), X - 8, Y - 8, 16, 16); } }
+  // система у фокусі більшає, сусіди відступають у тінь
+  const order = P.map((_, i) => i).sort((a, b) => P[a].f - P[b].f);
+  const names = []; for (const i of order) {
+    const p = P[i]; p.f += ((i === G.w ? 1 - f : 0) - p.f) * (1 - Math.exp(-dt * 9)); const [X, Y] = at(i), on = st.open(i), c = R.WORLDS[i].c, me = i === st.cur, F = p.f, base = (p.r ? 19 : 25) * clamp(k / MID, .5, 1.25), r = (d ? base * (1 + d.t * 5) : base) * (1 + F * .75) * (1 - F * nk * .12); if (X < -190 || X > V.w + 190 || Y < -170 || Y > V.h + 170) continue;
+    const dim = lerp(1, lerp(on ? .9 : .8, 0, nk), (1 - F) * (1 - f)), lit = dim; if (dim < .02) continue;
+    const show = on || F > .4, orbit = (a, b) => { if (!show) return; for (let j = 0; j < (F > .4 ? 3 : 2); j++) { const q = r * (1.75 + j * .62), w = t * (.9 - j * .22) + i * 1.7 + j * 2.2, al = dim * (1 - F * nk) * (on ? 1 : F); if (al < .02) return; x.save(); x.translate(X, Y); x.rotate(-.35 + (i % 3) * .3); if (a) { x.globalAlpha = al * (on ? .4 : .22) * (1 + F * .8); x.strokeStyle = c[4]; x.lineWidth = 1 + F * .4; x.beginPath(); x.ellipse(0, 0, q, q * .38, 0, 0, TAU); x.stroke(); } if (Math.sin(w) > 0 === b) { x.globalAlpha = al * (on ? 1 : .5); x.fillStyle = [c[3], c[4], c[2]][j]; x.beginPath(); x.arc(Math.cos(w) * q, Math.sin(w) * q * .38, r * [.17, .24, .19][j], 0, TAU); x.fill(); } x.restore(); } };
+    x.globalCompositeOperation = 'lighter'; x.globalAlpha = (on ? .75 : F * .55) * dim; const h = r * (3.4 + F * 1.1 + (F > .5 ? Math.sin(t * 2.4) * .25 : 0)); x.drawImage(D.glow(c[3]), X - h, Y - h, h * 2, h * 2); x.globalCompositeOperation = 'source-over'; if (i === G.w && nk > .02) levels(i, X, Y, r, nk * fade, t, st, true); orbit(true, false);
+    x.globalAlpha = lit; const o = r * (show ? 1.35 : 1.05); x.drawImage(D.orb(show ? [c[4], c[3], c[2]] : ['#7a78b4', '#3a3772', '#17153c']), X - o, Y - o, o * 2, o * 2); orbit(false, true);
+    if (!on && nk < .9) { const z = r * .042; x.save(); x.globalAlpha = dim * (show ? .9 : .75) * (1 - nk); x.translate(X - 12 * z, Y - 12.5 * z); x.scale(z, z); x.fillStyle = show ? c[0] : '#b4b2e4'; x.fill(LOCK); x.restore(); }
+    if (me && nk < .5) { x.globalAlpha = (1 - nk * 2) * fade; const z = 58 - f * 20; x.drawImage(R.bees.small(D.skin, t * 16 & 3), X + r * (.7 + F * .45) + Math.sin(t * 1.3) * 5, Y - r * (.8 + F * .3) - z * .8 + Math.sin(t * 2.2) * 4, z, z); }
+    const la = Math.min(1, (1 - f * 1.6) * (1 - nk) * fade * Math.max(0, 1 - F * 1.6)); if (la > .03) names.push([i, X, Y + r * (show ? 1.75 : 1.2) + 11, on, la]);
+    if (i === G.w && nk > .02) levels(i, X, Y, r, nk * fade, t, st, false);
+    x.globalAlpha = 1; if (nk < .5 || i === G.w) G.hit.push({ w: i, x: X, y: Y, r: Math.max(f > .5 ? 22 : 46, r * 1.2) });
+  }
+  // назви: спершу відкриті й ближчі до середини; хто налазить на іншу назву, планету чи заголовок, мовчить
+  const busy = [[0, 0, V.w, 84], V.land ? [V.w * .6, 0, V.w, V.h * .62] : [0, V.h - 165, V.w, V.h]]; for (const h of G.hit) if (h.w != null) { const q = h.w === G.w ? h.r * 1.5 : 20; busy.push([h.x - q, h.y - q * .8, h.x + q, h.y + q * .8]); }
+  names.sort((a, b) => b[3] - a[3] || Math.hypot(a[1] - ex, a[2] - ey) - Math.hypot(b[1] - ex, b[2] - ey)); for (const [i, X, Y, on, al] of names) { const s = R.WORLDS[i].name; x.font = '700 13px Unbounded,Nunito'; const w = x.measureText(s).width / 2 + 5, b = [X - w, Y - 9, X + w, Y + (on ? 27 : 9)], hit = X - w < 4 || X + w > V.w - 4 || busy.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]), p = P[i]; p.l = (p.l || 0) + ((hit ? 0 : 1) - (p.l || 0)) * (1 - Math.exp(-dt * 10)); if (!hit) busy.push(b); if (p.l < .03) continue; label(s, X, Y, '700 13px Unbounded,Nunito', on ? '#ffffff' : '#b9b7e6', al * p.l); if (on) label(`★ ${st.stars(i)} із ${PER * 3}`, X, Y + 17, '800 13px Nunito,system-ui', '#ffdc8a', al * p.l); }
+  x.globalAlpha = 1;
+  if (f > .3) for (const m of [0, 1]) { const A = P.map((p, i) => i).filter(i => P[i].g === m), a = (f - .3) / .7 * fade, X = ox + m * B.hx * k, Y = oy + m * B.hy * k + (m ? 370 : 770) * B.ky * k + 26; label(m ? 'Мала галактика' : 'Велика галактика', X, Y, '700 16px Unbounded,Nunito', '#fff', a); label(`★ ${A.reduce((n, i) => n + st.stars(i), 0)} із ${A.length * PER * 3}`, X, Y + 21, '800 14px Nunito,system-ui', '#ffdc8a', a); }
+  if (d) { x.globalAlpha = Math.max(0, d.t * 2 - 1); x.fillStyle = R.WORLDS[G.w].c[0]; x.fillRect(0, 0, V.w, V.h); if (d.t === 1) { G.dive = null; d.done(); } } x.globalAlpha = 1;
+};
+}

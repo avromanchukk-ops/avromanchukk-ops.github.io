@@ -1,0 +1,52 @@
+// Бджола «Світанок» як 3D-модель. Q: частка деталізації, 1 для великої бджоли, менше для рою.
+import * as T from './three.module.min.js';
+const TAU = Math.PI * 2;
+const spine = s => new T.Vector3(0, -.04 - .34 * s * s, -.4 - 1.5 * s), girth = s => .54 * Math.pow(Math.sin(Math.PI * Math.pow(Math.min(1, s * .97 + .035), .68)), .86);
+function plate(a, b, rows, cols, lip, squash = .9) {
+  const p = [], idx = []; for (let i = 0; i <= rows; i++) { const k = i / rows, s = a + (b - a) * k, c = spine(s), t = spine(s + .01).sub(spine(s - .01)).normalize(), up = new T.Vector3(1, 0, 0).cross(t).normalize(), r = girth(s) * (1 + lip * (k - .4)) * (i === rows ? .965 : 1); for (let j = 0; j <= cols; j++) { const w = j / cols * TAU, x = Math.cos(w) * r, y = Math.sin(w) * r * squash; p.push(c.x + x, c.y + up.y * y, c.z + up.z * y); } }
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const q = i * (cols + 1) + j; idx.push(q, q + 1, q + cols + 1, q + 1, q + cols + 2, q + cols + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i <= rows; i++) { const A = i * (cols + 1), B = A + cols; const v = new T.Vector3(n.getX(A) + n.getX(B), n.getY(A) + n.getY(B), n.getZ(A) + n.getZ(B)).normalize(); n.setXYZ(A, v.x, v.y, v.z); n.setXYZ(B, v.x, v.y, v.z); } return g;
+}
+const tube = (pts, r0, r1, seg = 26, side = 9) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), g = new T.TubeGeometry(c, seg, 1, side), a = g.attributes.position; for (let i = 0; i <= seg; i++) { const o = c.getPointAt(i / seg), r = r0 + (r1 - r0) * i / seg; for (let j = 0; j <= side; j++) { const k = i * (side + 1) + j; a.setXYZ(k, o.x + (a.getX(k) - o.x) * r, o.y + (a.getY(k) - o.y) * r, o.z + (a.getZ(k) - o.z) * r); } } return g; };
+const ball = (x, y, z, n = 40) => { const g = new T.SphereGeometry(1, n, n * .66 | 0); g.scale(x, y, z); return g; };
+// ---------- крила: форма, жилки на прозорій текстурі ----------
+const FORE = [[0, 0], [.28, .17], [.85, .3], [1.42, .27], [1.66, .1], [1.6, -.1], [1.2, -.27], [.62, -.27], [.18, -.12]], HIND = [[0, 0], [.3, .1], [.78, .15], [1.06, .03], [1.0, -.16], [.62, -.27], [.2, -.16]];
+const outline = P => { const s = new T.Shape(); const c = new T.CatmullRomCurve3(P.map(([a, b]) => new T.Vector3(a, b, 0)), true, 'centripetal').getPoints(70); c.forEach((p, i) => i ? s.lineTo(p.x, p.y) : s.moveTo(p.x, p.y)); return s; };
+function veins(P, o) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const q = c.getContext('2d'), X = a => 40 + a * 500, Y = b => 256 - b * 640; const path = () => { const pts = outline(P).getPoints(); q.beginPath(); pts.forEach((p, i) => q[i ? 'lineTo' : 'moveTo'](X(p.x), Y(p.y))); q.closePath(); }; path(); q.save(); q.clip(); const g = q.createLinearGradient(X(0), 0, X(1.7), 0); g.addColorStop(0, o.a); g.addColorStop(1, o.b); q.fillStyle = g; q.fillRect(0, 0, 1024, 512);
+  q.strokeStyle = o.v; q.lineCap = 'round'; const L = P === FORE ? 1.6 : 1; const M = [[.02, .1, 1, .55], [0, .03, .95, .2], [-.02, -.05, .8, -.3], [-.03, -.1, .5, -.75]]; q.globalAlpha = o.k; for (const [y0, y1, x1, e] of M) { q.lineWidth = 5; q.beginPath(); q.moveTo(X(0), Y(0)); q.bezierCurveTo(X(L * .3), Y(y0 * 2), X(L * .55), Y(y1 + e * .1), X(L * x1), Y(e * .25)); q.stroke(); } q.lineWidth = 2.5; for (let i = 0; i < 7; i++) { const a = L * (.3 + i * .095), e = i % 2 ? .24 : -.24; q.beginPath(); q.moveTo(X(a), Y(.02)); q.quadraticCurveTo(X(a + L * .07), Y(e * .35), X(a + L * .1), Y(e)); q.stroke(); } q.restore(); path(); q.strokeStyle = o.v; q.globalAlpha = o.e; q.lineWidth = o.w; q.stroke(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const sheet = P => { const g = new T.ShapeGeometry(outline(P), 1), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i); u.setXY(i, (40 + a * 500) / 1024, 1 - (256 - b * 640) / 512); p.setXYZ(i, a, .05 * Math.sin(a * 1.7) - b * b * .35, -b); } g.computeVertexNormals(); return g; };
+// світне тіло: темна середина, яскравий край. Працює і для окремої моделі, і для багатьох копій одразу
+const lum = o => new T.ShaderMaterial({ uniforms: { base: { value: new T.Color(o.base) }, rim: { value: new T.Color(o.rim) }, hot: { value: new T.Color(o.hot) }, sky: { value: new T.Color(o.sky) }, k: { value: new T.Vector3(o.k, o.p, o.fill || 0) }, lit: LIT },
+  vertexShader: `varying vec3 n,v;void main(){vec4 p=vec4(position,1.);vec3 q=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;q=mat3(instanceMatrix)*q;
+#endif
+p=modelViewMatrix*p;n=normalize(normalMatrix*q);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
+  fragmentShader: `uniform vec3 base,rim,hot,sky,k;uniform vec4 lit;varying vec3 n,v;void main(){vec3 N=normalize(n);float f=1.-abs(dot(N,normalize(v))),u=.5+.5*dot(N,normalize(vec3(-.35,.85,.3))),r=pow(f,k.y),s=pow(max(0.,dot(N,normalize(lit.xyz-vec3(0.,0.,.6)))),2.)*lit.w;vec3 c=base*(.45+.75*u)+mix(sky,rim,smoothstep(.25,.75,u))*r*k.x*(.45+.75*u)+hot*pow(f,6.)*.7*u+rim*k.z*pow(1.-f,1.4)+vec3(1.,.72,.42)*s*(.12+f*.9);gl_FragColor=vec4(c,1.);}` });
+export const LIT = { value: new T.Vector4(0, 0, -1, 0) }; // напрям на зорю в просторі камери й сила її світла
+const C = ['#ffe2a0', '#ffa122', '#ff4f16'];
+export function parts() {
+  const flat = c => new T.MeshBasicMaterial({ color: c }), wing = P => new T.MeshBasicMaterial({ map: veins(P, { a: C[1] + '38', b: C[0] + '58', v: C[0], k: .85, e: 1, w: 8 }), transparent: true, side: T.DoubleSide, depthWrite: false });
+  return { hull: lum({ base: '#0a0612', rim: C[1], sky: C[2], hot: C[0], k: 1.35, p: 3.2 }), band: lum({ base: C[1], rim: C[0], sky: C[2], hot: '#ffffff', k: .75, p: 2, fill: .06 }), thorax: lum({ base: '#0c0714', rim: C[1], sky: C[2], hot: C[0], k: 1.3, p: 3 }), limb: lum({ base: '#0a0612', rim: C[1], sky: C[2], hot: C[0], k: 1.3, p: 1.6 }), eye: flat(C[0]), seam: flat(C[0]), fore: wing(FORE), hind: wing(HIND) };
+}
+// тіло: список [матеріал, геометрія], уже на своїх місцях
+export function body(Q = 1) {
+  const out = [], m = new T.Matrix4(), e = new T.Euler(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), n = v => Math.max(6, Math.round(v * Q)), head = new T.Matrix4().compose(new T.Vector3(0, -.01, .68), q.setFromEuler(e.set(.18, 0, 0)), one).clone();
+  const add = (mat, g, p = [0, 0, 0], r = [0, 0, 0], onHead) => { g.applyMatrix4(m.compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(e.set(...r)), one)); if (onHead) g.applyMatrix4(head); out.push([mat, g]); };
+  for (let k = 0; k < 6; k++) { const a = k / 6 * .97 + .015, b = (k + 1) / 6 * .97 + (k < 5 ? .018 : .015), c = a + (b - a) * (.6 - k * .03); add(k < 5 ? 'band' : 'hull', plate(a, c, n(5), n(64), .05)); add('hull', plate(c - .004, b, n(5), n(64), .1)); if (k) { const g = plate(a - .011, a + .005, 1, n(64), 0); g.scale(.985, 1, 1); add('seam', g); } }
+  const tip = spine(1.05); add('limb', new T.ConeGeometry(.045, .34, n(16)), [tip.x, tip.y, tip.z], [-Math.PI / 2 - .42, 0, 0]);
+  add('thorax', ball(.39, .38, .44, n(44)), [0, .03, .02]); add('limb', ball(.15, .14, .2, n(22)), [0, -.01, -.42]); add('limb', ball(.17, .16, .16, n(22)), [0, 0, .46]);
+  add('hull', ball(.31, .28, .215, n(40)), [0, 0, 0], [0, 0, 0], 1); add('hull', ball(.13, .12, .13, n(20)), [0, -.18, .1], [0, 0, 0], 1);
+  for (const d of [1, -1]) {
+    add('eye', ball(.05, .17, .06, n(22)), [d * .235, .05, .12], [-.15, d * .35, d * .42], 1); add('limb', tube([[d * .07, .19, .13], [d * .13, .36, .26], [d * .19, .41, .44], [d * .3, .35, .72]], .021, .013, n(24), n(8)), [0, 0, 0], [0, 0, 0], 1); add('limb', tube([[d * .1, -.23, .15], [d * .11, -.32, .22], [d * .02, -.36, .29]], .028, .008, n(10), n(8)), [0, 0, 0], [0, 0, 0], 1);
+    for (const [z, a, b, c] of [[.24, [.5, -.25, .52], [.62, -.62, .4], [.55, -.86, .56]], [.02, [.58, -.22, -.05], [.78, -.62, -.28], [.72, -.92, -.42]], [-.2, [.52, -.18, -.42], [.76, -.52, -.95], [.62, -.86, -1.35]]]) add('limb', tube([[d * .24, -.2, z], [d * a[0], a[1], a[2]], [d * b[0], b[1], b[2]], [d * c[0], c[1], c[2]]], .042, .014, n(24), n(8)));
+  }
+  // усе з одного матеріалу зливаємо в одну сітку
+  const by = {}; for (const [k, g] of out) (by[k] ||= []).push(g); return Object.entries(by).map(([k, l]) => [k, merge(l)]);
+}
+function merge(l) { const p = [], n = [], x = []; for (const g of l) { const o = p.length / 3; for (const v of g.attributes.position.array) p.push(v); for (const v of g.attributes.normal.array) n.push(v); for (const v of g.index.array) x.push(v + o); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(x); return g; }
+// чотири крила: матеріал, геометрія, корінь, фаза; matrix рахує положення в помаху
+export const WINGS = [[1, 'fore', .1, .33, .42, 0], [-1, 'fore', .1, .33, .42, 0], [1, 'hind', -.16, .27, .72, .5], [-1, 'hind', -.16, .27, .72, .5]], wingGeo = { fore: () => sheet(FORE), hind: () => sheet(HIND) };
+const A = new T.Matrix4(), B = new T.Matrix4(), E = new T.Euler();
+export const wingAt = (out, [d, , z, y, sweep, ph], t) => out.makeRotationFromEuler(E.set(-.16 * Math.cos(t - ph), 0, d * (.4 + .42 * Math.sin(t - ph)))).setPosition(d * .2, y, z).multiply(A.makeScale(d, 1, 1)).multiply(B.makeRotationY(sweep));

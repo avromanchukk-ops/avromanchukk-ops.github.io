@@ -1,0 +1,3 @@
+@font-face{font-family:Zoria;font-weight:200 900;src:url(a/unb-cyrillic.woff2) format('woff2')}
+/* тонкі цифри на зорях і кружечках мапи */
+@font-face{font-family:Digits;font-weight:500;src:url(a/mon-num.woff2) format('woff2')}

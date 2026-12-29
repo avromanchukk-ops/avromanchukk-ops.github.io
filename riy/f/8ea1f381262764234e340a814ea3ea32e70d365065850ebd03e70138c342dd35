@@ -1,0 +1,113 @@
+// Рій: світи, розкладки й збирання рівнів.
+{
+const R = globalThis.R, W = R.W, H = R.H, TAU = Math.PI * 2;
+// sky: малюнок неба у шейдері; c: п'ять кольорів від глибини до світла; kinds, zones: що трапляється у світі; foe: хто господарює
+R.WORLDS = [
+  { name: 'Світанок', sky: 3, c: ['#12082e', '#3b1166', '#c22f7a', '#ff7a4d', '#ffd27a'], kinds: ['star'], zones: [], foe: ['wasp'], line: 'Рій прокидається й летить до перших зір.' },
+  { name: 'Полярне сяйво', sky: 1, c: ['#031026', '#07304f', '#0fae8e', '#6dffb0', '#b08cff'], kinds: ['pulsar'], zones: [], foe: ['wasp'], line: 'На пульсарах бджоли множаться вдвічі швидше.' },
+  { name: 'Жарина', sky: 2, c: ['#17040f', '#4a0a24', '#c9243f', '#ff7a2e', '#ffc05c'], kinds: ['comet', 'pulsar'], zones: [], foe: ['hornet'], line: 'З комети рій вилітає стрілою.' },
+  { name: 'Глибінь', sky: 11, c: ['#020b24', '#053a6b', '#0a86b8', '#36e0e0', '#a8fff0'], kinds: ['pulsar'], zones: ['hole'], sway: 1, foe: ['wasp', 'hornet'], line: 'Зорі гойдаються, а чорна діра тягне всіх без розбору.' },
+  { name: 'Аметист', sky: 5, c: ['#0f0630', '#33148a', '#8a35e0', '#ff6ad5', '#ffc6f0'], kinds: ['crystal', 'pulsar'], zones: [], foe: ['moth'], line: 'Кристал тримає удар майже вдвічі краще.' },
+  { name: 'Течія', sky: 2, c: ['#02131f', '#06465a', '#0fa0a0', '#5affd0', '#f2ff9e'], kinds: ['comet', 'crystal'], zones: ['stream'], sway: 1, foe: ['hornet', 'moth'], line: 'Потік підганяє тих, хто летить за ним.' },
+  { name: 'Північ', sky: 0, c: ['#02051c', '#0b1a5c', '#2b4de0', '#6fb0ff', '#e8f0ff'], kinds: ['guard', 'pulsar'], zones: ['hole'], foe: ['moth', 'hornet'], line: 'Вартова зоря збиває чужих, хто пролітає поруч.' },
+  { name: 'Лава', sky: 7, c: ['#120308', '#4c0b12', '#d93a18', '#ffa024', '#fff0a0'], kinds: ['crystal', 'star'], zones: ['rock'], foe: ['beetle'], line: 'Уламки не пускають навпростець.' },
+  { name: 'Смарагд', sky: 10, c: ['#02140f', '#064433', '#0f9a5a', '#7dff7a', '#f0ffb0'], kinds: ['sun', 'pulsar'], zones: ['stream'], foe: ['beetle', 'wasp'], line: 'Сонце живить усі твої зорі поблизу.' },
+  { name: 'Зоряний каньйон', sky: 7, c: ['#14061f', '#5a1644', '#d2476a', '#ffab6b', '#8fe9ff'], kinds: ['crystal', 'guard'], zones: ['rock'], foe: ['hornet', 'beetle'], line: 'Вузькі проходи, міцні стіни.' },
+  { name: 'Карусель', sky: 6, c: ['#150a3a', '#5a1a9a', '#ff3d9a', '#ffb13d', '#4de8ff'], kinds: ['pulsar', 'comet', 'crystal', 'sun'], zones: [], foe: ['wasp', 'moth', 'hornet'], line: 'Усім кортить найкраще місце.' },
+  { name: 'Гранат', sky: 9, c: ['#16031a', '#5c0838', '#d4145f', '#ff5c7a', '#ffc9b0'], kinds: ['sun', 'pulsar', 'guard'], zones: ['stream'], foe: ['moth', 'beetle'], line: 'Перемагає найшвидший.' },
+  { name: 'Бурштин', sky: 4, c: ['#160a04', '#5a2a08', '#d07a10', '#ffc83d', '#fff4c0'], kinds: ['crystal', 'comet'], zones: ['stream', 'rock'], foe: ['beetle', 'hornet', 'wasp'], line: 'Потоки несуть рої між уламками.' },
+  { name: 'Імла', sky: 0, c: ['#0a1020', '#22405a', '#5a8a9a', '#b0d8d0', '#f0e6ff'], kinds: ['guard', 'sun'], zones: ['mist', 'hole'], foe: ['moth', 'hornet'], line: 'Туманність сповільнює кожного.' },
+  { name: 'Лабіринт', sky: 10, c: ['#08061f', '#241c6a', '#5a3dff', '#2ee6ff', '#ff5ce0'], kinds: ['crystal', 'guard', 'pulsar'], zones: ['rock', 'mist'], foe: ['beetle', 'moth', 'wasp'], line: 'Кожен поворот веде до чужої зорі.' },
+  { name: 'Крига', sky: 1, c: ['#041026', '#10407a', '#3f9ae8', '#b0f0ff', '#ffffff'], kinds: ['comet', 'sun', 'crystal'], zones: ['stream', 'mist'], foe: ['hornet', 'wasp'], line: 'Мороз щипає, рій гріється гуртом.' },
+  { name: 'Різдвяна зоря', sky: 3, c: ['#06081f', '#1a1a5c', '#8a1f6a', '#ff5a5a', '#ffe08a'], kinds: ['sun', 'guard', 'pulsar'], zones: ['rock', 'stream'], foe: ['beetle', 'moth', 'hornet'], line: 'Найясніша ніч року.' },
+  { name: 'Осердя', sky: 6, c: ['#0a0220', '#42107a', '#e02fb0', '#ff9a4d', '#aef5ff'], kinds: ['pulsar', 'comet', 'guard', 'sun', 'crystal'], zones: ['stream', 'mist', 'hole'], sway: 1, king: 1, foe: ['hornet', 'moth', 'wasp'], line: 'Серце галактики. Тут чекає Король шершнів.' },
+  { name: 'Брама', sky: 5, c: ['#040a24', '#1a2f8a', '#6a4dff', '#4de8ff', '#ffe0fa'], kinds: ['pulsar', 'comet'], zones: ['gate'], foe: ['wasp', 'hornet'], line: 'Влети в одну браму, вилетиш з іншої.' },
+  { name: 'Наднова', sky: 4, c: ['#1a0408', '#6a1230', '#ff3d5a', '#ffb04d', '#fff3d0'], kinds: ['nova', 'crystal'], zones: ['rock'], mod: 'thin', foe: ['hornet', 'beetle'], line: 'Наднова раз на вісім секунд спалахує й збиває чужих поруч.' },
+  { name: 'Сутінь', sky: 8, c: ['#05040f', '#1c1440', '#4a2f8a', '#a06ad8', '#ffd6a0'], kinds: ['guard', 'crystal', 'sun'], zones: ['mist'], mod: 'dark', foe: ['moth', 'beetle'], line: 'Чужа сила прихована. Пам’ятай, хто й куди летів.' },
+  { name: 'Зорепад', sky: 9, c: ['#020c22', '#0c3a5a', '#1fa0c8', '#9affea', '#fff6a8'], kinds: ['comet', 'nova', 'pulsar'], zones: ['gate', 'stream'], mod: 'rain', foe: ['wasp', 'moth'], line: 'Небо сипле подарунками, лови їх пальцем.' },
+  { name: 'Маятник', sky: 8, c: ['#0c0420', '#3a0f6a', '#b02fd8', '#ff7ab0', '#c8f4ff'], kinds: ['sun', 'nova', 'comet'], zones: ['hole', 'gate'], sway: 1, mod: 'swift', foe: ['hornet', 'moth', 'wasp'], line: 'Усе гойдається, і все летить удвічі сміливіше.' },
+  { name: 'Край неба', sky: 11, c: ['#04031a', '#2a0f6a', '#c22fd0', '#ffd24d', '#e0fbff'], kinds: ['nova', 'pulsar', 'guard', 'sun', 'crystal', 'comet'], zones: ['gate', 'hole', 'mist'], sway: 1, mod: 'rich', king: 1, foe: ['beetle', 'hornet', 'moth'], line: 'Далі лише темрява. І тінь Короля.' },
+];
+R.PER = 12; R.TOTAL = R.WORLDS.length * R.PER;
+
+// розкладки: точки в частках поля, x 0..1, y 0..1
+const ring = (n, cx, cy, rx, ry, a0 = 0) => Array.from({ length: n }, (_, i) => [cx + Math.sin(a0 + i / n * TAU) * rx, cy + Math.cos(a0 + i / n * TAU) * ry]);
+const turn = p => [...p, ...p.map(([x, y]) => [1 - x, 1 - y])];
+const LAY = [
+  ['Перший політ', () => [[.5, 1], [.25, .8], [.75, .68], [.5, .5], [.25, .32], [.75, .2], [.5, 0]]],
+  ['Кільце', () => [...ring(8, .5, .5, .46, .48), [.5, .5]]],
+  ['Перехрестя', () => turn([[.5, 1], [.5, .75], [.12, .88], [.05, .5], [.3, .5]]).concat([[.5, .5]])],
+  ['Три острови', () => turn([[.5, 1], [.2, .92], [.8, .92], [.12, .66], [.42, .7]]).concat([[.38, .5], [.62, .5]])],
+  ['Хвиля', () => Array.from({ length: 9 }, (_, i) => [.5 + Math.sin(i * 1.25) * .44, 1 - i / 8])],
+  ['Орбіти', () => [...ring(6, .5, .5, .24, .2, .5), ...ring(6, .5, .5, .5, .48, 0)]],
+  ['Пісковий годинник', () => turn([[.1, 1], [.5, .96], [.9, 1], [.25, .8], [.75, .8]]).concat([[.5, .62], [.5, .38], [.5, .5]].slice(0, 2))],
+  ['Два береги', () => turn([[.08, .92], [.08, .7], [.36, .84], [.08, .46], [.4, .58]])],
+  ['Ґратка', () => { const o = []; for (let r = 0; r < 5; r++) for (let c = 0; c < (r % 2 ? 2 : 3); c++) o.push([(r % 2 ? .25 : 0) + c * .5, 1 - r / 4]); return o; }],
+  ['Крила', () => turn([[.5, .95], [.08, .85], [.92, .85], [.25, .66], [.02, .6]]).concat([[.5, .5]])],
+  ['Ромб', () => [[.5, 1], [.22, .78], [.78, .78], [0, .5], [.36, .5], [.64, .5], [1, .5], [.22, .22], [.78, .22], [.5, 0]]],
+  ['Колесо', () => [[.5, .5], ...ring(5, .5, .5, .27, .22, .3), ...ring(7, .5, .5, .5, .49, 0)]],
+  ['Сходи', () => turn([[.05, 1], [.4, 1], [.2, .8], [.58, .8], [.38, .6]]).concat([[1, .95], [0, .05]])],
+  ['Обруч', () => [...ring(11, .5, .5, .5, .49, 0)]],
+  ['Корона', () => [[.5, 1], [.1, .9], [.9, .9], [.3, .7], [.7, .7], [.5, .5], [.05, .4], [.95, .4], [.3, .24], [.7, .24], [.05, .04], [.5, 0], [.95, .04]]],
+  ['Равлик', () => Array.from({ length: 11 }, (_, i) => { const a = i * .82, r = 1 - i / 12; return [.5 + Math.sin(a) * .5 * r, .5 + Math.cos(a) * .5 * r]; })],
+  ['Сузір’я', () => turn([[.42, 1], [.12, .8], [.86, .9], [.66, .72], [.28, .6], [.96, .58]])],
+  ['Сітка', () => { const o = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!((r === 0 || r === 3) && (c === 0 || c === 3))) o.push([c / 3 + (r % 2 ? .04 : -.04), 1 - r / 3]); return o; }],
+];
+R.LAY = LAY;
+
+// i: порядковий номер рівня; seed і k приходять із таблиці campaign.js
+R.build = (i, seed, k = 1, endless = 0) => {
+  const f = R.rng(seed), w = endless ? (f() * R.WORLDS.length | 0) : Math.floor(i / R.PER), n = endless ? 6 + f() * 5 | 0 : i % R.PER, D = R.WORLDS[w], boss = !endless && n === 11, deep = endless ? Math.min(1, .3 + i / 40) : Math.min(1, i / 216);
+  const pick = a => a[f() * a.length | 0];
+  const small = [0, 4, 2, 1], lay = !endless && i < 4 ? small[i] : boss ? pick([5, 8, 11, 14, 17]) : (seed + n * 5 + w * 7) % LAY.length;
+  let pts = LAY[lay][1]().map(([x, y]) => ({ x: 130 + x * 740 + (f() - .5) * 34, y: 130 + y * 1440 + (f() - .5) * 40, r: 60 + f() * f() * 42, kind: 'star', o: 0, n: 0 }));
+  // поле із задумом замість розкладки
+  const own = endless ? f() < .7 && Object.keys(R.FIELDS)[f() * 12 | 0] : R.field(i), fort = boss && R.FORTS[w % 3]; if (own) f.flip = f() < .5; const plan = fort ? fort(f, deep) : own ? R.FIELDS[own][2](f, deep) : null, swap = f() < .5;
+  if (plan) pts = plan.cells.map(({ o = 0, n = 0, arm, ring, ...c }) => ({ kind: 'star', ...c, x: c.x + (c.orb ? 0 : f() * 16 - 8), y: c.y + (c.orb ? 0 : f() * 16 - 8), o, n, ...(arm ? { arm: { max: arm, v: arm, t: -9 } } : {}), ...(ring ? { ring: { ...ring, p: f() * TAU } } : {}) }));
+  if (swap) pts.forEach(p => { p.x = W - p.x; if (p.orb) { p.orb.w *= -1; p.orb.p *= -1; } });
+  if (!endless && i < 3) pts = pts.slice(0, [3, 5, 7][i]).map((p, j) => ({ ...p, y: [[1480, 1000, 420], [1500, 1220, 900, 560, 240], 0][i]?.[j] ?? p.y }));
+  let foes = endless ? 1 + (f() * 3 | 0) : i < 1 ? 1 : boss ? 1 + (w > 8 ? 1 : 0) : Math.min(D.foe.length, 1 + (n > 4 && f() < .55 ? 1 : 0) + (n > 7 && f() < .4 ? 1 : 0));
+  if (endless) foes = Math.min(endless, foes);
+  if (plan) { foes = Math.min(Math.max(foes, plan.foes || 1), Math.max(1, ...pts.map(p => p.o - 1))); if (own === 'siege') foes = 2; for (const p of pts) if (p.o > foes + 1) { p.o = 0; p.r = Math.min(p.r, 64); } }
+  // старт: я внизу, суперники якнайдалі
+  if (!plan) { const mine = pts.reduce((a, b) => b.y > a.y ? b : a); mine.o = 1; mine.r = 98; const used = [mine];
+  for (let o = 2; o <= foes + 1; o++) { let b = null, bd = -1; for (const p of pts) if (!p.o) { const d = Math.min(...used.map(u => Math.hypot(u.x - p.x, u.y - p.y))); if (d > bd) { bd = d; b = p; } } if (!b) break; b.o = o; b.r = 98; used.push(b); } }
+  // особливі зорі
+  const free = pts.filter(p => !p.o && !p.big), quota = endless ? 5 : n === 0 ? 1 : Math.min(free.length - 1, 1 + n * .35 + deep * 3 | 0);
+  const good = D.kinds.filter(k => k === 'pulsar' || k === 'crystal' || k === 'comet'); for (const p of free) if (p.rich) p.kind = good.length ? pick(good) : 'pulsar';
+  if (w > 0 || endless) for (let q = 0; q < quota; q++) { const c = free.filter(p => p.kind === 'star'); if (!c.length) break; const p = pick(c); p.kind = n === 0 && !endless ? D.kinds[0] : pick(D.kinds); if (p.kind !== 'star' && !plan) p.r = Math.max(p.r, 66); }
+  // у звичайних розкладках де-не-де броня й щити
+  if (!plan && i > 18) for (let q = 0; q < 1 + deep * 2; q++) { const p = pick(free); if (p.arm || p.ring) continue; if (i > 40 && f() < .4) p.ring = { w: (.7 + f() * .5) * (f() < .5 ? -1 : 1), gap: .66, p: f() * TAU }; else p.arm = { max: 8 + deep * 12 | 0, v: 8 + deep * 12 | 0, t: -9 }; }
+  for (const p of pts) if (!p.n) p.n = p.o ? 26 : Math.round(6 + (p.r - 58) * .28 + f() * 6 + (p.kind === 'star' ? 0 : 5) + deep * 7);
+  if (i === 0 && !endless) pts.forEach((p, j) => p.n = p.o === 1 ? 30 : p.o ? 8 : 6);
+  let mode = 'all', goal = -1, T = 0;
+  if (boss) { mode = 'king'; goal = pts.findIndex(p => p.o === 2); pts[goal].n = Math.max(pts[goal].n, 52); if (!plan) pts[goal].r = 122; }
+  else if (!endless && n % 4 === 3 && i > 5 && foes) { mode = 'hold'; goal = pts.indexOf(pts.find(p => p.big) || free.reduce((a, b) => Math.hypot(b.x - W / 2, b.y - H / 2) < Math.hypot(a.x - W / 2, a.y - H / 2) ? b : a)); if (!plan) pts[goal].r = 96; pts[goal].n = Math.max(24, pts[goal].n); T = 30 + (n > 6 ? 10 : 0); }
+  else if (w > 17 && !endless && (n === 2 || n === 9)) { mode = 'race'; T = Math.ceil(pts.length * .6); }
+  else if (!endless && n === 5 && w > 1) { mode = 'last'; T = 70 + w * 2; }
+  // менше зір на полі, більші зорі
+  if (!plan) { const big = pts.length <= 7 ? 1.42 : pts.length <= 9 ? 1.3 : pts.length <= 11 ? 1.18 : 1.07; for (const p of pts) p.r *= big; }
+  // розсунути, щоб нічого не торкалося
+  const zones = plan ? [...(plan.zones || [])] : []; const zn = D.zones.length && !plan ? endless ? 2 : Math.min(3, (n > 0 ? 1 : 1) + (n > 6 ? 1 : 0) + (deep > .6 && n > 4 ? 1 : 0)) : 0;
+  for (let q = 0; q < zn; q++) { const kind = n === 0 ? D.zones[0] : pick(D.zones), a = f() * TAU; zones.push({ kind, x: 200 + f() * 600, y: 420 + f() * 860, r: { rock: 66, mist: 135, stream: 170, hole: 190, gate: 52 }[kind], wx: Math.cos(a), wy: Math.sin(a) }); if (kind === 'gate') { const z = zones.at(-1); z.y = 1060 + (z.y - 420) * .4; z.to = zones.length; zones.push({ ...z, x: W - z.x, y: H - z.y, to: zones.length - 1 }); } if (kind === 'gate' && !endless && w !== 18) break; }
+  const pad = z => z.kind === 'rock' || z.kind === 'gate' ? z.r : z.kind === 'hole' ? 70 : 20;
+  // м'які тумани й течії пасують і до поля із задумом
+  if (plan && !plan.zones) for (const kind of D.zones.filter(k => k === 'mist' || k === 'stream').slice(0, 1)) for (const e of [0, 1]) { const a = f() * TAU; zones.push({ kind, x: e ? 760 : 240, y: e ? 1080 : 620, r: kind === 'mist' ? 135 : 170, wx: Math.cos(a), wy: Math.sin(a) }); }
+  if (!plan) for (let it = 0; it < 220; it++) {
+    for (let a = 0; a < pts.length; a++) {
+      for (let b = a + 1; b < pts.length; b++) part(pts[a], pts[b], wide(pts[a]) + wide(pts[b]) + 34, .5);
+      for (const z of zones) part(pts[a], z, pts[a].r + pad(z) + 24, .3);
+      const p = pts[a], m = p.r + 14; p.x = Math.max(m, Math.min(W - m, p.x)); p.y = Math.max(m, Math.min(H - m, p.y));
+    }
+    for (let a = 0; a < zones.length; a++) { for (let b = a + 1; b < zones.length; b++) part(zones[a], zones[b], 300, .5); const z = zones[a], m = Math.max(80, pad(z) + 16); z.x = Math.max(m, Math.min(W - m, z.x)); z.y = Math.max(280, Math.min(H - 280, z.y)); }
+  }
+  if (D.sway && !plan && (n > 0 || w === 3)) for (const p of pts) if (!p.o && f() < .6) p.sway = { x: 16 * f(), y: 18, w: .5 + f() * .4, p: f() * TAU };
+  for (const p of pts) if (p.orb) [p.x, p.y] = spot(p, 0);
+  return { i, w, n, seed, k, title: fort ? 'Твердиня' : own ? R.FIELDS[own][0] : LAY[lay][0], idea: own ? R.FIELDS[own][1] : '', prize: plan?.prize || (i > 3 && mode !== 'hold' ? 12 + f() * 9 : 0), mode, goal, T, foes, mod: endless || !D.mod || n % 2 === 0 ? '' : D.mod, cells: pts, zones, foe: Array.from({ length: foes }, (_, j) => boss && D.king && !j ? 'king' : D.foe[j % D.foe.length]), gap: i < 4 && !endless ? 4 - i * .3 : Math.max(1.1, 2.7 - deep * 1.4 - (boss ? .3 : 0)), par: 90 };
+};
+const wide = p => p.r * (p.kind === 'pulsar' || p.kind === 'sun' ? 1.2 : p.kind === 'star' ? 1 : 1.1);
+function part(a, b, m, s) { const dx = b.x - a.x || .1, dy = b.y - a.y || .1, d = Math.hypot(dx, dy); if (d < m) { const k = (m - d) / d * s; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }
+const spot = (c, t) => c.orb ? [c.orb.x + Math.sin(t * c.orb.w + c.orb.p) * c.orb.rx, c.orb.y + Math.cos(t * c.orb.w + c.orb.p) * c.orb.ry] : c.sway ? [c.x + Math.sin(t * c.sway.w + c.sway.p) * c.sway.x, c.y + Math.cos(t * c.sway.w + c.sway.p) * c.sway.y] : [c.x, c.y];
+R.clear = lv => { for (let a = 0; a < lv.cells.length; a++) for (let b = a + 1; b < lv.cells.length; b++) { const p = lv.cells[a], q = lv.cells[b], gap = p.r + q.r + (p.ring || q.ring ? 58 : 12); for (let t = 0; t < (p.orb || q.orb || p.sway || q.sway ? 60 : 1); t++) { const A = spot(p, t * 1.7), B = spot(q, t * 1.7); if (Math.hypot(A[0] - B[0], A[1] - B[1]) < gap) return false; } } for (const z of lv.zones) for (const p of lv.cells) if (z.kind === 'beam') { if (Math.abs(p.y - z.y) < p.r + 26) return false; } else if (z.kind !== 'mist' && z.kind !== 'stream' && Math.hypot(p.x - z.x, p.y - z.y) < p.r + (z.kind === 'hole' ? 55 : z.r) + 6) return false; return true; };
+R.level = i => { const [seed, k, par] = R.CAMP[i], lv = R.build(i, seed, k / 100); lv.par = par; return lv; };
+}

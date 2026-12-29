@@ -1,0 +1,226 @@
+// Рій: малювання гри поверх неба. Зорі, бджоли, перешкоди, частинки.
+{
+const R = globalThis.R, W = R.W, H = R.H, TAU = Math.PI * 2;
+const cv = document.getElementById('cv'); let x = cv.getContext('2d');
+// команди: світло, колір, глибина
+R.COL = [['#e8ecff', '#8f9ad6', '#2f3468'], ['#ffe75e', '#ff9d1e', '#e02a6a'], ['#8dfff0', '#14c4e8', '#1a3cc0'], ['#ffb08a', '#ff2f5e', '#7c0a78'], ['#f0b4ff', '#a04dff', '#3a16c4'], ['#dcff86', '#3fdc62', '#08708a']];
+const TEAM = { wasp: 2, hornet: 3, king: 3, moth: 4, beetle: 5 };
+const D = R.draw = { x, V: { w: 0, h: 0, d: 1, s: 1, ox: 0, oy: 0, land: false }, img: {}, calm: matchMedia('(prefers-reduced-motion:reduce)').matches }, V = D.V;
+D.cv = cv; D.pal = (g, o) => R.COL[o < 2 ? o : TEAM[g.lv.foe[o - 2]] || o];
+D.load = n => D.img[n] || (D.img[n] = Object.assign(new Image(), { src: 'a/' + n + '.webp' })); D.ok = i => i && i.complete && i.naturalWidth;
+const mk = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+D.fit = () => {
+  V.w = innerWidth; V.h = innerHeight; V.d = Math.min(devicePixelRatio || 1, 2.5 * D.q); cv.width = V.w * V.d | 0; cv.height = V.h * V.d | 0; V.land = V.w > V.h * 1.05; R.sky.size();
+  if (V.land) { V.s = Math.min((V.w - 150) / H, (V.h - 12) / W); V.ox = 70 + (V.w - 150 - H * V.s) / 2; V.oy = (V.h - W * V.s) / 2; }
+  else { V.s = Math.min((V.w - 4) / W, (V.h - 158) / H); V.ox = (V.w - W * V.s) / 2; V.oy = 72 + (V.h - 158 - H * V.s) / 2; }
+};
+// якщо кадри повільні, трохи зменшуємо деталізацію
+let slow = 0; D.q = 1; D.pace = dt => { slow = slow * .97 + (dt > .036 ? .03 : 0); if (slow > .6 && D.q > .6) { slow = 0; D.q -= .2; R.sky.q -= .2; D.fit(); } };
+D.clear = () => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); };
+D.world = (px, py) => { const a = (px - V.ox) / V.s, b = (py - V.oy) / V.s; return V.land ? { x: b, y: H - a } : { x: a, y: b }; };
+const X = o => V.land ? H - o.y : o.x, Y = o => V.land ? o.x : o.y, ang = a => V.land ? a + Math.PI / 2 : a;
+D.X = X; D.Y = Y;
+
+// ---------- заготовки ----------
+const cache = {}, once = (k, f) => cache[k] || (cache[k] = f()), rnd = R.rng(11);
+const lin = (q, x0, y0, x1, y1, ...s) => { const g = q.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => g.addColorStop(i / (s.length - 1), c)); return g; };
+const rad = (q, a, b, r0, r1, ...s) => { const g = q.createRadialGradient(a, b, r0, a, b, r1); s.forEach(([k, c]) => g.addColorStop(k, c)); return g; };
+const glow = col => once('g' + col, () => { const s = mk(64), q = s.getContext('2d'); q.fillStyle = rad(q, 32, 32, 0, 32, [0, col], [.18, col + 'd0'], [.45, col + '50'], [1, col + '00']); q.fillRect(0, 0, 64, 64); return s; });
+// куля зорі: глибокий косий градієнт, внутрішнє світло, тонкий неоновий обідок
+const orb = c => once('o' + c[1], () => {
+  const s = mk(260), q = s.getContext('2d'); q.translate(130, 130); q.save(); q.beginPath(); q.arc(0, 0, 96, 0, TAU); q.clip();
+  q.fillStyle = lin(q, -60, -90, 50, 96, c[0], c[1], c[2]); q.fillRect(-100, -100, 200, 200);
+  q.fillStyle = rad(q, 34, 44, 0, 92, [0, c[2]], [.6, c[2] + '70'], [1, c[2] + '00']); q.fillRect(-100, -100, 200, 200);
+  q.fillStyle = rad(q, -36, -42, 0, 96, [0, '#ffffffd0'], [.25, c[0] + 'b0'], [1, c[0] + '00']); q.fillRect(-100, -100, 200, 200);
+  q.globalCompositeOperation = 'lighter'; q.fillStyle = rad(q, 52, 66, 0, 58, [0, c[1] + 'e0'], [1, c[1] + '00']); q.fillRect(-100, -100, 200, 200); q.restore();
+  q.lineWidth = 5; q.strokeStyle = lin(q, -70, -70, 70, 70, '#ffffff', c[0], c[1], c[0]); q.beginPath(); q.arc(0, 0, 95, 0, TAU); q.stroke(); return s;
+});
+// плинне світло всередині кулі, обертається поверх неї
+const swirl = once('swirl', () => { const s = mk(200), q = s.getContext('2d'); q.translate(100, 100); q.lineCap = 'round'; for (let i = 0; i < 34; i++) { const r = 22 + rnd() * 62, a = rnd() * TAU, l = .5 + rnd() * 1.7, e = 4 + rnd() * 12; q.globalAlpha = .025 + rnd() * .05; q.strokeStyle = '#fff'; for (const k of [1, .6, .3]) { q.lineWidth = e * k; q.beginPath(); q.arc(0, 0, r, a, a + l); q.stroke(); } } return s; });
+D.skin = 'glass'; D.bee = (c, f) => R.bees.top(D.skin, c, f); D.glow = glow; D.orb = orb;
+D.putBee = (b, z) => x.drawImage(b, -z * 1.5, -z / 2, z * 150 / 72, z);
+
+// ---------- зоряний пил ----------
+const DUST = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), p: Math.random() * TAU })); let shoot = null, shootT = 4;
+D.dust = (t, dt, col, shift = 0) => {
+  x.setTransform(V.d, 0, 0, V.d, 0, 0); x.globalCompositeOperation = 'lighter';
+  for (const s of DUST) { const k = .2 + s.z * .8, px = ((s.x + t * .002 * k + 9) % 1) * V.w, py = (((s.y + shift * .1 * k - t * .003 * k) % 1) + 1) % 1 * V.h, tw = .5 + .5 * Math.sin(t * (.6 + s.z * 1.6) + s.p), r = s.z > .86 ? 11 : 1.6 + s.z * 2.6; x.globalAlpha = (.25 + .6 * tw) * (s.z > .86 ? .8 : .9); x.drawImage(glow(s.z > .7 ? col : '#ffffff'), px - r, py - r, r * 2, r * 2); }
+  if (!D.calm && (shootT -= dt) < 0) { shootT = 5 + Math.random() * 8; shoot = { x: Math.random() * V.w, y: Math.random() * V.h * .4, a: .5 + Math.random() * .5, t: 0 }; }
+  if (shoot) { shoot.t += dt * 1.3; const q = shoot.t; if (q > 1) shoot = null; else { const l = 330 * q, c = Math.cos(shoot.a), s = Math.sin(shoot.a), a = shoot.x + c * l, b = shoot.y + s * l, k = 110 * Math.sin(q * Math.PI); x.globalAlpha = Math.sin(q * Math.PI); x.strokeStyle = lin(x, a, b, a - c * k, b - s * k, '#ffffff', '#ffffff00'); x.lineWidth = 2; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, b); x.lineTo(a - c * k, b - s * k); x.stroke(); } }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+};
+
+// ---------- частинки ----------
+let fx = []; const add = o => { if (fx.length < 420) fx.push(o); }; D.reset = () => { fx = []; };
+const burst = D.burst = (px, py, col, n, sp, sz = 7) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.3 + Math.random()); add({ k: 'dot', x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, l: .35 + Math.random() * .55, c: col, r: sz * (.6 + Math.random()) }); } };
+const kick = (c, a, m) => { const k = c.kick || (c.kick = []); if (k.length > 7) k.shift(); k.push({ a, t: 0, m }); };
+D.event = (g, e) => {
+  const c = e.c;
+  if (e.e === 'hit') { kick(c, e.a, .17); burst(c.x + Math.cos(e.a) * c.r, c.y + Math.sin(e.a) * c.r, D.pal(g, e.o)[1], 2, 120, 9); }
+  else if (e.e === 'dent') { kick(c, e.a, .05); burst(c.x + Math.cos(e.a) * (c.r + 18), c.y + Math.sin(e.a) * (c.r + 18), '#dfe6ff', 2, 190, 7); }
+  else if (e.e === 'plot') { if (c.o === 1) add({ k: 'plot', x: c.x, y: c.y, c, from: e.from, col: D.pal(g, e.o)[1], t: 0, l: Math.max(.5, e.l) }); }
+  else if (e.e === 'prize') { D.say(c.x, c.y - c.r - 40, 'Нектар!', '#ffe066'); for (let i = 0; i < 3; i++) add({ k: 'ring', o: c, r: c.r + 260, t: -i * .16, l: .9, c: i % 2 ? '#ffffff' : '#ffd24d', w: 12, g: -240 }); }
+  else if (e.e === 'prizewon') { const p = D.pal(g, e.o); if (e.o) D.say(c.x, c.y - c.r - 40, '+' + R.PRIZE, p[0], 1.2); burst(c.x, c.y, e.o ? p[1] : '#8f9ad6', 34, 460, 16); add({ k: 'ring', o: c, r: c.r, t: 0, l: 1, c: '#ffe066', w: 20, g: 190 }); }
+  else if (e.e === 'rage') { const p = D.pal(g, e.o); for (const q of g.cells) if (q.o === e.o) { D.say(q.x, q.y - q.r - 30, 'Ва-банк!', p[0]); add({ k: 'ring', o: q, r: q.r, t: 0, l: .9, c: p[1], w: 18, g: 160 }); } }
+  else if (e.e === 'join') kick(c, e.a, .07);
+  else if (e.e === 'send') { kick(c, Math.atan2(e.to.y - c.y, e.to.x - c.x), -.22); add({ k: 'ring', o: c, r: c.r, t: 0, l: .5, c: D.pal(g, c.o)[0], w: 6, g: 40 }); }
+  else if (e.e === 'take') { c.flip = 0; c.was = e.was; const p = D.pal(g, e.o); add({ k: 'ring', o: c, r: c.r * .8, t: 0, l: .9, c: p[1], w: 16, g: 150 }); add({ k: 'ring', o: c, r: c.r * .6, t: -.12, l: .9, c: '#ffffff', w: 5, g: 200 }); burst(c.x, c.y, p[1], 24, 360, 15); burst(c.x, c.y, p[0], 10, 260, 10); }
+  else if (e.e === 'grow' || e.e === 'rise') { const p = D.pal(g, c.o); for (let i = 0; i < 3; i++) add({ k: 'ring', o: c, r: c.r + 120, t: -i * .12, l: .7, c: i % 2 ? '#ffffff' : p[0], w: 8, g: -120 }); burst(c.x, c.y, p[0], 18, 240, 12); }
+  else if (e.e === 'clash') burst(e.x, e.y, D.pal(g, Math.random() < .5 ? e.o : e.p)[1], 3, 140, 9);
+  else if (e.e === 'shot') { add({ k: 'line', x: c.x, y: c.y, x2: e.x, y2: e.y, t: 0, l: .28, c: D.pal(g, c.o)[0] }); burst(e.x, e.y, D.pal(g, e.o)[1], 5, 160, 10); }
+  else if (e.e === 'eat') { if (Math.random() < .5) burst(e.x, e.y, '#ffd9a0', 2, 60, 8); e.z.fed = 1; }
+  else if (e.e === 'nova') { const col = e.was ? '#ff9ae0' : D.pal(g, c.o)[0], z = e.was ? 220 : R.NOVA; for (let i = 0; i < 3; i++) add({ k: 'ring', o: c, r: c.r * .5, t: -i * .09, l: .9, c: i === 1 ? '#ffffff' : col, w: 22 - i * 6, g: z - c.r * .5 }); burst(c.x, c.y, '#ffb04d', 26, 620, 15); }
+  else if (e.e === 'warp') { e.z.fed = 1; if (Math.random() < .4) burst(e.z.x, e.z.y, '#ffffff', 2, 160, 8); }
+  else if (e.e === 'pick') { burst(e.x, e.y, GIFT[e.d.kind][0], 26, 420, 15); D.say(e.x, e.y, { bees: 'Підмога!', energy: 'Енергія!', ice: 'Мороз!' }[e.d.kind], GIFT[e.d.kind][0]); add({ k: 'ring', o: { x: e.x, y: e.y }, r: 30, t: 0, l: .8, c: '#ffffff', w: 10, g: 150 }); }
+  else if (e.e === 'combo') D.say(c.x, c.y - c.r - 30, 'Серія ×' + e.n, ['#ffe066', '#ffb04d', '#ff7ab0', '#cf8dff'][Math.min(3, e.n - 2)], Math.min(1.5, .9 + e.n * .1));
+  else if (e.e === 'warn') { const col = D.pal(g, 2)[1]; for (let i = 0; i < 5; i++) add({ k: 'ring', o: c, r: c.r + 190, t: -i * .5, l: .5, c: i % 2 ? '#ffffff' : col, w: 9, g: -180 }); }
+  else if (e.e === 'cast') { const col = D.pal(g, 2)[1]; for (const q of e.to ? [c, e.to] : g.cells.filter(q => q.o === 2)) { add({ k: 'ring', o: q, r: q.r, t: 0, l: 1, c: col, w: 16, g: 130 }); burst(q.x, q.y, col, 14, 300, 13); } }
+  else if (e.e === 'skill') { const col = ['#ffe75e', '#8dfff0', '#ff8ad0'][e.id]; for (const q of g.cells) if (q.o === 1) { add({ k: 'ring', o: q, r: q.r, t: 0, l: 1, c: col, w: 12, g: 90 }); burst(q.x, q.y, col, 10, 240, 12); } }
+};
+D.say = (px, py, s, col, z = 1) => add({ k: 'txt', x: px, y: py, s, c: col, z, t: 0, l: 1.3 });
+function particles(dt) {
+  let k = 0; x.globalCompositeOperation = 'lighter'; for (const p of fx) {
+    p.t += dt; if (p.t >= p.l) continue; fx[k++] = p; if (p.t < 0) continue; const q = p.t / p.l;
+    if (p.k === 'dot') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 2.4 * dt; p.vy *= 1 - 2.4 * dt; const r = p.r * (1 - q) * 2.2; x.globalAlpha = 1 - q * q; x.drawImage(glow(p.c), X(p) - r, Y(p) - r, r * 2, r * 2); }
+    else if (p.k === 'ring') { const e = 1 - (1 - q) ** 3; x.globalAlpha = 1 - q; x.strokeStyle = p.c; for (const m of [2.6, 1]) { x.globalAlpha = (1 - q) * (m > 1 ? .25 : .95); x.lineWidth = (p.w * (1 - q) + 1) * m; x.beginPath(); x.arc(X(p.o), Y(p.o), Math.max(1, p.r + p.g * e), 0, TAU); x.stroke(); } }
+    else if (p.k === 'plot') { // суперник цілиться: нитки збігаються на зорі
+      const T = p.c, a = Math.min(1, q * 5) * (1 - q * .35), R1 = T.r + 34 + 90 * (1 - q) ** 2; x.lineCap = 'round'; x.strokeStyle = p.col; x.lineWidth = 5; x.setLineDash([4, 20]); x.lineDashOffset = -p.t * 190; x.globalAlpha = a * .8; for (const f of p.from) { const d = Math.hypot(T.x - f.x, T.y - f.y) || 1, F = { x: f.x + (T.x - f.x) / d * f.r, y: f.y + (T.y - f.y) / d * f.r }, E = { x: T.x - (T.x - f.x) / d * (T.r + 30), y: T.y - (T.y - f.y) / d * (T.r + 30) }; x.beginPath(); x.moveTo(X(F), Y(F)); x.lineTo(X(E), Y(E)); x.stroke(); } x.setLineDash([]);
+      x.globalAlpha = a; x.lineWidth = 8; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc(X(T), Y(T), R1, p.t * 1.4 + i * TAU / 4, p.t * 1.4 + i * TAU / 4 + .5); x.stroke(); } }
+    else if (p.k === 'txt') { x.globalCompositeOperation = 'source-over'; const e = Math.min(1, q * 7), z = p.z * (e < 1 ? .5 + .65 * e : 1.15 - Math.min(.15, (q - .143) * 1.2)); x.save(); x.font = '800 46px Unbounded,Nunito'; x.textAlign = 'center'; x.textBaseline = 'middle'; const hw = x.measureText(p.s).width / 2 * z + 12, W0 = V.land ? H : W; x.translate(Math.max(hw, Math.min(W0 - hw, X(p))), Math.max(50, Y(p)) - q * 60); x.scale(z, z); x.globalAlpha = Math.min(1, (1 - q) * 2.4); x.lineJoin = 'round'; x.lineWidth = 12; x.strokeStyle = '#12062e'; x.strokeText(p.s, 0, 0); x.fillStyle = p.c; x.fillText(p.s, 0, 0); x.restore(); x.globalCompositeOperation = 'lighter'; }
+    else { const b = { x: p.x2, y: p.y2 }; x.lineCap = 'round'; for (const [m, c] of [[16, p.c], [5, '#ffffff']]) { x.globalAlpha = (1 - q) * (m > 9 ? .4 : 1); x.strokeStyle = c; x.lineWidth = m * (1 - q) + 1; x.beginPath(); x.moveTo(X(p), Y(p)); x.lineTo(X(b), Y(b)); x.stroke(); } }
+  }
+  fx.length = k; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+}
+
+// ---------- зорі ----------
+const PN = 30, PX = new Float32Array(PN), PY = new Float32Array(PN); let glass = null;
+function membrane(c, t, dt) {
+  if (c.kick) { let k = 0; for (const p of c.kick) { p.t += dt; if (p.t < 1.1) c.kick[k++] = p; } c.kick.length = k; }
+  const s = c.i * 1.7, b = .014;
+  for (let i = 0; i < PN; i++) {
+    const a = i / PN * TAU; let r = 1 + b * Math.sin(2 * a + t * 1.1 + s) + b * .8 * Math.sin(3 * a - t * 1.5 + s * 2);
+    if (c.kick) for (const p of c.kick) { let d = a - ang(p.a); d = Math.atan2(Math.sin(d), Math.cos(d)); r -= p.m * Math.exp(-d * d * 5) * Math.cos(p.t * 17) * Math.exp(-p.t * 4.6); r += p.m * .22 * Math.cos(2 * d) * Math.sin(p.t * 13) * Math.exp(-p.t * 3.5); }
+    PX[i] = Math.cos(a) * 100 * r; PY[i] = Math.sin(a) * 100 * r;
+  }
+  x.beginPath(); x.moveTo((PX[PN - 1] + PX[0]) / 2, (PY[PN - 1] + PY[0]) / 2); for (let i = 0; i < PN; i++) { const j = (i + 1) % PN; x.quadraticCurveTo(PX[i], PY[i], (PX[i] + PX[j]) / 2, (PY[i] + PY[j]) / 2); } x.closePath();
+}
+const circ = (r, a = 0, b = TAU) => { x.beginPath(); x.arc(0, 0, r, a, b); x.stroke(); };
+const LOOK = { pulsar: '#ff6ad5', crystal: '#7fe9ff', comet: '#fff3a8', guard: '#ff5a5a', sun: '#ffb02e', nova: '#ff5a3d' };
+const ray = col => once('ray' + col, () => { const s = mk(64, 200), q = s.getContext('2d'); q.fillStyle = lin(q, 0, 200, 0, 0, col + 'e0', col + '60', col + '00'); q.beginPath(); q.moveTo(26, 200); q.lineTo(0, 0); q.lineTo(64, 0); q.lineTo(38, 200); q.fill(); return s; });
+const gem = once('gem', () => { const s = mk(80, 110), q = s.getContext('2d'); q.translate(40, 55); q.lineJoin = 'round'; const f = (c, ...p) => { q.fillStyle = c; q.beginPath(); p.forEach(([a, b]) => q.lineTo(a, b)); q.closePath(); q.fill(); }; f('#2a6ae0', [0, -48], [28, -8], [18, 46], [-18, 46], [-28, -8]); f('#b8fbff', [0, -48], [-28, -8], [-6, -2]); f('#5fd4ff', [0, -48], [28, -8], [-6, -2]); f('#eaffff', [-28, -8], [-6, -2], [-18, 46]); f('#3f8cf0', [-6, -2], [28, -8], [18, 46], [-18, 46]); q.strokeStyle = '#dffcff'; q.lineWidth = 3; q.beginPath(); [[0, -48], [28, -8], [18, 46], [-18, 46], [-28, -8]].forEach(([a, b]) => q.lineTo(a, b)); q.closePath(); q.stroke(); return s; });
+function under(g, c, t) { // ознака типу зорі, видно під оболонкою
+  const r = c.r, col = LOOK[c.kind]; if (!col) return; x.lineCap = 'round';
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow(col), -r * 2.1, -r * 2.1, r * 4.2, r * 4.2); x.globalAlpha = 1;
+  if (c.kind === 'pulsar') { const im = ray(col); for (let i = 0; i < 2; i++) { x.save(); x.rotate(t * .9 + c.i + i * Math.PI); x.drawImage(im, -r * .55, -r * 2.05, r * 1.1, r * 1.4); x.restore(); } for (let i = 0; i < 2; i++) { const q = (t * .55 + i * .5 + c.i * .3) % 1; x.globalAlpha = (1 - q) * .9; x.strokeStyle = col; x.lineWidth = 6 * (1 - q) + 1; circ(r * (1 + q * .75)); } }
+  else if (c.kind === 'comet') { x.strokeStyle = col; x.globalAlpha = .3; x.lineWidth = 2; circ(r * 1.28); for (let i = 0; i < 3; i++) { const a = t * 2.3 + c.i + i * TAU / 3; for (let k = 0; k < 12; k++) { x.globalAlpha = (1 - k / 12) * .85; x.lineWidth = 9 * (1 - k / 12) + 1; circ(r * 1.28, a - k * .085 - .09, a - k * .085); } x.globalAlpha = 1; x.drawImage(glow('#ffffff'), Math.cos(a) * r * 1.28 - 17, Math.sin(a) * r * 1.28 - 17, 34, 34); } }
+  else if (c.kind === 'guard') { if (c.o) { const p = D.pal(g, c.o); x.globalAlpha = .13; x.fillStyle = p[1]; x.beginPath(); x.arc(0, 0, R.guard(g, c), 0, TAU); x.fill(); x.globalAlpha = .7; x.strokeStyle = p[0]; x.lineWidth = 2.5; x.setLineDash([4, 18]); x.lineDashOffset = -t * 30; circ(R.guard(g, c)); x.setLineDash([]); x.globalAlpha = 1; } x.save(); x.rotate(-t * .5); for (let i = 0; i < 4; i++) { x.rotate(TAU / 4); x.fillStyle = lin(x, 0, -r * 1.05, 0, -r * 1.52, col, '#ffffff'); x.beginPath(); x.moveTo(-r * .26, -r * 1.06); x.lineTo(0, -r * 1.52); x.lineTo(r * .26, -r * 1.06); x.quadraticCurveTo(0, -r * 1.18, -r * .26, -r * 1.06); x.fill(); } x.restore(); x.strokeStyle = col; x.lineWidth = 3; circ(r * 1.13); }
+  else if (c.kind === 'sun') { if (c.o) { x.globalAlpha = .35; x.strokeStyle = col; x.lineWidth = 3; x.setLineDash([2, 20]); x.lineDashOffset = t * 22; circ(R.AURA * (.98 + .02 * Math.sin(t * 2))); x.setLineDash([]); } x.save(); x.rotate(t * .16); const im = ray(col); for (let i = 0; i < 12; i++) { x.rotate(TAU / 12); const l = r * (.62 + .16 * Math.sin(t * 2.2 + i * 2.1)); x.globalAlpha = .95; x.drawImage(im, -r * .2, -r * .92 - l, r * .4, l); } x.restore(); }
+  else if (c.kind === 'nova') { // що ближче спалах, то яскравіша корона
+    const q = c.o ? 1 - c.cd / R.NOVAT : .15, im = ray(col); if (c.o) { x.globalAlpha = .18 + q * .3; x.strokeStyle = col; x.lineWidth = 3; x.setLineDash([12, 16]); circ(R.NOVA); x.setLineDash([]); }
+    for (let i = 0; i < 9; i++) { x.save(); x.rotate(i * TAU / 9 - t * .3); const l = r * (.35 + q * .75 + .12 * Math.sin(t * 5 + i * 1.7)); x.globalAlpha = .5 + q * .5; x.drawImage(im, -r * .3, -r * .9 - l, r * .6, l); x.restore(); } x.globalAlpha = 1; x.strokeStyle = '#fff3d0'; x.lineCap = 'round'; x.lineWidth = 7; circ(r * 1.16, -Math.PI / 2, -Math.PI / 2 + TAU * q); }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  if (c.kind === 'crystal') { x.save(); x.rotate(t * .09 + c.i); for (let i = 0; i < 8; i++) { x.rotate(TAU / 8); const k = i % 2 ? .5 : .64; x.drawImage(gem, -r * k * .36, -r * (1 + k * .72), r * k * .72, r * k); } x.restore(); }
+}
+const ease = v => v >= 1 ? 1 : 1 + 2.3 * (v - 1) ** 3 + 1.3 * (v - 1) ** 2;
+function star(g, c, t, dt) {
+  const e = D.calm ? 1 : ease(Math.max(0, Math.min(1, g.t * 2.2 - c.i * .07))); if (e <= 0) return;
+  if (c.flip < 1) c.flip = Math.min(1, c.flip + dt * 2.6); const flip = c.flip ?? 1, p = D.pal(g, c.o), r = c.r, lv = g.lv;
+  x.save(); x.translate(X(c), Y(c)); x.scale(e, e);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = c.o ? .55 + .06 * Math.sin(t * 2 + c.i) : .22; x.drawImage(glow(p[1]), -r * 2.3, -r * 2.3, r * 4.6, r * 4.6); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  under(g, c, t);
+  if (D.sel && D.sel.has(c)) { x.strokeStyle = '#ffffff'; x.lineCap = 'round'; x.lineWidth = 6; for (let i = 0; i < 4; i++) circ(r + 18, t * 1.4 + i * TAU / 4, t * 1.4 + i * TAU / 4 + .95); }
+  if (D.aim === c) { x.globalAlpha = .55 + .35 * Math.sin(t * 9); x.strokeStyle = '#fff'; x.lineWidth = 9; circ(r + 12); x.globalAlpha = 1; }
+  if (c.i === lv.goal && lv.mode === 'hold') hold(g, c, t); if (c.arm) plates(c, t); if (c.ring) shield(g, c, p);
+  const dawn = document.body.dataset.ui === 'dawn'; x.save(); x.scale(r / 100, r / 100); membrane(c, t, dt);
+  glass = glass || rad(x, 0, 0, 30, 104, [0, 'rgba(6,4,26,.62)'], [.62, 'rgba(8,6,34,.5)'], [.88, 'rgba(120,130,220,.16)'], [1, 'rgba(255,255,255,.5)']);
+  if (dawn) { x.fillStyle = '#05021060'; x.fill(); x.globalAlpha = .5; x.lineWidth = 1.8; x.strokeStyle = p[1]; x.stroke(); x.globalAlpha = 1; } else { x.fillStyle = glass; x.fill(); x.lineWidth = 9; x.globalAlpha = .35; x.strokeStyle = p[1]; x.stroke(); x.globalAlpha = 1; x.lineWidth = 3.6; x.strokeStyle = once('rim' + p[1], () => lin(x, -80, -80, 80, 80, '#ffffff', p[0], p[1], p[2], p[0])); x.stroke(); }
+  const guard = c.o === 1 ? Math.max(g.wax, c.safe - g.t) : c.o === 2 ? g.shell - g.t : 0; if (guard > 0) { x.globalCompositeOperation = 'lighter'; x.strokeStyle = c.o === 1 ? '#8dfff0' : '#d8ff8a'; for (const m of [22, 8]) { x.lineWidth = m; x.globalAlpha = Math.min(1, guard) * (m > 9 ? .35 : .95); x.stroke(); } x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  const veil = g.mod.has('dark') && c.o !== 1, full = veil ? .55 : Math.min(1.15, c.n / c.cap), kr = (dawn ? 52 + 17 * Math.sqrt(full) : 42 + 24 * Math.sqrt(full)) * (1 + .018 * Math.sin(t * 2.6 + c.i)), k = kr * (dawn ? 160 : 130) / 96, body = q => x.drawImage(dawn ? R.eclipse(q, q === R.COL[0] ? .35 : 1, 1) : orb(q), -k, -k, k * 2, k * 2);
+  if (flip < 1 && c.was != null) { body(D.pal(g, c.was)); x.save(); x.beginPath(); x.arc(0, 0, kr * 1.3 * flip, 0, TAU); x.clip(); body(p); x.restore(); } else body(p);
+  if (!dawn) { x.save(); x.rotate(t * .5 * (c.i % 2 ? 1 : -1)); x.drawImage(swirl, -kr, -kr, kr * 2, kr * 2); x.restore(); }
+  if (c.nap > g.t || c.o > 1 && g.ice > g.t) { x.globalAlpha = .55; x.fillStyle = c.o > 1 ? '#bfefff' : '#2a1650'; x.beginPath(); x.arc(0, 0, kr, 0, TAU); x.fill(); x.globalAlpha = 1; for (let i = 0; i < 3; i++) { const q = (t * .4 + i / 3) % 1; x.globalAlpha = Math.sin(q * Math.PI); x.drawImage(glow(c.o > 1 ? '#ffffff' : '#c79aff'), Math.sin(q * 5 + i * 2) * 40 - 22, 30 - q * 150 - 22, 44, 44); } x.globalAlpha = 1; }
+  if (c.o && !veil) { x.strokeStyle = p[0]; x.lineWidth = 5; x.lineCap = 'round'; circ(82, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, full)); }
+  // супутники показують рівень зорі
+  for (let i = 1; i < c.lvl; i++) { const q = 112 + i * 9, a = t * (1.1 - i * .3) * (i % 2 ? 1 : -1) + i * 2; x.strokeStyle = p[0]; x.globalAlpha = .45; x.lineWidth = 2; circ(q); x.globalAlpha = 1; const mx = Math.cos(a) * q, my = Math.sin(a) * q, z = 26; x.drawImage(glow(p[0]), mx - z, my - z, z * 2, z * 2); x.fillStyle = '#fff'; x.beginPath(); x.arc(mx, my, 8, 0, TAU); x.fill(); }
+  x.restore();
+  if (c.i === lv.goal && lv.mode === 'king' && c.o > 1) crown(r);
+  // у скляному стилі цифри тонкі й дрібніші, а замість обведення темний колір на світлих зорях і білий на темних
+  const thin = document.body.dataset.ui !== 'space'; x.font = thin ? `500 ${Math.max(29, r * .37)}px Digits,Nunito,sans-serif` : `900 ${Math.max(34, r * .5)}px Nunito,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = thin ? 5 : 7; const ink = thin && !dawn && p !== R.COL[3] && p !== R.COL[4]; x.strokeStyle = thin ? ink ? p[0] + '66' : '#0a062466' : c.o ? p[2] : '#1c1f4a'; const s = veil ? '?' : Math.max(0, Math.floor(c.n)); x.strokeText(s, 0, r * .03); x.fillStyle = ink ? '#160a2e' : '#fff'; x.fillText(s, 0, r * .03);
+  x.restore();
+}
+// бульбашка «виростити» над вибраною зорею
+D.growAt = c => ({ x: X(c), y: Y(c) - c.r - 52 }); D.canGrow = (g, c) => c.o === 1 && c.lvl < 3 && c.n >= R.price(g, c) + 1;
+function growTag(g, c, t) { const p = D.growAt(c), on = D.canGrow(g, c), k = on ? 1 + .06 * Math.sin(t * 6) : .9; x.save(); x.translate(p.x, p.y); x.scale(k, k); x.globalAlpha = on ? 1 : .6; x.beginPath(); x.roundRect(-62, -34, 124, 68, 34); x.fillStyle = on ? once('gt', () => lin(x, 0, -34, 0, 34, '#ffdc82', '#ffb84a')) : '#2a2f66'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#ffffff70'; x.stroke(); x.fillStyle = on ? '#33200a' : '#c8ceff'; x.beginPath(); x.moveTo(-32, -18); x.lineTo(-14, 4); x.lineTo(-25, 4); x.lineTo(-25, 18); x.lineTo(-39, 18); x.lineTo(-39, 4); x.lineTo(-50, 4); x.fill(); x.font = '900 40px Nunito,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(R.price(g, c), 20, 3); x.restore(); }
+function crown(r) { x.save(); x.translate(0, -r * 1.06); x.scale(r / 90, r / 90); x.lineJoin = 'round'; x.beginPath(); [[-34, 14], [-40, -26], [-18, -8], [0, -38], [18, -8], [40, -26], [34, 14]].forEach(([a, b]) => x.lineTo(a, b)); x.closePath(); x.lineWidth = 7; x.strokeStyle = '#3a0630'; x.stroke(); x.fillStyle = lin(x, 0, -36, 0, 14, '#fff6a8', '#ffb02e', '#ff3d7a'); x.fill(); x.restore(); }
+function hold(g, c, t) { const q = c.r + 32; x.lineCap = 'round'; x.lineWidth = 14; x.strokeStyle = '#06041ab0'; circ(q); x.lineWidth = 5; x.strokeStyle = '#ffffff'; x.setLineDash([3, 17]); x.lineDashOffset = -t * 24; circ(q); x.setLineDash([]); const a = Math.min(1, g.hold[0] / g.lv.T), b = Math.min(1, g.hold[1] / g.lv.T / 1.5); x.lineWidth = 11; if (b > 0) { x.strokeStyle = D.pal(g, Math.max(2, c.o))[1]; x.beginPath(); x.arc(0, 0, q, -Math.PI / 2, -Math.PI / 2 - TAU * b, true); x.stroke(); } if (a > 0) { x.strokeStyle = R.COL[1][0]; circ(q, -Math.PI / 2, -Math.PI / 2 + TAU * a); } }
+
+// броня: шість пластин, гаснуть під ударами й відростають
+function plates(c, t) { const q = c.arm.v / c.arm.max * 6, r = c.r + 17; x.lineCap = 'butt'; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 - Math.PI / 2 + .07, k = Math.max(0, Math.min(1, q - i)); x.globalAlpha = .28; x.strokeStyle = '#7f8ac0'; x.lineWidth = 3; circ(r, a, a + TAU / 6 - .14); if (k > 0) { x.globalAlpha = k * .3; x.strokeStyle = '#9fb4ff'; x.lineWidth = 22; circ(r, a, a + TAU / 6 - .14); x.globalAlpha = .35 + k * .65; x.strokeStyle = '#e6ebff'; x.lineWidth = 9; circ(r, a, a + TAU / 6 - .14); } } x.globalAlpha = 1; x.lineCap = 'round'; }
+// обертовий щит із прогалиною
+function shield(g, c, p) { const r = R.shield(c), m = ang(R.spin(c, g.t)), a = m + c.ring.gap, b = m + TAU - c.ring.gap; x.lineCap = 'round'; x.globalCompositeOperation = 'lighter'; for (const [w, o] of [[26, .13], [12, .35], [5, 1]]) { x.lineWidth = w; x.globalAlpha = o; x.strokeStyle = w === 5 ? p[0] : p[1]; circ(r, a, b); } x.globalAlpha = 1; for (const k of [a, b]) x.drawImage(glow('#ffffff'), Math.cos(k) * r - 22, Math.sin(k) * r - 22, 44, 44); x.globalCompositeOperation = 'source-over'; }
+// нектарна зоря: промені та зворотний відлік
+function nectar(g, t) { const P = g.prize; if (!P) return; const c = P.c, q = Math.max(0, P.t - g.t) / R.PRIZET, r = c.r + (c.ring ? 74 : 44), p = c.o ? D.pal(g, c.o)[0] : '#ffe066'; x.save(); x.translate(X(c), Y(c)); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .5 + .15 * Math.sin(t * 5); x.drawImage(glow('#ffb02e'), -r * 2.2, -r * 2.2, r * 4.4, r * 4.4); const im = ray('#ffd24d'); for (let i = 0; i < 10; i++) { x.save(); x.rotate(t * .5 + i * TAU / 10); x.globalAlpha = .55; x.drawImage(im, -r * .16, -r * 1.7, r * .32, r * .75); x.restore(); } x.globalCompositeOperation = 'source-over'; x.lineCap = 'round'; x.globalAlpha = 1; x.strokeStyle = '#06041ab0'; x.lineWidth = 15; circ(r); x.strokeStyle = p; x.lineWidth = 8; circ(r, -Math.PI / 2, -Math.PI / 2 + TAU * q); x.restore(); }
+
+// ---------- перешкоди ----------
+// світлова заслона між двома вежами
+function beam(z, t) {
+  const u = R.shut(z, g0.t), next = (() => { let k = 0; while (k < 12 && R.shut(z, g0.t + k * .1) === u) k++; return k / 12; })(), w = R.WORLDS[g0.lv.w].c, A = { x: z.x - z.wx * z.r, y: z.y - z.wy * z.r }, B = { x: z.x + z.wx * z.r, y: z.y + z.wy * z.r }, P = (a, b) => { x.beginPath(); x.moveTo(X(a), Y(a)); x.lineTo(X(b), Y(b)); x.stroke(); };
+  x.save(); x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+  if (u) { const k = .55 + .45 * next; for (const [l, o, c] of [[46, .12, w[3]], [22, .35, w[3]], [7, 1, '#ffffff']]) { x.lineWidth = l; x.globalAlpha = o * k * (.9 + .1 * Math.sin(t * 21 + z.x)); x.strokeStyle = c; P(A, B); } }
+  else { x.lineWidth = 3; x.globalAlpha = .3 + (next < 1 ? .5 * (.5 + .5 * Math.sin(t * 24)) : 0); x.strokeStyle = w[4]; x.setLineDash([3, 22]); P(A, B); x.setLineDash([]); }
+  for (const e of [A, B]) { x.globalAlpha = u ? 1 : .55; x.drawImage(glow(w[4]), X(e) - 44, Y(e) - 44, 88, 88); } x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  for (const e of [A, B]) { x.fillStyle = '#0c0828'; x.strokeStyle = u ? '#ffffff' : w[4]; x.lineWidth = 4; x.beginPath(); for (let i = 0; i < 6; i++) x.lineTo(X(e) + Math.cos(i * TAU / 6) * 17, Y(e) + Math.sin(i * TAU / 6) * 17); x.closePath(); x.fill(); x.stroke(); } x.restore();
+}
+const puff = once('puff', () => { const s = mk(300), q = s.getContext('2d'); q.translate(150, 150); for (let i = 0; i < 44; i++) { const a = rnd() * TAU, d = 20 + rnd() * 75, r = 46 + rnd() * 34; q.fillStyle = rad(q, Math.cos(a) * d, Math.sin(a) * d, 0, r, [0, i % 3 ? '#8a6cff16' : '#4fd0ff18'], [1, '#b9a6ff00']); q.fillRect(-150, -150, 300, 300); } return s; });
+const shard = seed => once('sh' + seed, () => { const s = mk(240), q = s.getContext('2d'), f = R.rng(seed); q.translate(120, 120); q.lineJoin = 'round'; const P = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU + f() * .3, k = 84 + f() * 26; return [Math.cos(a) * k, Math.sin(a) * k]; }), C = [f() * 40 - 34, f() * 40 - 40]; P.forEach((p, i) => { const n = P[(i + 1) % 9], l = .5 - .5 * Math.sin(Math.atan2(p[1] + n[1], p[0] + n[0]) + .6); q.fillStyle = `hsl(${248 + l * 30},${38 + l * 14}%,${14 + l * 36}%)`; q.beginPath(); q.moveTo(...C); q.lineTo(...p); q.lineTo(...n); q.closePath(); q.fill(); q.strokeStyle = q.fillStyle; q.lineWidth = 1; q.stroke(); }); q.strokeStyle = lin(q, -90, -90, 90, 90, '#c8b8ff', '#7a5cff60', '#ff6ad5'); q.lineWidth = 4; q.beginPath(); P.forEach(p => q.lineTo(...p)); q.closePath(); q.stroke(); return s; });
+function zone(z, t, dt) {
+  if (z.kind === 'beam') return beam(z, t);
+  x.save(); x.translate(X(z), Y(z)); const r = z.r;
+  if (z.kind === 'mist') { x.globalCompositeOperation = 'lighter'; for (const m of [1, -1]) { x.save(); x.rotate(t * .12 * m + z.x); x.globalAlpha = .9; x.drawImage(puff, -r * 1.2, -r * 1.2, r * 2.4, r * 2.4); x.restore(); } }
+  else if (z.kind === 'rock') { x.globalAlpha = .4; x.drawImage(glow('#8a6cff'), -r * 2, -r * 2, r * 4, r * 4); x.globalAlpha = 1; x.rotate(Math.sin(t * .2 + z.x) * .25); x.drawImage(shard(z.x | 0), -r * 1.15, -r * 1.15, r * 2.3, r * 2.3); }
+  else if (z.kind === 'stream') { x.rotate(ang(Math.atan2(z.wy, z.wx))); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .3; x.drawImage(glow('#36e0e0'), -r * 1.35, -r * 1.35, r * 2.7, r * 2.7); x.lineCap = 'round'; for (let i = 0; i < 11; i++) { const q = (t * .6 + i * .37) % 1, y = (i / 10 - .5) * r * 1.7, w = Math.sqrt(Math.max(0, r * r - y * y)), px = (q * 2 - 1) * w; x.globalAlpha = .9 * Math.sin(q * Math.PI); x.strokeStyle = i % 2 ? '#8dfff0' : '#ffffff'; x.lineWidth = i % 2 ? 6 : 3.5; x.beginPath(); x.moveTo(px - 44, y); x.lineTo(px + 14, y); x.stroke(); if (i % 3 === 1) { x.beginPath(); x.moveTo(px - 2, y - 13); x.lineTo(px + 14, y); x.lineTo(px - 2, y + 13); x.stroke(); } } }
+  else if (z.kind === 'gate') { // брама: обруч, крізь який видно інше небо
+    const w = R.WORLDS[g0.lv.w].c, k = r * (1 + (z.fed = Math.max(0, (z.fed || 0) - dt * 3)) * .15); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .55; x.drawImage(glow(w[3]), -r * 2.1, -r * 2.1, r * 4.2, r * 4.2); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = rad(x, 0, 0, 0, k, [0, '#ffffff'], [.16, w[4]], [.5, w[3] + 'c0'], [.85, w[1]], [1, w[0]]); x.beginPath(); x.arc(0, 0, k, 0, TAU); x.fill(); x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) { const q = (t * .5 + i / 9) % 1, a = i * 2.4 + q * 4; x.globalAlpha = Math.sin(q * Math.PI); x.strokeStyle = i % 2 ? '#ffffff' : w[4]; x.lineWidth = 3; circ(k * (1 - q * .85), a, a + 1); } x.globalAlpha = 1; for (let i = 0; i < 6; i++) { const a = t * .8 + i * TAU / 6; x.strokeStyle = i % 2 ? w[4] : '#ffffff'; x.lineWidth = 7; circ(k * 1.14, a, a + .72); } x.lineWidth = 2; x.globalAlpha = .6; circ(k * 1.32); }
+  else { // чорна діра: диск, що закручує світло
+    z.fed = Math.max(0, (z.fed || 0) - dt * 2.5); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .3; x.drawImage(glow('#7a4dff'), -r, -r, r * 2, r * 2); x.lineCap = 'round';
+    for (let i = 0; i < 16; i++) { const q = 1 - (t * .28 + i / 16) % 1, a = i * 2.4 + (1 - q) * 5.5 + t * .4, k = 46 + q * (r - 46); x.globalAlpha = Math.min(1, (1 - q) * 1.6) * .8; x.strokeStyle = i % 3 ? '#ff9a4d' : '#8fe9ff'; x.lineWidth = 2 + (1 - q) * 5; circ(k, a, a + .5 + (1 - q) * .7); }
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; const k = 1 + z.fed * .16; x.save(); x.scale(k, k); x.fillStyle = '#03010c'; x.beginPath(); x.arc(0, 0, 42, 0, TAU); x.fill(); x.rotate(t * 1.3); for (const [w, a] of [[16, .3], [6, 1]]) { x.lineWidth = w; x.globalAlpha = a; x.strokeStyle = lin(x, -44, 0, 44, 0, '#fff0b0', '#ff7a2e', '#c03dff', '#8fe9ff'); circ(45); } x.restore();
+  }
+  x.restore();
+}
+const tail = col => once('t' + col, () => { const s = mk(192, 52), q = s.getContext('2d'); q.fillStyle = lin(q, 0, 0, 192, 0, col + '00', col + '90', '#ffffff'); q.beginPath(); q.moveTo(0, 26); q.quadraticCurveTo(140, 4, 184, 10); q.arc(182, 26, 16, -1.5, 1.5); q.quadraticCurveTo(140, 48, 0, 26); q.fill(); return s; }); D.tail = tail;
+// падучі зорі: подарунок у бульбашці з хвостом
+const GIFT = { bees: ['#ffe066', 'heart'], energy: ['#ff8ae0', 'bolt'], ice: ['#9aeaff', 'flash'] };
+function gifts(g, t) { for (const d of g.drops) { const [col, ic] = GIFT[d.kind], a = Math.atan2(Y({ x: d.x + d.vx, y: d.y + d.vy }) - Y(d), X({ x: d.x + d.vx, y: d.y + d.vy }) - X(d)), k = 1 + .07 * Math.sin(t * 7); x.save(); x.translate(X(d), Y(d)); x.save(); x.rotate(a); x.globalCompositeOperation = 'lighter'; x.drawImage(tail(col), -250, -46, 270, 92); x.restore(); x.globalCompositeOperation = 'lighter'; x.drawImage(glow(col), -95, -95, 190, 190); x.globalCompositeOperation = 'source-over'; x.scale(k, k); x.fillStyle = rad(x, -14, -16, 2, 46, [0, '#ffffff'], [.45, col], [1, '#2a1060']); x.beginPath(); x.arc(0, 0, 42, 0, TAU); x.fill(); x.lineWidth = 4; x.strokeStyle = '#ffffff'; x.stroke(); x.translate(-24, -24); x.scale(2, 2); x.fillStyle = '#1a0a48'; x.fill(once('gi' + ic, () => new Path2D(R.IC[ic]))); x.restore(); } }
+function swarm(g, t) {
+  const q = V.s * V.d, ox = V.ox * V.d, oy = V.oy * V.d, b = g.st.map((_, o) => [D.bee(D.pal(g, o), 0), D.bee(D.pal(g, o), 1)]);
+  if (g.boost > 0) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = .6; const s = glow('#ff5ab0'); for (const u of g.units) if (u.o === 1) x.drawImage(s, X(u) - 34, Y(u) - 34, 68, 68); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
+  const T = R.TRAIL[D.trail || 0][2], tails = T && T.map(tail);
+  for (const u of g.units) { const v = Math.hypot(u.vx, u.vy) || 1; let c = u.vx / v, s = u.vy / v; if (V.land) [c, s] = [-s, c]; x.setTransform(q * c, q * s, -q * s, q * c, X(u) * q + ox, Y(u) * q + oy); x.globalAlpha = u.t < u.h ? .42 : 1; if (tails && u.o === 1) x.drawImage(tails[(u.p * 9 | 0) % tails.length], -92, -13, 96, 26); D.putBee(b[u.o][(t * 20 + u.p * 9) & 1], 46); } x.globalAlpha = 1;
+}
+// світлова нитка від вибраних зір до пальця
+// бульбашка з числами: чи вистачить рою і скільки чужих летить на твою зорю
+const badge = (s, a, b, col) => { x.save(); x.font = '900 38px Nunito,system-ui'; const w = x.measureText(s).width / 2 + 22; x.translate(Math.max(w + 6, Math.min((V.land ? H : W) - w - 6, a)), b); x.beginPath(); x.roundRect(-w, -30, w * 2, 60, 30); x.fillStyle = '#0c0628e8'; x.fill(); x.lineWidth = 4; x.strokeStyle = col; x.stroke(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, 0, 2); x.restore(); };
+function alerts(g, t) {
+  if (g.over) return; const inc = new Map(); for (const u of g.units) if (u.o > 1 && u.to.o === 1) inc.set(u.to, (inc.get(u.to) || 0) + 1);
+  for (const [c, n] of inc) if (n > c.n) { const k = .5 + .5 * Math.sin(t * 8); x.save(); x.translate(X(c), Y(c)); x.globalAlpha = .45 + k * .5; x.strokeStyle = '#ff4d5e'; x.lineWidth = 9; circ(c.r + 22 + k * 8); x.restore(); if (D.aim !== c) badge('−' + n, X(c), Y(c) + c.r + 58, '#ff7a86'); }
+  const T = D.aim; if (!T || !D.sel || !D.sel.size) return; const from = [...D.sel].filter(c => c !== T && c.o === 1), n = from.reduce((a, c) => a + Math.floor(c.n * D.part), 0); if (!from.length || g.mod.has('dark') && T.o !== 1) return;
+  const b = Y(T) - T.r - 56 < 60 ? Y(T) + T.r + 60 : Y(T) - T.r - 56; if (T.o === 1) return badge('+' + n, X(T), b, '#ffe066'); const q = R.need(g, T, from); badge(`${n} із ${q}`, X(T), b, n >= q ? '#7dff9a' : n > q * .7 ? '#ffd24d' : '#ff7a86');
+}
+function threads(t) {
+  const P = D.ptr; if (!D.sel || !D.sel.size || !P) return; const e = D.aim || P; x.lineCap = 'round';
+  for (const c of D.sel) { if (c === D.aim) continue; const ax = X(c), ay = Y(c), bx = X(e), by = Y(e), d = Math.hypot(bx - ax, by - ay); if (d < c.r) continue; const nx = -(by - ay) / d, ny = (bx - ax) / d, k = d * .1, sx = ax + (bx - ax) / d * c.r, sy = ay + (by - ay) / d * c.r, G = lin(x, sx, sy, bx, by, '#ff3d9a', '#ff9d1e', '#ffe75e'); for (const [w, a] of [[24, .22], [9, .95], [3, 1]]) { x.lineWidth = w; x.globalAlpha = a; x.strokeStyle = w === 3 ? '#ffffff' : G; if (w === 3) { x.setLineDash([16, 26]); x.lineDashOffset = -t * 130; } x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo((ax + bx) / 2 + nx * k, (ay + by) / 2 + ny * k, bx, by); x.stroke(); } x.setLineDash([]); }
+  if (!D.aim) x.drawImage(glow('#ffe75e'), X(e) - 40, Y(e) - 40, 80, 80);
+}
+D.icon = (c, kind) => { // мініатюра зорі для довідки
+  const g = { lv: { foe: [], goal: -1 }, t: 9, wax: 0, shell: 0, ice: 0, r: {}, mod: new Set(), st: [0, 0] }, main = x, keep = [V.land, D.sel]; V.land = false; D.sel = null;
+  x = c.getContext('2d'); x.setTransform(.6, 0, 0, .6, 90, 90); star(g, { x: 0, y: 0, r: kind === 'ring' ? 62 : 80, kind: kind === 'arm' || kind === 'ring' ? 'star' : kind, ...(kind === 'arm' && { arm: { v: 4.4, max: 6 } }), ...(kind === 'ring' && { ring: { w: 0, p: -.8, gap: .6 } }), o: 1, n: 40, cap: 60, i: 1, lvl: 1, cd: 2, nap: 0, safe: 0 }, 1, 0); x = main; [V.land, D.sel] = keep;
+};
+let g0 = null; D.scene = (g, t, dt) => {
+  g0 = g;
+  R.sky.draw(t, g.lv.w, g.lv.w, 0, 1); D.clear(); D.dust(t, dt, R.WORLDS[g.lv.w].c[4]); const q = V.s * V.d, set = () => x.setTransform(q, 0, 0, q, V.ox * V.d, V.oy * V.d);
+  set(); for (const z of g.zones) zone(z, t, dt); nectar(g, t); for (const c of g.cells) star(g, c, t, dt);
+  swarm(g, t); set(); gifts(g, t); threads(t); alerts(g, t); particles(dt); if (!D.ptr && D.sel && D.sel.size === 1) { const [c] = D.sel; if (c.o === 1 && c.lvl < 3) growTag(g, c, t); } if (D.over) D.over(x, X, Y, t);
+};
+}

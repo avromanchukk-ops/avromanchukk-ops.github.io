@@ -1,0 +1,75 @@
+// Рій: кнопки. Об'ємна кнопка з рамкою, а всередині жива поверхня планети. Напис і знак лежать рівно.
+{
+const R = globalThis.R, TAU = Math.PI * 2, PAD = 24;
+// барви: світло, тіло, тінь, глибина; ink: колір напису й знака
+const LOOK = {
+  go: { c: ['#fff1b8', '#ffc84a', '#f58a2e', '#a83a4e'], ink: '#4a1a10', seed: 5, bands: 8, spot: 1 }, bh: { c: ['#c4fff0', '#46cfbf', '#1f7f9e', '#123a6a'], ink: '#0b3350', seed: 21, holes: 7 }, be: { c: ['#ffdcfb', '#d07cff', '#7d45ee', '#34168c'], ink: '#2c0f74', seed: 8, bands: 6 },
+  bt: { c: ['#ffe2b0', '#ff9458', '#e2435c', '#741a50'], ink: '#5a0f34', seed: 9, bands: 5, spot: 1 }, bd: { c: ['#dcf7ff', '#74ccff', '#3585e6', '#1a3c94'], ink: '#123a86', seed: 4, bands: 6 },
+};
+const ICON = { bh: 'M12 .8l1.900 3.900 4.300.6-3.100 3 .8 4.300L12 10.600l-3.900 2 .8-4.300-3.100-3 4.300-.6zM12 13l7.600 5.700-2 2.600L12 17.100l-5.600 4.200-2-2.600zM12 18.900l4.700 3.500-1.200 1.600h-7l-1.200-1.600z', bt: 'M6.200 3h11.600L23 9.400 12 22 1 9.400zM8.300 9.200L12 17.600l3.700-8.400zM7.500 5.200L4.600 8h3.300zM16.500 5.200L16.100 8h3.300z' };
+R.BUTTONS = { dawn: 'Світанок', glass: 'Скло', orbit: 'Орбіти', comb: 'Стільники', port: 'Ілюмінатори', planet: 'Планети' };
+// вигляд «Планети»: самі небесні тіла, знак намальовано на поверхні
+const BODY = { go: ['gold', 'play'], bt: ['ember', 'gem'], bh: ['rock', 'rank'], be: ['violet', 'inf'], bd: ['ice', 'day'] };
+// форма кнопки: на h відступаємо всередину
+const shape = (kind, w, h, i = 0) => {
+  const p = new Path2D(), a = w / 2 - i, b = h / 2 - i, wide = w > h * 1.2;
+  if (kind === 'comb') { const s = b * (wide ? .5 : .577), P = wide ? [[-a, 0], [-a + s, -b], [a - s, -b], [a, 0], [a - s, b], [-a + s, b]] : [[0, -b], [a, -b * .5], [a, b * .5], [0, b], [-a, b * .5], [-a, -b * .5]], n = P.length, r = Math.max(4, h * .17 - i * .6); const m = (u, v) => { const l = Math.hypot(v[0] - u[0], v[1] - u[1]), k = Math.min(.5, r / l); return [u[0] + (v[0] - u[0]) * k, u[1] + (v[1] - u[1]) * k]; }; P.forEach((q, k) => { const s0 = m(q, P[(k + n - 1) % n]), s1 = m(q, P[(k + 1) % n]); p[k ? 'lineTo' : 'moveTo'](...s0); p.quadraticCurveTo(...q, ...s1); }); p.closePath(); }
+  else p.roundRect(-a, -b, a * 2, b * 2, kind === 'port' ? Math.max(6, (wide ? h * .36 : h * .32) - i) : b);
+  return p;
+};
+// знак кнопки в полі 24×24, середина в 0,0
+const sign = (q, id) => { if (id === 'be') { q.lineWidth = 3.6; q.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, k = 12.6 / (1 + Math.sin(a) ** 2); q.lineTo(Math.cos(a) * k, Math.sin(a) * Math.cos(a) * k * 1.15); } q.closePath(); q.stroke(); } else { q.translate(-12, -12); q.fill(new Path2D(id === 'bd' ? R.IC.sun : ICON[id]), 'evenodd'); } };
+// вигляд «Скло»: тиха темна скляна кнопка й золота головна
+const glass = (cv, id, w, h, label) => {
+  const d = Math.min(3, devicePixelRatio || 1), W = w + PAD * 2, H = h + PAD * 2, q = cv.getContext('2d'), a = label ? w : Math.min(w, h) * .88, b = label ? h * .74 : a; cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px;margin:${-PAD}px`; q.scale(d, d); q.translate(W / 2, H / 2); q.lineCap = q.lineJoin = 'round'; q.beginPath(); q.roundRect(-a / 2, -b / 2, a, b, b / 2);
+  if (label) { q.shadowColor = '#ff9a3070'; q.shadowBlur = 20 * d; } q.fillStyle = label ? '#ffc45c' : '#0c0828b8'; q.fill(); q.shadowBlur = 0; if (!label) { q.strokeStyle = '#ffffff50'; q.lineWidth = 1.5; q.stroke(); }
+  q.fillStyle = q.strokeStyle = label ? '#2a1405' : '#ffffff'; if (label) { q.font = `600 ${h * .29}px Nunito`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(label, 0, h * .012); } else { const z = a * .4 / 24; q.scale(z, z); sign(q, id); }
+};
+R.button = (cv, id, style, w, h, label) => {
+  if (style === 'planet') { cv.style.cssText = `width:${w}px;height:${w}px`; return R.orb(cv, BODY[id][0], w, BODY[id][1]); }
+  if (style === 'dawn') return R.dawnButton(cv, w, h, label, q => sign(q, id));
+  if (style === 'glass') return glass(cv, id, w, h, label);
+  const L = LOOK[id], [lt, md, dk, dp] = L.c, d = Math.min(3, devicePixelRatio || 1), W = w + PAD * 2, H = h + PAD * 2, q = cv.getContext('2d'), f = R.rng(L.seed), port = style === 'port', wide = w > h * 1.2, lip = h * .075, rim = port ? h * .1 : h * .062;
+  cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px;margin:${-PAD}px`; q.scale(d, d); q.translate(W / 2, H / 2 - lip / 2); q.lineCap = q.lineJoin = 'round';
+  const lin = (x0, y0, x1, y1, ...s) => { const g = q.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => g.addColorStop(i / (s.length - 1), c)); return g; }, body = shape(style, w, h - lip), face = shape(style, w, h - lip, rim), in2 = shape(style, w, h - lip, rim + 1.5);
+  // орбіта: дальня половина ховається за кнопкою, ближня проходить поверх нижнього краю
+  const orbit = (a, b) => { if (style !== 'orbit' || !(wide || id === 'be' || id === 'bd')) return; q.save(); q.rotate(wide ? -.07 : -.3); for (const [k, lw, o] of [[1, 3, .95], [.955, 5, .4]]) { q.globalAlpha = o; q.strokeStyle = lt; q.lineWidth = lw * (wide ? 1 : .7); q.beginPath(); q.ellipse(0, h * .06, (w / 2 + PAD * (wide ? .8 : .34)) * k, h * (wide ? .3 : .2) * k, 0, a, b); q.stroke(); } q.restore(); };
+  orbit(Math.PI, TAU);
+  // м'яке сяйво під кнопкою, бічна грань і рамка
+  q.save(); q.shadowColor = port ? md + 'b0' : md + '90'; q.shadowBlur = 20 * d; q.fillStyle = dp; q.fill(body); q.restore(); q.save(); q.translate(0, lip); q.fillStyle = lin(0, 0, 0, h / 2, dk, dp); q.fill(body); q.restore();
+  q.fillStyle = port ? lin(-w * .3, -h / 2, w * .3, h / 2, '#f4f0ff', '#a79fd6', '#5a4f9a', '#cfc6f4', '#6c60ae') : lin(-w * .2, -h / 2, w * .2, h / 2, '#ffffff', lt, md, dk); q.fill(body); q.strokeStyle = '#ffffff90'; q.lineWidth = 1; q.stroke(body);
+  if (port) { q.fillStyle = '#3a3178'; const a = w / 2 - rim * .52, b = (h - lip) / 2 - rim * .52, P = wide ? [-.62, -.2, .2, .62].flatMap(k => [[a * k, -b], [a * k, b]]) : [[0, -b], [0, b], [-a, 0], [a, 0]]; for (const [X, Y] of P) { q.beginPath(); q.arc(X, Y, h * .018 + .7, 0, TAU); q.fill(); } }
+  // поверхня
+  q.save(); q.clip(face);
+  if (port) { // за склом космос і край планети
+    q.fillStyle = lin(0, -h / 2, 0, h / 2, '#0c0730', dp); q.fillRect(-w / 2, -h / 2, w, h); for (let i = 0; i < w / 5; i++) { q.globalAlpha = .3 + f() * .7; q.fillStyle = '#fff'; q.beginPath(); q.arc((f() - .5) * w, (f() - .65) * h, .4 + f() * .9, 0, TAU); q.fill(); } q.globalAlpha = 1; const r = wide ? w * .9 : h * .56, cy = wide ? r - h * .33 : h * .3; q.save(); q.shadowColor = lt; q.shadowBlur = 14 * d; q.fillStyle = md; q.beginPath(); q.arc(0, cy, r, 0, TAU); q.fill(); q.restore(); q.beginPath(); q.arc(0, cy, r, 0, TAU); q.clip();
+  }
+  q.fillStyle = lin(-w * .12, -h * .5, w * .12, h * .5, lt, md, dk); q.fillRect(-w / 2, -h / 2, w, h);
+  for (let i = 0; i < (L.bands || 0); i++) { const y = -h * .56 + (i + .5) * h * 1.05 / L.bands, t = h * (.035 + f() * .06), sag = h * (wide ? .13 : .2); q.globalAlpha = .24 + f() * .22; q.strokeStyle = i % 2 ? '#ffffff' : dk; q.lineWidth = t; q.beginPath(); q.moveTo(-w * .55, y - sag * .3); q.quadraticCurveTo(0, y + sag, w * .55, y - sag * .3); q.stroke(); }
+  if (L.spot) { q.globalAlpha = .35; const X = w * (wide ? .33 : .2), Y = h * .2; q.fillStyle = dk; q.beginPath(); q.ellipse(X, Y, h * .13, h * .07, -.12, 0, TAU); q.fill(); q.globalAlpha = .4; q.strokeStyle = lt; q.lineWidth = 1.5; q.beginPath(); q.ellipse(X, Y, h * .17, h * .1, -.12, 0, TAU); q.stroke(); }
+  for (let i = 0; i < (L.holes || 0); i++) { const a = i / L.holes * TAU + f() * .5, k = .34 + f() * .1, s = h * (.04 + f() * .05), X = Math.cos(a) * w * k, Y = Math.sin(a) * h * k; q.globalAlpha = .32; q.fillStyle = dp; q.beginPath(); q.arc(X, Y, s, 0, TAU); q.fill(); q.globalAlpha = .6; q.strokeStyle = lt; q.lineWidth = s * .22; q.beginPath(); q.arc(X, Y, s, .2, 2); q.stroke(); }
+  q.restore(); q.save(); q.clip(face);
+  // об'єм: край темнішає вниз і праворуч, угорі відблиск, знизу відбите світло
+  for (let i = 1; i < 34; i++) { q.globalAlpha = .024; q.strokeStyle = dp; q.lineWidth = i * h * .0125; q.save(); q.translate(-h * .02, -h * .035); q.stroke(face); q.restore(); }
+  q.globalAlpha = 1; q.fillStyle = lin(0, -h * .16, 0, h * .16, '#ffffffa8', '#ffffff30', '#ffffff00'); q.save(); q.translate(0, -h * .23); q.fill(shape('orbit', w - rim * 2 - h * (wide ? .34 : .3), h * .32)); q.restore();
+  q.globalAlpha = .55; q.strokeStyle = lin(0, 0, 0, h / 2, lt + '00', lt + '00', lt); q.lineWidth = h * .05; q.stroke(in2); q.globalAlpha = 1; q.restore();
+  q.strokeStyle = port ? '#1a1248' : dp + '90'; q.lineWidth = 1.4; q.stroke(face);
+  orbit(0, Math.PI);
+  // напис або знак
+  const ink = port && !wide ? '#ffffff' : L.ink; q.fillStyle = q.strokeStyle = ink; q.textAlign = 'center'; q.textBaseline = 'middle';
+  if (label) { q.font = `900 ${h * .4}px Nunito`; q.fillText(label, 0, h * .015); }
+  else { const z = h * .47 / 24; q.save(); q.scale(z, z); sign(q, id); q.restore(); }
+};
+// круглі кнопки інтерфейсу: ті самі планетки, але приглушені, щоб не сперечалися з грою
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => '#' + rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * k).toString(16).padStart(2, '0')).join('');
+const TONE = { slate: '#8d9cc0', teal: '#7fb0ac', sand: '#c9ad85', rose: '#c295a6', moss: '#9db488', gold: '#ffc552' };
+const disc = (col, seed, quiet = true) => {
+  const c = document.createElement('canvas'), n = 168, r = n / 2, q = c.getContext('2d'), f = R.rng(seed), lt = mix(col, '#ffffff', quiet ? .62 : .7), dk = mix(col, '#3a2f6e', quiet ? .5 : .1), dp = mix(col, '#1a1244', .74); c.width = c.height = n; q.translate(r, r);
+  const lin = (a, b, ...s) => { const g = q.createLinearGradient(-r * .35, a, r * .35, b); s.forEach((k, i) => g.addColorStop(i / (s.length - 1), k)); return g; }, circ = (y, k) => { q.beginPath(); q.arc(0, y, k, 0, TAU); };
+  q.fillStyle = dp; circ(4, r - 5); q.fill(); q.fillStyle = lin(-r, r, '#ffffff', lt, col, dk); circ(-3, r - 5); q.fill(); q.save(); circ(-3, r - 13); q.clip(); q.fillStyle = lin(-r, r, mix(col, '#ffffff', .4), col, quiet ? mix(col, dk, .7) : '#f0913a'); q.fillRect(-r, -r, n, n); q.lineCap = 'round';
+  for (let i = 0; i < 6; i++) { const y = -r * .95 + i * r * .34; q.globalAlpha = .14 + f() * .14; q.strokeStyle = i % 2 ? '#ffffff' : dk; q.lineWidth = 7 + f() * 11; q.beginPath(); q.moveTo(-r, y); q.quadraticCurveTo(0, y + r * .34, r, y); q.stroke(); }
+  if (seed % 2) for (let i = 0; i < 4; i++) { const a = f() * TAU, k = r * .66, s = 5 + f() * 6; q.globalAlpha = .28; q.fillStyle = dp; q.beginPath(); q.arc(Math.cos(a) * k, Math.sin(a) * k, s, 0, TAU); q.fill(); }
+  for (let i = 1; i < 24; i++) { q.globalAlpha = .022; q.strokeStyle = dp; q.lineWidth = i * 2.4; circ(-6, r - 12); q.stroke(); } q.globalAlpha = 1; const g = q.createLinearGradient(0, -r * .8, 0, -r * .15); g.addColorStop(0, '#ffffff90'); g.addColorStop(1, '#ffffff00'); q.fillStyle = g; q.beginPath(); q.ellipse(0, -r * .46, r * .56, r * .32, 0, 0, TAU); q.fill(); q.restore(); q.strokeStyle = dp + 'a0'; q.lineWidth = 2.5; circ(-3, r - 13); q.stroke(); return `url(${c.toDataURL()})`;
+};
+R.discs = () => { const s = document.documentElement.style; Object.entries(TONE).forEach(([k, c], i) => { s.setProperty('--d-' + k, disc(c, i * 7 + 3 + (i % 2), k !== 'gold')); }); R.BRANCH.forEach(([, c], i) => s.setProperty('--b-' + i, disc(mix(c, '#8d8fb0', .34), i + 40))); };
+}
